@@ -1,4 +1,5 @@
 from django.contrib.auth import password_validation
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -8,8 +9,15 @@ from .models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "date_joined")
-        read_only_fields = ("id", "email", "date_joined")
+        fields = ("id", "email", "full_name", "pending_email", "date_joined")
+        read_only_fields = ("id", "email", "pending_email", "date_joined")
+
+    def validate_full_name(self, value):
+        """A10-P06: a name is 1-150 characters once it is edited."""
+        value = " ".join(value.split())
+        if not value:
+            raise serializers.ValidationError("Enter your name.")
+        return value
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -33,6 +41,53 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+
+class EmailChangeSerializer(serializers.Serializer):
+    new_email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+
+    def validate_new_email(self, value):
+        value = value.lower()
+        user = self.context["request"].user
+        if value == user.email:
+            raise serializers.ValidationError("This is already your email.")
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists."
+            )
+        return value
+
+    def validate_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("The password is not correct.")
+        return value
+
+
+class EmailConfirmSerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("The current password is not correct.")
+        return value
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        if attrs["new_password"] == attrs["current_password"]:
+            raise serializers.ValidationError(
+                {"new_password": "Choose a password different from the current one."}
+            )
+        try:
+            password_validation.validate_password(attrs["new_password"], user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": list(exc.messages)})
+        return attrs
 
 
 def tokens_for(user):

@@ -9,12 +9,15 @@ import SignUp from "./pages/auth/SignUp";
 import NewReview from "./pages/review/NewReview";
 import ReviewOverviewPage from "./pages/review/ReviewOverviewPage";
 import ReviewWizard from "./pages/review/ReviewWizard";
+import ConfirmEmail from "./pages/settings/ConfirmEmail";
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
+      {/* Outside the dashboard layout so the emailed link works when logged out. */}
+      <Route path="/settings/confirm-email" element={<ConfirmEmail />} />
       <Route element={<DashboardLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="reviews" element={<History />} />

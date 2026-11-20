@@ -1,7 +1,18 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .serializers import RegisterSerializer, UserSerializer, tokens_for
+from . import email_change
+from .serializers import (
+    EmailChangeSerializer,
+    EmailConfirmSerializer,
+    PasswordChangeSerializer,
+    RegisterSerializer,
+    UserSerializer,
+    tokens_for,
+)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -27,3 +38,50 @@ class MeView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class EmailChangeView(APIView):
+    """A10-P07: ask to change the login email. Needs the current password; the new
+    address must be confirmed from the link sent to it."""
+
+    @extend_schema(request=EmailChangeSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        data = EmailChangeSerializer(data=request.data, context={"request": request})
+        data.is_valid(raise_exception=True)
+        new_email = data.validated_data["new_email"]
+        email_change.request_change(request.user, new_email)
+        return Response({"pending_email": new_email}, status=status.HTTP_202_ACCEPTED)
+
+
+class EmailConfirmView(APIView):
+    """A10-P07: apply the change from the emailed link. The signed token identifies
+    the user, so the link works even when the student is logged out."""
+
+    permission_classes = (permissions.AllowAny,)
+    authentication_classes = ()
+
+    @extend_schema(request=EmailConfirmSerializer, responses=UserSerializer)
+    def post(self, request):
+        data = EmailConfirmSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            user = email_change.confirm_change(data.validated_data["token"])
+        except email_change.EmailChangeError as exc:
+            return Response(
+                {"errors": [{"code": exc.code, "message": str(exc)}]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(UserSerializer(user).data)
+
+
+class PasswordChangeView(APIView):
+    """A10-P08: change the password with the current one and get fresh tokens."""
+
+    @extend_schema(request=PasswordChangeSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        data = PasswordChangeSerializer(data=request.data, context={"request": request})
+        data.is_valid(raise_exception=True)
+        user = request.user
+        user.set_password(data.validated_data["new_password"])
+        user.save(update_fields=["password"])
+        return Response(tokens_for(user))

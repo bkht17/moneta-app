@@ -4,6 +4,8 @@ export interface User {
   id: string;
   email: string;
   full_name: string;
+  /** A new email waiting for confirmation from the link sent to it (A10-P07). */
+  pending_email: string;
   date_joined: string;
 }
 

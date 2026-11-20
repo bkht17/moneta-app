@@ -90,3 +90,13 @@ export function apiErrors(error: unknown): ApiError[] {
 export function firstError(error: unknown) {
   return apiErrors(error)[0]?.message ?? "Something went wrong.";
 }
+
+/** Field errors from a DRF 400 response, without the "field:" prefix apiErrors adds. */
+export function fieldErrors(error: unknown): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const e of apiErrors(error)) {
+    const prefix = `${e.code}: `;
+    result[e.code] ??= e.message.startsWith(prefix) ? e.message.slice(prefix.length) : e.message;
+  }
+  return result;
+}

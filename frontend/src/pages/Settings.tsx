@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { firstError } from "../lib/api";
 import { useAccounts, useDeleteAccount } from "../lib/queries";
 import type { BankAccount } from "../lib/types";
+import { EmailForm, NameForm, PasswordForm } from "./settings/ProfileForms";
 
 export default function Settings() {
   const { user, deleteAccount } = useAuth();
@@ -37,8 +38,22 @@ export default function Settings() {
 
       <section className="card">
         <h5 className="text-lg">Profile</h5>
-        <p className="mt-2 text-sm">{user?.full_name || "No name"}</p>
-        <p className="text-sm text-slate-500">{user?.email}</p>
+        <p className="mb-4 text-xs text-slate-500">The name shown in MONETA.</p>
+        <NameForm key={user?.full_name} />
+      </section>
+
+      <section className="card">
+        <h5 className="text-lg">Email</h5>
+        <p className="mb-4 text-xs text-slate-500">
+          You log in with this email. A new one starts working after you open the link we send to it.
+        </p>
+        <EmailForm />
+      </section>
+
+      <section className="card">
+        <h5 className="text-lg">Password</h5>
+        <p className="mb-4 text-xs text-slate-500">Enter your current password to choose a new one.</p>
+        <PasswordForm />
       </section>
 
       <section className="card">

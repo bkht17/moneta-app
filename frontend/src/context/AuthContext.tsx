@@ -11,6 +11,10 @@ interface AuthState {
   register: (fullName: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   deleteAccount: () => Promise<void>;
+  updateName: (fullName: string) => Promise<void>;
+  requestEmailChange: (newEmail: string, password: string) => Promise<void>;
+  confirmEmailChange: (token: string) => Promise<User>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -62,8 +66,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout();
   };
 
+  const updateName = async (fullName: string) => {
+    const { data } = await api.patch<User>("/auth/me/", { full_name: fullName });
+    setUser(data);
+  };
+
+  const requestEmailChange = async (newEmail: string, password: string) => {
+    const { data } = await api.post<{ pending_email: string }>("/auth/me/email/", {
+      new_email: newEmail,
+      password,
+    });
+    setUser((current) => (current ? { ...current, pending_email: data.pending_email } : current));
+  };
+
+  const confirmEmailChange = async (token: string) => {
+    const { data } = await api.post<User>("/auth/me/email/confirm/", { token });
+    // Only update the signed-in user if the link was for them.
+    setUser((current) => (current && current.id === data.id ? data : current));
+    return data;
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    const { data } = await api.post<{ access: string; refresh: string }>("/auth/me/password/", {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+    tokens.set(data.access, data.refresh);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, deleteAccount }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        deleteAccount,
+        updateName,
+        requestEmailChange,
+        confirmEmailChange,
+        changePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

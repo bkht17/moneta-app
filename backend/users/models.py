@@ -33,6 +33,8 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150, blank=True)
+    # A10-P07: the new address waits here until the link sent to it is opened.
+    pending_email = models.EmailField(blank=True, default="")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
