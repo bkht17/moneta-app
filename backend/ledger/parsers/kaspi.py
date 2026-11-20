@@ -12,13 +12,19 @@ app uses.
 """
 
 import re
+from collections import defaultdict
+from decimal import Decimal
 
 from .base import (
     AMOUNT_RE,
     ParsedRow,
     ParsedStatement,
     StatementError,
+    TotalsMismatch,
+    check_unreadable,
     find_period,
+    format_tenge,
+    looks_like_row,
     mask_numbers,
     parse_amount,
     parse_date,
@@ -26,14 +32,21 @@ from .base import (
 )
 
 LAYOUT = "kaspi-gold-v1"
-ROW_RE = re.compile(
-    # The tenge sign is optional: some PDF fonts lack the glyph and extract it as "\x00".
-    rf"^(?P<date>\d{{2}}\.\d{{2}}\.\d{{2}})\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?\s+"
+ROW_DATE_RE = r"\d{2}\.\d{2}\.\d{2}"
+OPERATION_RE = (
     r"(?P<op>Покупки|Покупка|Пополнения|Пополнение|Переводы|Перевод|Снятия|Снятие|Разное"
     r"|Purchases|Purchase|Replenishments|Replenishment|Transfers|Transfer"
     r"|Withdrawals|Withdrawal|Others|Other"
     r"|Сатып алу|Толықтыру|Аударымдар|Аударым|Ақша шешу|Ақша алу|Шешу|Әртүрлі|Басқа)\b"
-    r"\s*(?P<details>.*)$"
+)
+ROW_RE = re.compile(
+    # The tenge sign is optional: some PDF fonts lack the glyph and extract it as "\x00".
+    rf"^(?P<date>{ROW_DATE_RE})\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?\s+"
+    rf"{OPERATION_RE}\s*(?P<details>.*)$"
+)
+# The summary block at the top of the statement: "Покупки - 10 800,00 ₸".
+SUMMARY_RE = re.compile(
+    rf"^{OPERATION_RE}\s*:?\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?$"
 )
 CARD_RE = re.compile(
     r"(?:номер карты|карта|card number)\D{0,20}\*+\s?(\d{4})", re.IGNORECASE
@@ -79,13 +92,24 @@ def parse(lines):
     statement = ParsedStatement(
         bank="kaspi", layout=LAYOUT, period_start=start, period_end=end
     )
+    summary = {}
+    unreadable = []
     for line in lines:
         if not statement.last4:
             card = CARD_RE.search(line)
             if card:
                 statement.last4 = card.group(1)
-        row = ROW_RE.match(squash(line))
+        text = squash(line)
+        row = ROW_RE.match(text)
         if not row:
+            total = SUMMARY_RE.match(text)
+            if total:
+                summary[OPERATIONS.get(total["op"], total["op"])] = (
+                    total["op"],
+                    parse_amount(total["amount"]),
+                )
+            elif looks_like_row(text, ROW_DATE_RE):
+                unreadable.append(text[:8])
             continue
         operation = OPERATIONS.get(row["op"], row["op"])
         statement.rows.append(
@@ -96,11 +120,30 @@ def parse(lines):
                 description=mask_numbers(squash(row["details"])),
             )
         )
+    check_unreadable(unreadable, "Kaspi")
     if not statement.rows and not _says_no_operations(lines):
         raise StatementError(
             "No transactions were found in this Kaspi statement.", code="no_rows"
         )
+    _check_summary(statement.rows, summary)
     return statement
+
+
+def _check_summary(rows, summary):
+    """Compare the statement's own per-operation totals with the rows we read, so a
+    cut or misread file never reaches the overview with a wrong total (A10-P02)."""
+    sums = defaultdict(Decimal)
+    for row in rows:
+        sums[row.operation] += row.amount
+    for operation, (label, expected) in summary.items():
+        found = sums.get(operation, Decimal("0"))
+        if abs(found) != abs(expected):
+            raise TotalsMismatch(
+                f"The statement says {label} total {format_tenge(abs(expected))}, but "
+                f"the rows we read add up to {format_tenge(abs(found))}. Some rows may "
+                "be missing or cut off. Nothing was saved: download the full statement "
+                "again from the Kaspi app and upload it."
+            )
 
 
 def _says_no_operations(lines):

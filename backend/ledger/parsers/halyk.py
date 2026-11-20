@@ -18,7 +18,9 @@ from .base import (
     ParsedRow,
     ParsedStatement,
     StatementError,
+    check_unreadable,
     find_period,
+    looks_like_row,
     mask_numbers,
     parse_amount,
     parse_date,
@@ -67,6 +69,7 @@ def parse(lines):
         bank="halyk", layout=LAYOUT, period_start=start, period_end=end
     )
     last = None
+    unreadable = []
     for raw in lines:
         line = squash(raw)
         if not statement.last4:
@@ -89,11 +92,16 @@ def parse(lines):
             )
             statement.rows.append(last)
             continue
+        if looks_like_row(line, r"\d{2}\.\d{2}\.\d{4}"):
+            unreadable.append(line[:10])
+            last = None
+            continue
         if last and line and not line[:1].isdigit() and not _is_footer(line):
             last.description = mask_numbers(f"{last.description} {line}")
             last.operation = _operation(last.description)
         elif _is_footer(line):
             last = None
+    check_unreadable(unreadable, "Halyk")
     if not statement.rows:
         raise StatementError(
             "No transactions were found in this Halyk statement.", code="no_rows"

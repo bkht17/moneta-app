@@ -4,7 +4,12 @@ from decimal import Decimal
 import pytest
 
 from ledger.parsers import PeriodNotFound, UnsupportedLayout, parse_lines
-from ledger.parsers.base import mask_numbers, parse_amount
+from ledger.parsers.base import (
+    TotalsMismatch,
+    UnreadableRows,
+    mask_numbers,
+    parse_amount,
+)
 from ledger.models import Kind
 from ledger.samples import (
     halyk_lines,
@@ -179,3 +184,149 @@ def test_long_numbers_are_masked():
     assert "1234567890" not in masked
     assert "••7890" in masked
     assert "••6789" in masked
+
+
+# --- A10-P02: imports are complete or rejected ------------------------------------
+#
+# The statements below are SYNTHETIC: generated rows with invented descriptions and
+# amounts, not real bank files. Each generator also returns the reference row count
+# and sum, so the parser output can be compared with what was generated.
+
+KASPI_OPS = (
+    ("Покупка", "Покупки", -1),
+    ("Пополнение", "Пополнения", 1),
+    ("Перевод", "Переводы", -1),
+    ("Снятие", "Снятия", -1),
+)
+
+
+def tenge(value):
+    """Decimal('-1234.50') -> '- 1 234,50' in the statement's own format."""
+    sign = "-" if value < 0 else "+"
+    whole = f"{abs(value):,.2f}".replace(",", " ").replace(".", ",")
+    return f"{sign} {whole}"
+
+
+def synthetic_kaspi(n, seed=7, with_summary=True):
+    import random
+
+    rnd = random.Random(seed)
+    rows, totals = [], {}
+    for i in range(n):
+        op, plural, sign = KASPI_OPS[rnd.randrange(len(KASPI_OPS))]
+        amount = Decimal(rnd.randrange(100, 5_000_000)) / 100 * sign
+        day = 1 + i % 28
+        rows.append(f"{day:02d}.10.26 {tenge(amount)} ₸ {op} Synthetic shop {i}")
+        totals[plural] = totals.get(plural, Decimal("0")) + amount
+    summary = [f"{plural} {tenge(total)} ₸" for plural, total in totals.items()]
+    lines = [
+        "АО «Kaspi Bank»",
+        "ВЫПИСКА по Kaspi Gold за период с 01.10.26 по 28.10.26",
+        "Номер карты: *1234",
+        *(["Краткое содержание операций по карте:", *summary] if with_summary else []),
+        "Дата Сумма Операция Детали",
+        *rows,
+    ]
+    reference = sum(totals.values(), Decimal("0"))
+    return lines, n, reference
+
+
+def synthetic_halyk(n, seed=11):
+    import random
+
+    rnd = random.Random(seed)
+    rows, reference = [], Decimal("0")
+    for i in range(n):
+        amount = Decimal(rnd.randrange(100, 5_000_000)) / 100
+        incoming = rnd.random() < 0.2
+        signed = amount if incoming else -amount
+        credit, debit = (amount, Decimal("0")) if incoming else (Decimal("0"), amount)
+        day = 1 + i % 28
+
+        def fmt(v):
+            return tenge(v).lstrip("+ ").replace("- ", "-")
+
+        rows.append(
+            f"{day:02d}.10.2026 {day:02d}.10.2026 Synthetic merchant {i} "
+            f"{fmt(signed)} KZT {fmt(credit)} {fmt(debit)} 0,00 *5678"
+        )
+        reference += signed
+    lines = [
+        "АО «Народный сберегательный банк Казахстана» Halyk Bank",
+        "Выписка по карточному счету",
+        "за период с 01.10.2026 по 28.10.2026",
+        "Карта: Visa *5678",
+        "Дата проведения операции Дата обработки операции Описание операции "
+        "Сумма операции Валюта операции Приход Расход Комиссия № карточки",
+        *rows,
+        "Итого:",
+    ]
+    return lines, n, reference
+
+
+@pytest.mark.parametrize("size", [50, 100, 500])
+def test_synthetic_kaspi_statement_row_count_and_sum(size):
+    lines, count, reference = synthetic_kaspi(size)
+
+    statement = parse_lines(lines)
+
+    assert len(statement.rows) == count
+    assert sum(r.amount for r in statement.rows) == reference
+
+
+@pytest.mark.parametrize("size", [50, 100, 500])
+def test_synthetic_halyk_statement_row_count_and_sum(size):
+    lines, count, reference = synthetic_halyk(size)
+
+    statement = parse_lines(lines)
+
+    assert len(statement.rows) == count
+    assert sum(r.amount for r in statement.rows) == reference
+
+
+def test_kaspi_summary_matching_the_rows_is_accepted():
+    # kaspi_lines_en() says "Purchases - 10 800,00 ₸": 6 200 + 4 600.
+    assert len(parse_lines(kaspi_lines_en()).rows) == 6
+
+
+def test_kaspi_summary_that_disagrees_with_the_rows_is_rejected():
+    lines = [
+        line.replace("Purchases - 10 800,00", "Purchases - 15 000,00")
+        for line in kaspi_lines_en()
+    ]
+    with pytest.raises(TotalsMismatch) as exc:
+        parse_lines(lines)
+    assert exc.value.code == "totals_mismatch"
+    assert "15 000,00" in str(exc.value)
+    assert "10 800,00" in str(exc.value)
+
+
+def test_kaspi_statement_missing_a_row_is_rejected():
+    lines, _, _ = synthetic_kaspi(50)
+    with pytest.raises(TotalsMismatch):
+        parse_lines(lines[:-1])
+
+
+def test_kaspi_row_that_cannot_be_read_is_not_skipped():
+    lines = kaspi_lines() + ["07.10.26 - 1 800,00 ₸ Оплата Yandex Go"]
+    with pytest.raises(UnreadableRows) as exc:
+        parse_lines(lines)
+    assert exc.value.code == "unreadable_rows"
+    assert str(exc.value).startswith("1 row could not be read")
+
+
+def test_halyk_rows_that_cannot_be_read_are_counted():
+    lines = halyk_lines()
+    lines.insert(6, "07.10.2026 Yandex Go 1 800,00")
+    lines.insert(7, "08.10.2026 Glovo 2 400,00")
+    with pytest.raises(UnreadableRows) as exc:
+        parse_lines(lines)
+    assert str(exc.value).startswith("2 rows could not be read")
+
+
+def test_header_and_period_lines_are_not_unreadable_rows():
+    lines = kaspi_lines() + [
+        "01.10.26 - 15.10.26",
+        "15.10.26 Дата формирования выписки",
+    ]
+    assert len(parse_lines(lines).rows) == 8

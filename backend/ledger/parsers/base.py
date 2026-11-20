@@ -29,6 +29,14 @@ class PeriodNotFound(StatementError):
     code = "period_not_found"
 
 
+class UnreadableRows(StatementError):
+    code = "unreadable_rows"
+
+
+class TotalsMismatch(StatementError):
+    code = "totals_mismatch"
+
+
 @dataclass
 class ParsedRow:
     booked_on: date
@@ -89,6 +97,38 @@ def find_period(lines):
         "The statement period was not found. Download the full statement for the month "
         "from the bank app.",
     )
+
+
+def is_period_line(line):
+    return any(pattern.search(line) for pattern in PERIOD_PATTERNS)
+
+
+def looks_like_row(line, date_re):
+    """A line that starts with a row date and has an amount is meant to be a
+    transaction. If the row pattern doesn't match it, the totals would be incomplete,
+    so the parser must not skip it silently (A10-P02)."""
+    start = re.match(rf"^{date_re}(?=\s)", line)
+    if not start or is_period_line(line):
+        return False
+    return re.compile(AMOUNT_RE).search(line, start.end()) is not None
+
+
+def check_unreadable(unreadable, bank):
+    if not unreadable:
+        return
+    count = len(unreadable)
+    rows = "1 row" if count == 1 else f"{count} rows"
+    raise UnreadableRows(
+        f"{rows} could not be read in this {bank} statement (first on "
+        f"{unreadable[0]}), so the totals would be incomplete and nothing was saved. "
+        "Download the full statement again from the bank app and upload it. If the "
+        "same rows still fail, the bank may have changed its layout."
+    )
+
+
+def format_tenge(value):
+    whole = f"{abs(value):,.2f}".replace(",", " ").replace(".", ",")
+    return f"{'-' if value < 0 else ''}{whole} ₸"
 
 
 def mask_numbers(text):
