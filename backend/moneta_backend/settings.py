@@ -15,7 +15,7 @@ def env_list(name, default=""):
     ]
 
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me")
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me-before-deploying")
 DEBUG = os.getenv("DEBUG", "true").lower() == "true"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
