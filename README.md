@@ -12,6 +12,10 @@ No bank login is needed. Statements are read once and never stored.
 - **Statement import.** Kaspi Gold and Halyk card PDF statements are parsed on upload. The
   file is processed in memory and discarded; only the transactions are kept, with card and
   account numbers masked to their last four digits.
+- **Complete imports or none.** A row that starts with a date but can't be read rejects the
+  whole file instead of being skipped, and a Kaspi statement whose own summary
+  ("Покупки - 10 800,00 ₸") disagrees with the rows read is rejected too. The message says
+  what happened and what to upload instead; nothing is saved.
 - **Common coverage date.** Every account must be covered from the first day of the month.
   The overview runs to the last date that all accounts cover, so a newer statement from one
   bank never makes the total look smaller than it is.
@@ -22,12 +26,24 @@ No bank login is needed. Statements are read once and never stored.
   duplicates, and transfers that look like they moved between your own accounts, are shown
   to you to confirm. The total stays hidden until every question is answered. ATM
   withdrawals are never counted as purchases.
+- **Own transfers with one account.** When the other bank isn't in the review, no pair can
+  be found, so a transfer to your own card would look like spending. Press **Mine** on the
+  row: it stays in the list but counts 0 in spending and income. **Undo** restores it.
 - **Overview.** Remaining budget, total spent, income, spending by category and by day,
   the full transaction list, and the rows after the common date kept outside the total.
+- **Category details.** Choose a category in the chart or the list under it to see the
+  transactions behind its amount for the review's period (`?category=` in the URL, so the
+  view can be shared and reloaded). Cash has no individual transactions and says so.
 - **Editable categories.** Changing a category moves money between categories; the total
   stays the same.
 - **Review history** per month, and **Delete my data**, which removes the account,
-  transactions and every review.
+  transactions, every review and the analytics events.
+- **Profile settings.** Edit your name, change your login email (it changes only after you
+  open the link sent to the new address, valid for 24 hours) and change your password with
+  the current one.
+- **Product analytics.** `review_completed` is recorded the first time a complete review's
+  overview opens (accounts, own transfers excluded, spending, remaining budget);
+  `category_detail_opened` when a category is opened. Only ids, counts and totals are kept.
 
 ## Tech stack
 
@@ -60,6 +76,10 @@ cp .env.example .env
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names |
 | `DATABASE_URL` | SQLite file | e.g. `postgres://moneta:moneta@localhost:5432/moneta` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origins allowed to call the API |
+| `FRONTEND_URL` | `http://localhost:5173` | Base of the email confirmation link |
+| `EMAIL_BACKEND` | console backend | Prints emails to the backend log in development; use `django.core.mail.backends.smtp.EmailBackend` in production |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | `localhost`, `25`, empty, empty, `false` | SMTP settings |
+| `DEFAULT_FROM_EMAIL` | `MONETA <no-reply@moneta.local>` | Sender of confirmation emails |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
 | `VITE_API_URL` (frontend) | `/api` | API base URL for the built frontend |
 
@@ -131,7 +151,9 @@ and open http://localhost:8000/admin/.
    shows what each file covers and the common date.
 3. **Cash.** Enter the cash you spent up to the common date, or 0.
 4. **Check.** Answer the flagged duplicates and transfers.
-5. **Overview.** See the remaining budget. Start a newer review later to extend the dates.
+5. **Overview.** See the remaining budget. Mark transfers to your own accounts that aren't
+   in the review, open a category to see its transactions, and start a newer review later
+   to extend the dates.
 
 Remaining budget is the monthly budget minus net spending up to the common date. It is not
 your bank balance.
@@ -146,7 +168,10 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/auth/register/` | Create an account (`email`, `password`, `full_name`); returns tokens |
 | POST | `/auth/login/` | Get `access` and `refresh` tokens |
 | POST | `/auth/refresh/` | Exchange a refresh token for a new access token |
-| GET, PATCH, DELETE | `/auth/me/` | Current user; `DELETE` removes the user and all their data |
+| GET, PATCH, DELETE | `/auth/me/` | Current user; `PATCH` changes `full_name` (1–150 characters); `DELETE` removes the user and all their data |
+| POST | `/auth/me/email/` | Ask to change the email (`new_email`, `password`); mails a link to the new address |
+| POST | `/auth/me/email/confirm/` | Apply the change (`token` from the link, valid 24 h); no login needed |
+| POST | `/auth/me/password/` | Change the password (`current_password`, `new_password`); returns new tokens |
 | GET, POST | `/accounts/` | List or add bank accounts (`bank`: `kaspi` or `halyk`, `label`) |
 | PATCH, DELETE | `/accounts/{id}/` | Rename or remove an account |
 | GET, POST | `/reviews/` | List reviews or start one (`month`, `budget_kzt`, `accounts`) |
@@ -159,6 +184,8 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/flags/{id}/resolve/` | Answer a flag: `keep_both`, `same_purchase`, `own_transfer` or `not_own_transfer` |
 | GET | `/reviews/{id}/overview/` | Totals, categories, daily spending, transactions; `409` until the review is complete |
 | PATCH | `/transactions/{id}/` | Change a transaction's `category` |
+| POST | `/transactions/{id}/own-transfer/` | Mark a transfer as your own (`{"own": true}`) or undo it (`false`); complete reviews only |
+| POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `review`, `properties`) |
 | GET | `/categories/` | Available categories |
 
 Validation errors use one shape, with stable codes the frontend can rely on:
@@ -176,7 +203,9 @@ The OpenAPI schema is served at `/api/schema/`.
 | Kaspi | Kaspi Gold statement (PDF, Russian) | Card ending read from the header |
 | Halyk | Card account statement (PDF, Russian) | Tenge accounts only; wrapped descriptions are joined |
 
-Other files are rejected with a message that says what to upload instead. The parsers live
+Other files are rejected with a message that says what to upload instead. Two more codes
+protect the totals: `unreadable_rows` (a dated row the parser couldn't read) and
+`totals_mismatch` (the Kaspi summary block disagrees with the rows). The parsers live
 in `backend/ledger/parsers/`. To support a new layout, add a module with `matches(text)` and
 `parse(lines)` and register it in `parsers/__init__.py`.
 
@@ -199,7 +228,9 @@ npm run build
 
 The backend tests run a full reference month through the API: imports, coverage, cash
 validation, duplicate and transfer questions, category changes, the overview totals and
-data deletion. CI runs all of the above on every push and pull request, with the backend
+data deletion. An end-to-end test goes from registration through a one-account review with
+an own transfer to the overview and the analytics event. Synthetic 50-, 100- and 500-row
+Kaspi and Halyk statements check that row counts and sums match what was generated. CI runs all of the above on every push and pull request, with the backend
 tests on PostgreSQL.
 
 ## Project structure
@@ -207,7 +238,7 @@ tests on PostgreSQL.
 ```
 backend/
   moneta_backend/        settings and URL configuration
-  users/                 email login, registration, account deletion
+  users/                 email login, registration, profile, email and password change
   ledger/
     models.py            accounts, reviews, statement imports, transactions, flags
     parsers/             in-memory PDF reading and the Kaspi and Halyk parsers
@@ -216,6 +247,8 @@ backend/
       ingest.py          storing statements without duplicating rows
       reconcile.py       duplicate and transfer questions and their answers
       overview.py        totals, categories and rows outside the period
+      own_transfers.py   marking a single transfer as the student's own
+      events.py          review_completed analytics event
       categories.py      default category rules
     management/commands/ make_sample_statements, seed_demo
     tests/
@@ -246,4 +279,6 @@ docker-compose.yml       PostgreSQL and backend for development
 - The parsers are tuned on synthetic statements. Bank layouts change, so check them
   against real statements with personal details removed before relying on the totals.
 - There is no live bank connection; each review needs fresh statements.
+- Changing the password issues new tokens, but tokens issued before stay valid until they
+  expire (no token blacklist yet).
 - The frontend bundle is not code-split yet.
