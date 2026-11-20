@@ -12,22 +12,26 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import BankAccount, Review, ReviewFlag, Transaction
+from .models import AnalyticsEvent, BankAccount, Review, ReviewFlag, Transaction
 from .parsers import StatementError, parse_pdf
 from .serializers import (
     BankAccountSerializer,
     CategorySerializer,
+    EventSerializer,
     FlagSerializer,
+    OwnTransferSerializer,
     ResolveSerializer,
     ReviewSerializer,
     StatementImportSerializer,
     SubmitSerializer,
     UploadSerializer,
 )
-from .services import intake
+from .services import events, intake
 from .services.categories import CATEGORIES
 from .services.ingest import import_statement
 from .services.overview import build_overview
+from .services.own_transfers import OwnTransferError, ReviewNotComplete
+from .services.own_transfers import set_own_transfer, toggle_for
 from .services.reconcile import InvalidResolution, open_flags, resolve
 
 logger = logging.getLogger(__name__)
@@ -195,10 +199,15 @@ class ReviewViewSet(viewsets.ModelViewSet):
                 status.HTTP_409_CONFLICT,
                 count=review.flags.filter(resolved_at__isnull=True).count(),
             )
-        if review.overview_opened_at is None:
-            review.overview_opened_at = timezone.now()
-            review.save(update_fields=["overview_opened_at"])
-        return Response(build_overview(review))
+        data = build_overview(review)
+        # Only the first opening counts as a completed review (A10-P04). The update is
+        # conditional, so two tabs opening at once still log one event.
+        first_open = Review.objects.filter(
+            pk=review.pk, overview_opened_at__isnull=True
+        ).update(overview_opened_at=timezone.now())
+        if first_open:
+            events.review_completed(review, data)
+        return Response(data)
 
 
 class FlagResolveView(APIView):
@@ -230,6 +239,57 @@ class TransactionCategoryView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save(category_set_by_user=True)
         return Response(serializer.data)
+
+
+class TransactionOwnTransferView(APIView):
+    """A10-P01: mark a transfer as the student's own money, or undo the mark.
+
+    Used when the other account is not in the review, so no pair can be found."""
+
+    @extend_schema(request=OwnTransferSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request, pk):
+        tx = get_object_or_404(
+            Transaction.objects.select_related("account__user"),
+            pk=pk,
+            account__user=request.user,
+        )
+        data = OwnTransferSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            set_own_transfer(tx, data.validated_data["own"])
+        except ReviewNotComplete as exc:
+            return error(exc.code, str(exc), status.HTTP_409_CONFLICT)
+        except OwnTransferError as exc:
+            return error(exc.code, str(exc))
+        return Response(
+            {
+                "id": str(tx.id),
+                "kind": tx.kind,
+                "category": tx.category,
+                "own_transfer_toggle": toggle_for(tx),
+            }
+        )
+
+
+class EventView(APIView):
+    """A10-P04: product events from the frontend, e.g. category_detail_opened."""
+
+    @extend_schema(request=EventSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        data = EventSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        review = None
+        if data.validated_data.get("review"):
+            review = get_object_or_404(
+                Review, pk=data.validated_data["review"], user=request.user
+            )
+        event = AnalyticsEvent.objects.create(
+            user=request.user,
+            review=review,
+            name=data.validated_data["name"],
+            properties=data.validated_data.get("properties") or {},
+        )
+        return Response({"id": str(event.id)}, status=status.HTTP_201_CREATED)
 
 
 class CategoryListView(APIView):

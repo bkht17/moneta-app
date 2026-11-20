@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import BankAccount, Review, ReviewFlag, StatementImport
+from .models import AnalyticsEvent, BankAccount, Review, ReviewFlag, StatementImport
 
 
 @admin.register(BankAccount)
@@ -37,3 +37,9 @@ class StatementImportAdmin(admin.ModelAdmin):
 @admin.register(ReviewFlag)
 class ReviewFlagAdmin(admin.ModelAdmin):
     list_display = ("review", "type", "resolution", "resolved_at")
+
+
+@admin.register(AnalyticsEvent)
+class AnalyticsEventAdmin(admin.ModelAdmin):
+    list_display = ("name", "user", "review", "created_at")
+    list_filter = ("name",)

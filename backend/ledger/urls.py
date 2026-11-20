@@ -4,9 +4,11 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     BankAccountViewSet,
     CategoryListView,
+    EventView,
     FlagResolveView,
     ReviewViewSet,
     TransactionCategoryView,
+    TransactionOwnTransferView,
 )
 
 router = DefaultRouter()
@@ -20,6 +22,12 @@ urlpatterns = [
         TransactionCategoryView.as_view(),
         name="transaction-category",
     ),
+    path(
+        "transactions/<uuid:pk>/own-transfer/",
+        TransactionOwnTransferView.as_view(),
+        name="transaction-own-transfer",
+    ),
+    path("events/", EventView.as_view(), name="events"),
     path("categories/", CategoryListView.as_view(), name="categories"),
     *router.urls,
 ]

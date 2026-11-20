@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import BankAccount, Review, ReviewFlag, StatementImport, Transaction
 from .services.categories import CATEGORIES
+from .services.events import CLIENT_EVENTS
 
 
 class BankAccountSerializer(serializers.ModelSerializer):
@@ -180,4 +181,23 @@ class CategorySerializer(serializers.ModelSerializer):
     def validate_category(self, value):
         if value not in CATEGORIES:
             raise serializers.ValidationError("Unknown category.")
+        return value
+
+
+class OwnTransferSerializer(serializers.Serializer):
+    own = serializers.BooleanField()
+
+
+class EventSerializer(serializers.Serializer):
+    name = serializers.ChoiceField(choices=CLIENT_EVENTS)
+    review = serializers.UUIDField(required=False, allow_null=True)
+    properties = serializers.DictField(required=False)
+
+    def validate_properties(self, value):
+        # Short flat values only: events are counters, not a place for statement text.
+        if len(value) > 10 or any(
+            not isinstance(v, (str, int, float, bool)) or len(str(v)) > 80
+            for v in value.values()
+        ):
+            raise serializers.ValidationError("Keep event properties short and flat.")
         return value

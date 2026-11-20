@@ -301,9 +301,16 @@ class TestNFR1Privacy:
         ]
 
     def test_delete_my_data_removes_everything(self, client, imported):
+        from ledger.models import AnalyticsEvent
+
         submit(client, imported, cash_kzt="8000")
+        answer_all(client, imported)
+        overview(client, imported)
+        assert AnalyticsEvent.objects.exists()
 
         assert client.delete("/api/auth/me/").status_code == 204
+
+        assert AnalyticsEvent.objects.count() == 0
 
         assert BankAccount.objects.count() == 0
         assert Review.objects.count() == 0
@@ -415,3 +422,297 @@ class TestUnfinishedReviews:
     def test_a_draft_can_be_discarded(self, client, review):
         assert client.delete(f"/api/reviews/{review.id}/").status_code == 204
         assert not Review.objects.filter(pk=review.id).exists()
+
+
+# --- A10-P01: own transfer with the other account missing ------------------------
+
+
+class TestOwnTransferMark:
+    """The Kaspi row "Halyk Bank *5678" (-20 000) is a transfer to the student's own
+    Halyk card, but Halyk is not in this review, so no pair can be found."""
+
+    def one_account_review(self, client, user, accounts):
+        kaspi = accounts[0]
+        review = Review.objects.create(
+            user=user, month=date(2026, 10, 1), budget_kzt=Decimal("100000")
+        )
+        review.accounts.set([kaspi])
+        import_statement(kaspi, parse_lines(kaspi_lines()), "kaspi.pdf", review)
+        submit(client, review, cash_kzt="8000")
+        answer_all(client, review)
+        return review
+
+    def mark(self, client, tx, own=True):
+        return client.post(
+            f"/api/transactions/{tx.id}/own-transfer/", {"own": own}, format="json"
+        )
+
+    def test_marking_removes_the_transfer_from_spending(self, client, user, accounts):
+        review = self.one_account_review(client, user, accounts)
+        before = overview(client, review).json()
+        transfer = Transaction.objects.get(description="Halyk Bank *5678")
+        row = next(t for t in before["transactions"] if t["id"] == str(transfer.id))
+        assert row["own_transfer_toggle"] == "mark"
+
+        response = self.mark(client, transfer)
+
+        assert response.status_code == 200
+        assert response.json()["own_transfer_toggle"] == "unmark"
+        after = overview(client, review).json()
+        assert before["spending"] - after["spending"] == 20000
+        assert after["income"] == before["income"]
+        assert after["own_transfer_count"] == before["own_transfer_count"] + 1
+        categories = {c["name"] for c in after["categories"]}
+        assert "Transfers to people" not in categories
+        # The row stays visible in the list.
+        assert str(transfer.id) in {t["id"] for t in after["transactions"]}
+
+    def test_undo_restores_kind_category_and_total(self, client, user, accounts):
+        review = self.one_account_review(client, user, accounts)
+        before = overview(client, review).json()
+        transfer = Transaction.objects.get(description="Halyk Bank *5678")
+        self.mark(client, transfer)
+
+        response = self.mark(client, transfer, own=False)
+
+        assert response.status_code == 200
+        transfer.refresh_from_db()
+        assert transfer.kind == "transfer_out"
+        assert transfer.category == "Transfers to people"
+        assert transfer.kind_before_own == ""
+        assert overview(client, review).json()["spending"] == before["spending"]
+
+    def test_purchase_cannot_be_marked(self, client, user, accounts):
+        self.one_account_review(client, user, accounts)
+        purchase = Transaction.objects.get(description="Glovo")
+
+        response = self.mark(client, purchase)
+
+        assert response.status_code == 400
+        assert codes(response) == {"not_a_transfer"}
+
+    def test_only_complete_reviews_allow_the_mark(self, client, review, accounts):
+        import_statement(accounts[0], parse_lines(kaspi_lines()), "kaspi.pdf", review)
+        transfer = Transaction.objects.get(description="Halyk Bank *5678")
+
+        response = self.mark(client, transfer)
+
+        assert response.status_code == 409
+        assert codes(response) == {"review_not_complete"}
+
+    def test_other_users_cannot_mark(self, client, user, accounts, db):
+        from rest_framework.test import APIClient
+
+        from users.models import User
+
+        self.one_account_review(client, user, accounts)
+        transfer = Transaction.objects.get(description="Halyk Bank *5678")
+        stranger = User.objects.create_user("other@example.test", "another-pass-77")
+        api = APIClient()
+        api.force_authenticate(stranger)
+
+        assert self.mark(api, transfer).status_code == 404
+
+
+# --- A10-P04: the whole review journey, end to end -------------------------------
+
+
+REFERENCE_CATEGORIES = {
+    "magnum": "Groceries",
+    "yandex go": "Transport",
+    "glovo": "Food delivery",
+    "coffee boom": "Cafés",
+}
+
+
+def kaspi_reference():
+    """Spending in kaspi_lines() computed straight from the sample rows, without the
+    parser: purchases only, both coffees kept, the transfer marked as own."""
+    from ledger.parsers.base import parse_amount
+
+    categories = {}
+    for line in kaspi_lines():
+        amount, sep, rest = line[9:].partition(" ₸ ")
+        if not sep or not rest.startswith("Покупка "):
+            continue
+        description = rest.removeprefix("Покупка ").lower()
+        name = next(
+            c for word, c in REFERENCE_CATEGORIES.items() if word in description
+        )
+        categories[name] = categories.get(name, Decimal("0")) - parse_amount(amount)
+    return categories
+
+
+class TestFullJourney:
+    def test_register_to_overview_with_one_account_and_own_transfer(self, db, tmp_path):
+        import pytest
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from rest_framework.test import APIClient
+
+        from ledger.models import AnalyticsEvent
+
+        api = APIClient()
+        # 1. Register.
+        registered = api.post(
+            "/api/auth/register/",
+            {
+                "email": "journey@example.test",
+                "password": "a-long-journey-pass-9",
+                "full_name": "Journey Student",
+            },
+            format="json",
+        )
+        assert registered.status_code == 201
+        api.credentials(HTTP_AUTHORIZATION=f"Bearer {registered.json()['access']}")
+
+        # 2. One account and a review for October.
+        kaspi = api.post(
+            "/api/accounts/", {"bank": "kaspi", "label": "Kaspi Gold"}, format="json"
+        ).json()
+        review_id = api.post(
+            "/api/reviews/",
+            {"month": "2026-10-01", "budget_kzt": 100000, "accounts": [kaspi["id"]]},
+            format="json",
+        ).json()["id"]
+        review = Review.objects.get(pk=review_id)
+
+        # 3. Upload the sample statement (as a PDF when a Cyrillic font is available).
+        if find_font():
+            pytest.importorskip("reportlab")
+            path = tmp_path / "kaspi.pdf"
+            write_pdf(kaspi_lines(), path)
+            upload = api.post(
+                f"/api/reviews/{review_id}/statements/",
+                {
+                    "account": kaspi["id"],
+                    "file": SimpleUploadedFile(
+                        "kaspi.pdf", path.read_bytes(), "application/pdf"
+                    ),
+                },
+                format="multipart",
+            )
+            assert upload.status_code == 201, upload.json()
+        else:
+            account = BankAccount.objects.get(pk=kaspi["id"])
+            import_statement(account, parse_lines(kaspi_lines()), "kaspi.pdf", review)
+
+        # 4. Cash, then answer the duplicate question: two real coffees.
+        assert submit(api, review, cash_kzt="8000").status_code == 200
+        assert [f["type"] for f in answer_all(api, review)] == ["possible_duplicate"]
+        assert api.get(f"/api/reviews/{review_id}/").json()["status"] == "complete"
+
+        # 5. Mark the transfer to the student's own Halyk card.
+        transfer = Transaction.objects.get(kind="transfer_out")
+        marked = api.post(
+            f"/api/transactions/{transfer.id}/own-transfer/",
+            {"own": True},
+            format="json",
+        )
+        assert marked.status_code == 200
+
+        # 6. The overview equals the reference ledger.
+        body = overview(api, review).json()
+        reference = kaspi_reference()
+        reference_total = sum(reference.values(), Decimal("0")) + 8000
+        assert body["spending"] == reference_total == 23000
+        assert body["remaining"] == 100000 - reference_total
+        assert body["own_transfer_count"] == 1
+        categories = {c["name"]: Decimal(str(c["amount"])) for c in body["categories"]}
+        assert categories.pop("Cash, unspecified") == 8000
+        assert categories == reference
+
+        # Each category equals the sum of its counted rows (what P03 shows).
+        for name, amount in categories.items():
+            rows = [
+                t
+                for t in body["transactions"]
+                if t["category"] == name
+                and not t["excluded_reason"]
+                and t["kind"] in ("purchase", "transfer_out", "refund")
+            ]
+            assert sum(-Decimal(str(t["amount"])) for t in rows) == amount
+
+        # 7. Drafts stay separate from finished reviews.
+        draft = api.post(
+            "/api/reviews/",
+            {"month": "2026-11-01", "budget_kzt": 90000, "accounts": [kaspi["id"]]},
+            format="json",
+        ).json()
+        drafts = api.get("/api/reviews/?status=draft").json()
+        complete = api.get("/api/reviews/?status=complete").json()
+        assert [r["id"] for r in drafts] == [draft["id"]]
+        assert [r["id"] for r in complete] == [review_id]
+
+        # 8. One review_completed event with the metric fields.
+        event = AnalyticsEvent.objects.get(name="review_completed")
+        assert event.properties == {
+            "review_id": review_id,
+            "accounts_count": 1,
+            "transfers_excluded": 1,
+            "spending_total": "23000.00",
+            "remaining_budget": "77000.00",
+        }
+
+
+class TestAnalyticsEvents:
+    def test_one_overview_open_logs_one_review_completed(self, client, imported):
+        from ledger.models import AnalyticsEvent
+
+        submit(client, imported, cash_kzt="8000")
+        answer_all(client, imported)
+
+        for _ in range(3):
+            assert overview(client, imported).status_code == 200
+
+        events = AnalyticsEvent.objects.filter(name="review_completed")
+        assert events.count() == 1
+        assert events.get().properties["accounts_count"] == 2
+        assert events.get().properties["transfers_excluded"] == 2
+
+    def test_blocked_overview_logs_nothing(self, client, imported):
+        from ledger.models import AnalyticsEvent
+
+        submit(client, imported, cash_kzt="8000")
+        assert overview(client, imported).status_code == 409
+        assert not AnalyticsEvent.objects.exists()
+
+    def test_category_detail_opened_from_the_frontend(self, client, imported):
+        from ledger.models import AnalyticsEvent
+
+        response = client.post(
+            "/api/events/",
+            {
+                "name": "category_detail_opened",
+                "review": str(imported.id),
+                "properties": {"category": "Cafés"},
+            },
+            format="json",
+        )
+
+        assert response.status_code == 201
+        event = AnalyticsEvent.objects.get(name="category_detail_opened")
+        assert event.review_id == imported.id
+        assert event.properties == {"category": "Cafés"}
+
+    def test_frontend_cannot_send_server_events(self, client, imported):
+        response = client.post(
+            "/api/events/",
+            {"name": "review_completed", "review": str(imported.id)},
+            format="json",
+        )
+        assert response.status_code == 400
+
+    def test_event_for_another_users_review_is_rejected(self, imported, db):
+        from rest_framework.test import APIClient
+
+        from users.models import User
+
+        stranger = User.objects.create_user("other@example.test", "another-pass-77")
+        api = APIClient()
+        api.force_authenticate(stranger)
+        response = api.post(
+            "/api/events/",
+            {"name": "category_detail_opened", "review": str(imported.id)},
+            format="json",
+        )
+        assert response.status_code == 404

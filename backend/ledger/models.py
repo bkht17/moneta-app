@@ -124,6 +124,9 @@ class Transaction(models.Model):
     kind = models.CharField(max_length=16, choices=Kind.choices)
     category = models.CharField(max_length=40)
     category_set_by_user = models.BooleanField(default=False)
+    # Set when the student marks a transfer as their own (A10-P01), so the mark can be
+    # undone even when the other account is not in the review.
+    kind_before_own = models.CharField(max_length=16, blank=True, default="")
     # Stable identity of a source row: repeat imports of the same row update it
     # instead of adding it again (F2).
     fingerprint = models.CharField(max_length=64)
@@ -168,3 +171,30 @@ class ReviewFlag(models.Model):
     class Meta:
         db_table = "review_flags"
         ordering = ("first__booked_on",)
+
+
+class AnalyticsEvent(models.Model):
+    """A product event for the success metrics in Assignment 10 (A10-P04).
+
+    Only ids, counts and totals are kept: no descriptions, file names or card numbers.
+    Events belong to the user, so "Delete my data" removes them too."""
+
+    class Name(models.TextChoices):
+        REVIEW_COMPLETED = "review_completed", "Review completed"
+        CATEGORY_DETAIL_OPENED = "category_detail_opened", "Category detail opened"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="events"
+    )
+    review = models.ForeignKey(
+        Review, on_delete=models.CASCADE, null=True, blank=True, related_name="events"
+    )
+    name = models.CharField(max_length=40, choices=Name.choices)
+    properties = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "analytics_events"
+        ordering = ("created_at",)
+        indexes = [models.Index(fields=("name", "created_at"))]

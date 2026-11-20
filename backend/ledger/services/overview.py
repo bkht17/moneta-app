@@ -7,6 +7,7 @@ from decimal import Decimal
 from ..models import Kind
 from .categories import CASH_CATEGORY
 from .intake import account_coverage, is_current, month_end
+from .own_transfers import toggle_for
 from .reconcile import review_transactions
 
 SPENDING_KINDS = (Kind.PURCHASE, Kind.TRANSFER_OUT)
@@ -25,6 +26,7 @@ def _tx(tx):
         "category_editable": tx.kind in SPENDING_KINDS + (Kind.REFUND,)
         and not tx.excluded_reason,
         "excluded_reason": tx.excluded_reason,
+        "own_transfer_toggle": toggle_for(tx),
         "account": {"id": str(tx.account_id), "label": tx.account.label},
     }
 
@@ -39,7 +41,10 @@ def build_overview(review):
     categories = defaultdict(lambda: ZERO)
     daily = defaultdict(lambda: ZERO)
     incoming = income = own = refunds = withdrawals = ZERO
+    own_count = 0
     for tx in counted:
+        if tx.kind == Kind.OWN_TRANSFER:
+            own_count += 1
         if tx.amount > 0:
             incoming += tx.amount
         if tx.kind in SPENDING_KINDS:
@@ -97,6 +102,7 @@ def build_overview(review):
         "incoming": incoming,
         "income": income,
         "own_transfers": own,
+        "own_transfer_count": own_count,
         "refunds": refunds,
         "withdrawals": withdrawals,
         "cash": {"amount": review.cash_kzt, "until": cutoff.isoformat()},
