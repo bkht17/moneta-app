@@ -176,3 +176,17 @@ export function useSetCategory(reviewId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.overview(reviewId) }),
   });
 }
+
+export function useSetOwnTransfer(reviewId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, own }: { id: string; own: boolean }) =>
+      (await api.post(`/transactions/${id}/own-transfer/`, { own })).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.overview(reviewId) }),
+  });
+}
+
+/** A10-P04: product analytics. Fire and forget: a failed event never blocks the UI. */
+export function logEvent(name: "category_detail_opened", reviewId: string, properties: Record<string, unknown> = {}) {
+  api.post("/events/", { name, review: reviewId, properties }).catch(() => undefined);
+}

@@ -116,6 +116,8 @@ export interface OverviewTransaction {
   category: string;
   category_editable: boolean;
   excluded_reason: string;
+  /** "mark" for a transfer that can be marked as own, "unmark" to undo, null otherwise. */
+  own_transfer_toggle: "mark" | "unmark" | null;
   account: { id: string; label: string };
 }
 
@@ -130,6 +132,7 @@ export interface Overview {
   incoming: number;
   income: number;
   own_transfers: number;
+  own_transfer_count: number;
   refunds: number;
   withdrawals: number;
   cash: { amount: number | null; until: string };
