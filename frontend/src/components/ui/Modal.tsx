@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { LuX } from "react-icons/lu";
 
 interface Props {
@@ -9,6 +9,15 @@ interface Props {
 }
 
 export default function Modal({ isOpen, onClose, title, children }: Props) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -18,7 +27,7 @@ export default function Modal({ isOpen, onClose, title, children }: Props) {
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-200 p-5">
           <h3 className="text-lg font-medium">{title}</h3>
           <button

@@ -186,7 +186,9 @@ export function useSetOwnTransfer(reviewId: string) {
   });
 }
 
+export type ClientEvent = "category_detail_opened" | "learn_card_opened" | "learn_video_played";
+
 /** A10-P04: product analytics. Fire and forget: a failed event never blocks the UI. */
-export function logEvent(name: "category_detail_opened", reviewId: string, properties: Record<string, unknown> = {}) {
+export function logEvent(name: ClientEvent, reviewId: string | null, properties: Record<string, unknown> = {}) {
   api.post("/events/", { name, review: reviewId, properties }).catch(() => undefined);
 }

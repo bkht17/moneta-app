@@ -2,9 +2,11 @@ import { LuFileText, LuLayers, LuWallet } from "react-icons/lu";
 import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
+import TipCard from "../components/cards/TipCard";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
 import { apiErrors } from "../lib/api";
+import { features } from "../lib/features";
 import { formatMonth } from "../lib/format";
 import { useOverview, useReviews } from "../lib/queries";
 
@@ -46,6 +48,8 @@ export default function Dashboard() {
       ) : (
         !unfinished && <EmptyState />
       )}
+
+      {features.learn && <TipCard />}
     </div>
   );
 }
