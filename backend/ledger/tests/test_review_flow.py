@@ -458,6 +458,11 @@ class TestOwnTransferMark:
 
         assert response.status_code == 200
         assert response.json()["own_transfer_toggle"] == "unmark"
+        from ledger.models import AnalyticsEvent
+
+        mark = AnalyticsEvent.objects.get(name="own_transfer_marked")
+        assert mark.review_id == review.id
+        assert mark.properties == {"own": True, "kind_before": "transfer_out"}
         after = overview(client, review).json()
         assert before["spending"] - after["spending"] == 20000
         assert after["income"] == before["income"]
@@ -693,6 +698,21 @@ class TestAnalyticsEvents:
         event = AnalyticsEvent.objects.get(name="category_detail_opened")
         assert event.review_id == imported.id
         assert event.properties == {"category": "Cafés"}
+
+    def test_learning_events_need_no_review(self, client, db):
+        from ledger.models import AnalyticsEvent
+
+        for name, props in (
+            ("learn_card_opened", {"card": "pay-yourself-first"}),
+            ("learn_video_played", {"video": "latte-effect"}),
+        ):
+            response = client.post(
+                "/api/events/",
+                {"name": name, "review": None, "properties": props},
+                format="json",
+            )
+            assert response.status_code == 201, response.json()
+        assert AnalyticsEvent.objects.filter(review__isnull=True).count() == 2
 
     def test_frontend_cannot_send_server_events(self, client, imported):
         response = client.post(

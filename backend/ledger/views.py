@@ -31,7 +31,7 @@ from .services.categories import CATEGORIES
 from .services.ingest import import_statement
 from .services.overview import build_overview
 from .services.own_transfers import OwnTransferError, ReviewNotComplete
-from .services.own_transfers import set_own_transfer, toggle_for
+from .services.own_transfers import complete_review_for, set_own_transfer, toggle_for
 from .services.reconcile import InvalidResolution, open_flags, resolve
 
 logger = logging.getLogger(__name__)
@@ -261,6 +261,9 @@ class TransactionOwnTransferView(APIView):
             return error(exc.code, str(exc), status.HTTP_409_CONFLICT)
         except OwnTransferError as exc:
             return error(exc.code, str(exc))
+        events.own_transfer_marked(
+            tx, complete_review_for(tx), data.validated_data["own"]
+        )
         return Response(
             {
                 "id": str(tx.id),

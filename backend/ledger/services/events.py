@@ -3,7 +3,23 @@
 from ..models import AnalyticsEvent
 
 # Events the frontend may send. review_completed is written by the server only.
-CLIENT_EVENTS = (AnalyticsEvent.Name.CATEGORY_DETAIL_OPENED,)
+CLIENT_EVENTS = (
+    AnalyticsEvent.Name.CATEGORY_DETAIL_OPENED,
+    AnalyticsEvent.Name.LEARN_CARD_OPENED,
+    AnalyticsEvent.Name.LEARN_VIDEO_PLAYED,
+)
+
+
+def own_transfer_marked(tx, review, own):
+    """D-05: the student changed a transfer after the overview opened, so the totals in
+    review_completed are no longer the final ones. pilot_report reads the final totals.
+    """
+    return AnalyticsEvent.objects.create(
+        user=tx.account.user,
+        review=review,
+        name=AnalyticsEvent.Name.OWN_TRANSFER_MARKED,
+        properties={"own": own, "kind_before": tx.kind_before_own or tx.kind},
+    )
 
 
 def review_completed(review, overview):
