@@ -1,0 +1,61 @@
+# A11-T03 pilot build: PostgreSQL, the Django API under gunicorn and the built
+# frontend behind nginx, on one machine.
+#
+#   export SECRET_KEY=$(openssl rand -hex 32)   # every compose command needs it
+#   docker compose -f docker-compose.pilot.yml up --build -d
+#   docker compose -f docker-compose.pilot.yml exec backend python manage.py seed_pilot
+#
+# Full steps: docs/pilot/README.md
+#
+# Open http://localhost:8080 (or the machine's address on the same network).
+# Set VITE_FEATURE_LEARN=false to build without the Learn section.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: moneta
+      POSTGRES_USER: moneta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moneta}
+    volumes:
+      - pilot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moneta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    command: sh -c "python manage.py migrate --noinput && gunicorn moneta_backend.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 90"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY to a long random value}
+      DEBUG: "false"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DATABASE_URL: postgres://moneta:${POSTGRES_PASSWORD:-moneta}@db:5432/moneta
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      EMAIL_HOST: ${EMAIL_HOST:-localhost}
+      EMAIL_PORT: ${EMAIL_PORT:-25}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-false}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-MONETA <no-reply@moneta.local>}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_FEATURE_LEARN: ${VITE_FEATURE_LEARN:-true}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pilot_data:
