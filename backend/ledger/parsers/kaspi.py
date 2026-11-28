@@ -45,8 +45,17 @@ ROW_RE = re.compile(
     rf"{OPERATION_RE}\s*(?P<details>.*)$"
 )
 # The summary block at the top of the statement: "Покупки - 10 800,00 ₸".
+# A real statement puts two columns on one line, e.g.
+# "Пополнения + 51 820,00 ₸ Другие пополнения 0,00 ₸", so text may follow the amount.
+TRAILING_COLUMN = r"(?:\s+[^\d\s+\-−].*)?"
 SUMMARY_RE = re.compile(
-    rf"^{OPERATION_RE}\s*:?\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?$"
+    rf"^{OPERATION_RE}\s*:?\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?{TRAILING_COLUMN}$"
+)
+# "Доступно на 09.11.26 + 15 251,80 ₸": the balance at the start and end of the period.
+BALANCE_RE = re.compile(
+    rf"^(?:Доступно на|Available as of|Қолжетімді)\s+(?P<date>{ROW_DATE_RE})\s*:?\s+"
+    rf"(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?{TRAILING_COLUMN}$",
+    re.IGNORECASE,
 )
 CARD_RE = re.compile(
     r"(?:номер карты|карта|card number)\D{0,20}\*+\s?(\d{4})", re.IGNORECASE
@@ -93,6 +102,7 @@ def parse(lines):
         bank="kaspi", layout=LAYOUT, period_start=start, period_end=end
     )
     summary = {}
+    balances = {}
     unreadable = []
     for line in lines:
         if not statement.last4:
@@ -102,6 +112,10 @@ def parse(lines):
         text = squash(line)
         row = ROW_RE.match(text)
         if not row:
+            balance = BALANCE_RE.match(text)
+            if balance:
+                balances[parse_date(balance["date"])] = parse_amount(balance["amount"])
+                continue
             total = SUMMARY_RE.match(text)
             if total:
                 summary[OPERATIONS.get(total["op"], total["op"])] = (
@@ -126,7 +140,25 @@ def parse(lines):
             "No transactions were found in this Kaspi statement.", code="no_rows"
         )
     _check_summary(statement.rows, summary)
+    _check_balance(statement.rows, balances)
     return statement
+
+
+def _check_balance(rows, balances):
+    """Opening balance plus every row must give the closing balance. This catches a
+    missing or misread row even when the summary block can't be read (A12 T04)."""
+    if len(balances) < 2:
+        return
+    opening = balances[min(balances)]
+    closing = balances[max(balances)]
+    found = opening + sum((row.amount for row in rows), Decimal("0"))
+    if found != closing:
+        raise TotalsMismatch(
+            f"The statement's balance goes from {format_tenge(opening)} to "
+            f"{format_tenge(closing)}, but the rows we read lead to {format_tenge(found)}. "
+            "Some rows may be missing or cut off. Nothing was saved: download the full "
+            "statement again from the Kaspi app and upload it."
+        )
 
 
 def _check_summary(rows, summary):

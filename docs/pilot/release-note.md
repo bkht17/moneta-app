@@ -8,5 +8,8 @@
 - Pilot tools: `seed_pilot` creates fresh test logins, `pilot_report` counts completed
   reviews, own-transfer marks and final totals per login (D-05), and `smoke_check.py`
   runs case C1 against the pilot build.
-- Known limits: only synthetic statements are tested; real Kaspi/Halyk PDFs, email
-  delivery over SMTP and the five-student pilot are still open.
+- The Kaspi parser also reads two-column summary lines and checks that the opening
+  balance plus all rows gives the closing balance (D-06, found on a real statement).
+- Known limits: one real Kaspi Gold statement (one week) passes every check; other
+  banks and languages, a full-month real file and email delivery over SMTP are not
+  tested yet.

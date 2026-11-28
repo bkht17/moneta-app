@@ -330,3 +330,48 @@ def test_header_and_period_lines_are_not_unreadable_rows():
         "15.10.26 Дата формирования выписки",
     ]
     assert len(parse_lines(lines).rows) == 8
+
+
+# --- A12 T04: layout of a real Kaspi Gold statement (structure only, no real data) ---
+
+
+def kaspi_with_real_layout(
+    opening="+ 10 000,00", closing="+ 7 000,00", topups="+ 42 000,00"
+):
+    """kaspi_lines() with the summary block laid out as in a real statement: two
+    columns per line and the balance at the start and end of the period."""
+    lines = kaspi_lines()
+    header = lines[:4]
+    rows = lines[4:]
+    return (
+        header
+        + [
+            f"Доступно на 01.10.26 {opening} ₸ Остаток зарплатных денег 0,00 ₸",
+            f"Пополнения {topups} ₸ Другие пополнения 0,00 ₸",
+            "Поступления со своих счетов + 0,00 ₸ Итого 0,00 ₸",
+            "Переводы - 20 000,00 ₸",
+            "Переводы на свои счета + 0,00 ₸",
+            "Покупки - 15 000,00 ₸",
+            "Снятия - 10 000,00 ₸",
+            "Доступно на 15.10.26 " + closing + " ₸",
+        ]
+        + rows
+    )
+
+
+def test_real_layout_with_matching_balance_is_accepted():
+    # 10 000 + 42 000 - 20 000 - 15 000 - 10 000 = 7 000
+    assert len(parse_lines(kaspi_with_real_layout()).rows) == 8
+
+
+def test_balance_that_does_not_add_up_is_rejected():
+    with pytest.raises(TotalsMismatch) as exc:
+        parse_lines(kaspi_with_real_layout(closing="+ 7 500,00"))
+    assert "balance" in str(exc.value)
+    assert "7 000,00" in str(exc.value)
+
+
+def test_two_column_summary_line_is_checked():
+    with pytest.raises(TotalsMismatch) as exc:
+        parse_lines(kaspi_with_real_layout(topups="+ 41 000,00", closing="+ 6 000,00"))
+    assert "Пополнения" in str(exc.value)
