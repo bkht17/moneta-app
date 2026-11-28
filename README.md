@@ -38,12 +38,20 @@ No bank login is needed. Statements are read once and never stored.
   stays the same.
 - **Review history** per month, and **Delete my data**, which removes the account,
   transactions, every review and the analytics events.
+- **Learn.** 5 thirty-second "Money Minute" videos (saving, budgeting, an emergency
+  fund, compound interest, diversification) and 15 short money tips shown one at a time
+  (arrows, ← → keys or swipe), with a tip of the day on the overview. Tips can be hidden. General education, not personal advice. The
+  section is behind a build-time toggle: `VITE_FEATURE_LEARN=false` leaves it out.
+- **Clear statement upload.** A large upload area with drag and drop and a short "How
+  do I get the PDF?" note for Kaspi and Halyk.
 - **Profile settings.** Edit your name, change your login email (it changes only after you
   open the link sent to the new address, valid for 24 hours) and change your password with
   the current one.
 - **Product analytics.** `review_completed` is recorded the first time a complete review's
   overview opens (accounts, own transfers excluded, spending, remaining budget);
-  `category_detail_opened` when a category is opened. Only ids, counts and totals are kept.
+  `category_detail_opened` when a category is opened, `own_transfer_marked` when a
+  transfer is marked or the mark undone, and `learn_card_opened` and
+  `learn_video_played` for the Learn section. Only ids, counts and totals are kept.
 
 ## Tech stack
 
@@ -82,6 +90,7 @@ cp .env.example .env
 | `DEFAULT_FROM_EMAIL` | `MONETA <no-reply@moneta.local>` | Sender of confirmation emails |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
 | `VITE_API_URL` (frontend) | `/api` | API base URL for the built frontend |
+| `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
 
 Without `DATABASE_URL` the backend uses `backend/db.sqlite3`.
 
@@ -140,6 +149,15 @@ cd backend
   `--password`; the default is defined in `ledger/management/commands/seed_demo.py`.
   Running it again resets the demo account.
 
+### Pilot build
+
+`docker-compose.pilot.yml` runs PostgreSQL, the API under gunicorn and the built
+frontend behind nginx on http://localhost:8080. `manage.py seed_pilot` creates fresh
+test logins, `manage.py pilot_report` counts what each login did (including the final
+totals), and `docs/pilot/smoke_check.py` runs reference case C1 against a running build. The full pilot
+kit (task script, observation sheet, consent note, reference cases, release note) is in
+[`docs/pilot/`](docs/pilot/README.md).
+
 To use the Django admin, create a superuser with `.venv/bin/python manage.py createsuperuser`
 and open http://localhost:8000/admin/.
 
@@ -185,7 +203,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | GET | `/reviews/{id}/overview/` | Totals, categories, daily spending, transactions; `409` until the review is complete |
 | PATCH | `/transactions/{id}/` | Change a transaction's `category` |
 | POST | `/transactions/{id}/own-transfer/` | Mark a transfer as your own (`{"own": true}`) or undo it (`false`); complete reviews only |
-| POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `review`, `properties`) |
+| POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened` or `learn_video_played`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
 
 Validation errors use one shape, with stable codes the frontend can rely on:
@@ -250,15 +268,19 @@ backend/
       own_transfers.py   marking a single transfer as the student's own
       events.py          review_completed analytics event
       categories.py      default category rules
-    management/commands/ make_sample_statements, seed_demo
+    management/commands/ make_sample_statements, seed_demo, seed_pilot, pilot_report
     tests/
 frontend/
   src/
     components/          layout, cards, charts, shared UI
-    pages/               overview, history, settings, sign-in
+    pages/               overview, history, learn, settings, sign-in
     pages/review/        the review steps
     lib/                 API client, queries, types, formatting
+  public/learn/          learning card images and videos
+  Dockerfile, nginx.conf static build served by nginx, /api proxied to Django
+docs/pilot/              pilot kit for the five-student test
 docker-compose.yml       PostgreSQL and backend for development
+docker-compose.pilot.yml PostgreSQL, gunicorn and nginx for the pilot
 .github/workflows/ci.yml lint, type checks, tests and build
 ```
 
