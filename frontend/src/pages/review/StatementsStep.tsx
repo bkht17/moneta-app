@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
-import { LuFileUp } from "react-icons/lu";
 
+import StatementDropzone from "../../components/StatementDropzone";
 import Notice, { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
 import { apiErrors } from "../../lib/api";
@@ -125,11 +125,9 @@ function AccountCard({
   removing?: boolean;
 }) {
   const upload = useUploadStatement(reviewId);
-  const input = useRef<HTMLInputElement>(null);
-  const ok = account.covered_until && !account.starts_late_on;
+  const ok = Boolean(account.covered_until && !account.starts_late_on);
 
-  const onFile = (file: File | undefined) => {
-    if (!file) return;
+  const onFile = (file: File) => {
     setErrors([]);
     upload.mutate(
       { account: account.id, file },
@@ -139,9 +137,6 @@ function AccountCard({
             s.new_rows ? `${s.row_count} rows read, ${s.new_rows} new.` : `${s.row_count} rows read, all already imported.`,
           ),
         onError: (err) => setErrors(apiErrors(err)),
-        onSettled: () => {
-          if (input.current) input.current.value = "";
-        },
       },
     );
   };
@@ -186,23 +181,14 @@ function AccountCard({
             </button>
           )}
         </div>
-        <input
-          ref={input}
-          type="file"
-          accept="application/pdf,.pdf"
-          className="hidden"
-          aria-label={`PDF statement for ${account.label}`}
-          onChange={(e) => onFile(e.target.files?.[0])}
-        />
-        <button
-          type="button"
-          className="add-btn"
-          disabled={upload.isPending}
-          onClick={() => input.current?.click()}
-        >
-          <LuFileUp /> {upload.isPending ? "Reading…" : ok ? "Add newer PDF" : "Choose PDF"}
-        </button>
       </div>
+      <StatementDropzone
+        bank={account.bank}
+        accountLabel={account.label}
+        busy={upload.isPending}
+        compact={ok}
+        onFile={onFile}
+      />
       <ErrorList errors={errors} />
     </section>
   );
