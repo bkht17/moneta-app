@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "users",
     "ledger",
+    "news",
 ]
 
 MIDDLEWARE = [
@@ -134,6 +135,19 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "false").lower() == "true"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "MONETA <no-reply@moneta.local>")
 # Where the confirmation link points to.
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+
+# Finance headlines: the Google News RSS search feed, read on the server and cached. No
+# API key. The query, language and country (Google News edition) can be changed here.
+NEWS_QUERY = os.getenv(
+    "NEWS_QUERY",
+    '("курс тенге" OR "базовая ставка" OR инфляция OR "цена золота" OR "золото дорожает"'
+    ' OR депозиты OR вклады OR Нацбанк OR "фондовый рынок" OR "цены на продукты")'
+    " Казахстан when:2d",
+)
+NEWS_LANGUAGE = os.getenv("NEWS_LANGUAGE", "ru")
+NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")
+NEWS_CACHE_SECONDS = int(os.getenv("NEWS_CACHE_SECONDS", "1800"))
+NEWS_TIMEOUT_SECONDS = float(os.getenv("NEWS_TIMEOUT_SECONDS", "5"))
 
 LOGGING = {
     "version": 1,
