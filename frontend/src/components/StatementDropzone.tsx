@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { LuUpload } from "react-icons/lu";
 
+import { t, type MessageKey } from "../i18n";
 import type { Bank } from "../lib/types";
 
 interface Props {
@@ -12,15 +13,9 @@ interface Props {
   onFile: (file: File) => void;
 }
 
-const HELP: Record<Bank, { app: string; steps: string }> = {
-  kaspi: {
-    app: "Kaspi.kz app",
-    steps: "Open Kaspi Gold, tap “Выписка” (Statement), choose the period from the 1st of the month and save it as PDF.",
-  },
-  halyk: {
-    app: "Halyk (Homebank) app",
-    steps: "Open your card, choose “Выписка” (Statement), set the period from the 1st of the month and download the PDF.",
-  },
+const HELP: Record<Bank, { app: MessageKey; steps: MessageKey }> = {
+  kaspi: { app: "drop.kaspi.app", steps: "drop.kaspi.steps" },
+  halyk: { app: "drop.halyk.app", steps: "drop.halyk.steps" },
 };
 
 /**
@@ -73,14 +68,14 @@ export default function StatementDropzone({ bank, accountLabel, busy, compact, o
       >
         <LuUpload className={compact ? "text-lg" : "text-3xl"} aria-hidden="true" />
         <span className="font-medium">
-          {busy ? "Reading the statement…" : compact ? "Upload a newer PDF statement" : `Upload ${accountLabel} PDF statement`}
+          {busy ? t("drop.reading") : compact ? t("drop.newer") : t("drop.upload", { label: accountLabel })}
         </span>
-        {!compact && !busy && <span className="text-xs text-slate-500">Click to choose a file or drop it here · PDF up to 10 MB</span>}
+        {!compact && !busy && <span className="text-xs text-slate-500">{t("drop.hint")}</span>}
       </button>
       <details id={helpId} className="text-xs text-slate-600">
-        <summary className="cursor-pointer font-medium text-primary">How do I get the PDF?</summary>
+        <summary className="cursor-pointer font-medium text-primary">{t("drop.how")}</summary>
         <p className="mt-1">
-          In the {help.app}: {help.steps} The file is read once and not stored.
+          {t("drop.helpText", { app: t(help.app), steps: t(help.steps) })}
         </p>
       </details>
     </div>

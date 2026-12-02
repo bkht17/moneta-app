@@ -6,8 +6,9 @@ import { Link } from "react-router";
 import Modal from "../components/ui/Modal";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
+import { t, tRich } from "../i18n";
 import { apiErrors, firstError } from "../lib/api";
-import { formatDay, formatKzt, formatMonth } from "../lib/format";
+import { formatDate, formatDay, formatKzt, formatMonth } from "../lib/format";
 import { useDeleteReview, useReviews } from "../lib/queries";
 import type { Review } from "../lib/types";
 
@@ -32,16 +33,18 @@ export default function History() {
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="space-y-3">
         <div>
-          <h1 className="text-2xl font-semibold">Completed reviews</h1>
-          <p className="text-sm text-slate-500">Finished reviews with a calculated total. Open one to see its overview.</p>
+          <h1 className="text-2xl font-semibold">{t("hist.completed")}</h1>
+          <p className="text-sm text-slate-500">{t("hist.completedHint")}</p>
         </div>
         {!completed.length && (
           <p className="card text-sm text-slate-500">
-            No completed reviews yet.{" "}
-            <Link to="/reviews/new" className="text-primary underline">
-              Start a review
-            </Link>{" "}
-            and finish all four steps to see it here.
+            {tRich("hist.none", {
+              link: (
+                <Link to="/reviews/new" className="text-primary underline">
+                  {t("hist.startReview")}
+                </Link>
+              ),
+            })}
           </p>
         )}
         {completed.map((r) => (
@@ -50,11 +53,15 @@ export default function History() {
               <div>
                 <p className="font-medium">{reviewName(r)}</p>
                 <p className="text-xs text-slate-500">
-                  Covers {formatDay(r.month)} – {formatDay(r.cutoff_date)} · budget {formatKzt(r.budget_kzt)} · finished{" "}
-                  {r.completed_at ? new Date(r.completed_at).toLocaleDateString("en-GB") : "—"}
+                  {t("hist.covers", {
+                    start: formatDay(r.month),
+                    end: formatDay(r.cutoff_date),
+                    budget: formatKzt(r.budget_kzt),
+                    finished: formatDate(r.completed_at),
+                  })}
                 </p>
               </div>
-              <span className="chip bg-emerald-50 text-emerald-700">Complete</span>
+              <span className="chip bg-emerald-50 text-emerald-700">{t("hist.complete")}</span>
             </div>
             <Sources review={r} />
           </Link>
@@ -64,9 +71,9 @@ export default function History() {
       {drafts.length > 0 && (
         <section className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold">Unfinished drafts</h2>
+            <h2 className="text-lg font-semibold">{t("hist.drafts")}</h2>
             <p className="text-sm text-slate-500">
-              Not results yet. Continue a draft to finish it, or discard it.
+              {t("hist.draftsHint")}
             </p>
           </div>
           {drafts.map((r) => (
@@ -75,21 +82,21 @@ export default function History() {
                 <div>
                   <p className="font-medium">{reviewName(r)}</p>
                   <p className="text-xs text-slate-500">
-                    Started {new Date(r.created_at).toLocaleDateString("en-GB")} ·{" "}
+                    {t("hist.started", { date: formatDate(r.created_at) })} ·{" "}
                     {r.status === "needs_confirmation"
-                      ? `${r.open_flags} item(s) waiting for your answer`
-                      : "statements or cash still missing"}
+                      ? t("hist.waiting", { count: r.open_flags })
+                      : t("hist.missing")}
                   </p>
                 </div>
-                <span className="chip bg-amber-100 text-amber-800">Draft</span>
+                <span className="chip bg-amber-100 text-amber-800">{t("hist.draft")}</span>
               </div>
               <Sources review={r} />
               <div className="flex gap-2">
                 <Link to={`/reviews/${r.id}`} className="add-btn">
-                  Continue draft
+                  {t("common.continueDraft")}
                 </Link>
                 <button type="button" className="btn-secondary" onClick={() => setDiscarding(r)}>
-                  Discard
+                  {t("hist.discard")}
                 </button>
               </div>
             </div>
@@ -97,14 +104,13 @@ export default function History() {
         </section>
       )}
 
-      <Modal isOpen={Boolean(discarding)} onClose={() => setDiscarding(null)} title="Discard this draft?">
+      <Modal isOpen={Boolean(discarding)} onClose={() => setDiscarding(null)} title={t("hist.discardTitle")}>
         <p className="text-sm">
-          The draft for {discarding && reviewName(discarding)} will be removed. Statements you uploaded stay with your
-          accounts and can be used in a new review.
+          {t("hist.discardText", { name: discarding ? reviewName(discarding) : "" })}
         </p>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={() => setDiscarding(null)}>
-            Keep it
+            {t("hist.keep")}
           </button>
           <button
             type="button"
@@ -114,14 +120,14 @@ export default function History() {
               discarding &&
               deleteReview.mutate(discarding.id, {
                 onSuccess: () => {
-                  toast.success("Draft discarded.");
+                  toast.success(t("common.draftDiscarded"));
                   setDiscarding(null);
                 },
                 onError: (err) => toast.error(firstError(err)),
               })
             }
           >
-            Discard draft
+            {t("common.discardDraft")}
           </button>
         </div>
       </Modal>
@@ -144,7 +150,7 @@ function Sources({ review }: { review: Review }) {
               ? s.statements
                   .map((st) => `${st.file_name} (${formatDay(st.period_start)}–${formatDay(st.period_end)})`)
                   .join(", ")
-              : "no statement yet"}
+              : t("hist.noStatement")}
           </span>
         </li>
       ))}

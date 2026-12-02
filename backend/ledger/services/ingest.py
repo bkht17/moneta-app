@@ -5,6 +5,8 @@ from collections import Counter
 
 from django.db import transaction
 
+from moneta_backend.i18n import tr
+
 from ..models import StatementImport, Transaction
 from ..parsers import StatementError
 from .categories import category_for, kind_for
@@ -34,13 +36,23 @@ def fingerprint(bank, row, occurrence):
 def import_statement(account, parsed, file_name, review=None):
     if parsed.bank != account.bank:
         raise AccountMismatch(
-            f"This is a {parsed.bank.title()} statement, but the account "
-            f"“{account.label}” is {account.get_bank_display()}."
+            tr(
+                "This is a {bank} statement, but the account “{label}” is "
+                "{account_bank}.",
+                bank=parsed.bank.title(),
+                label=account.label,
+                account_bank=account.get_bank_display(),
+            )
         )
     if account.last4 and parsed.last4 and account.last4 != parsed.last4:
         raise AccountMismatch(
-            f"This statement is for card ••{parsed.last4}, but “{account.label}” "
-            f"is ••{account.last4}."
+            tr(
+                "This statement is for card ••{last4}, but “{label}” is "
+                "••{account_last4}.",
+                last4=parsed.last4,
+                label=account.label,
+                account_last4=account.last4,
+            )
         )
     if parsed.last4 and not account.last4:
         account.last4 = parsed.last4

@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { LuX } from "react-icons/lu";
 
+import { t } from "../../i18n";
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -34,7 +36,7 @@ export default function Modal({ isOpen, onClose, title, children }: Props) {
             type="button"
             className="cursor-pointer rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-900"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <LuX size={18} />
           </button>

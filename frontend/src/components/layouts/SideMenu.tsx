@@ -2,7 +2,9 @@ import { LuLogOut } from "react-icons/lu";
 import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../../context/AuthContext";
+import { t } from "../../i18n";
 import CharAvatar from "../cards/CharAvatar";
+import LanguageSwitcher from "../ui/LanguageSwitcher";
 import { MENU } from "./menu";
 
 export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
@@ -29,7 +31,7 @@ export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           <item.icon className="text-xl" />
-          {item.label}
+          {t(item.label)}
         </NavLink>
       ))}
 
@@ -42,8 +44,10 @@ export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
         }}
       >
         <LuLogOut className="text-xl" />
-        Log out
+        {t("menu.logout")}
       </button>
+
+      <LanguageSwitcher className="mt-4 justify-center" icon={false} />
     </nav>
   );
 }

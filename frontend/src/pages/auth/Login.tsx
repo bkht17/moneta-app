@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import AuthLayout from "../../components/layouts/AuthLayout";
 import Input from "../../components/ui/Input";
 import { useAuth } from "../../context/AuthContext";
+import { t } from "../../i18n";
 import { firstError } from "../../lib/api";
 
 export default function Login() {
@@ -19,7 +20,7 @@ export default function Login() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setError("Enter your email and password.");
+      setError(t("login.missing"));
       return;
     }
     setBusy(true);
@@ -37,19 +38,19 @@ export default function Login() {
   return (
     <AuthLayout>
       <div className="w-full lg:w-[70%]">
-        <h3 className="text-xl font-semibold">Welcome back</h3>
-        <p className="mt-1 mb-6 text-xs text-slate-700">Log in to see your combined spending review.</p>
+        <h3 className="text-xl font-semibold">{t("login.title")}</h3>
+        <p className="mt-1 mb-6 text-xs text-slate-700">{t("login.subtitle")}</p>
         <form onSubmit={submit} noValidate>
-          <Input label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
-          <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
+          <Input label={t("field.email")} type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
+          <Input label={t("field.password")} type="password" autoComplete="current-password" value={password} onChange={setPassword} />
           {error && <p className="pb-2.5 text-xs text-red-600">{error}</p>}
           <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Logging in…" : "Log in"}
+            {busy ? t("login.busy") : t("login.submit")}
           </button>
           <p className="mt-3 text-[13px] text-slate-800">
-            New to MONETA?{" "}
+            {t("login.new")}{" "}
             <Link className="font-medium text-primary underline" to="/signup">
-              Create an account
+              {t("login.create")}
             </Link>
           </p>
         </form>

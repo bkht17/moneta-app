@@ -3,6 +3,7 @@ import { Navigate, useParams } from "react-router";
 import OverviewView from "../../components/OverviewView";
 import { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
+import { t } from "../../i18n";
 import { apiErrors } from "../../lib/api";
 import { useOverview } from "../../lib/queries";
 
@@ -10,7 +11,7 @@ export default function ReviewOverviewPage() {
   const { id } = useParams();
   const overview = useOverview(id);
 
-  if (overview.isPending) return <Spinner label="Calculating your overview" />;
+  if (overview.isPending) return <Spinner label={t("dash.calculating")} />;
   if (overview.isError) {
     const errors = apiErrors(overview.error);
     // Flags still open or intake not finished: the wizard shows what is missing.

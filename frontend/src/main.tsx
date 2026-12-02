@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import LanguageProvider from "./i18n/LanguageProvider";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <LanguageProvider>
+            <App />
+          </LanguageProvider>
           <Toaster toastOptions={{ style: { fontSize: "13px" } }} />
         </AuthProvider>
       </BrowserRouter>

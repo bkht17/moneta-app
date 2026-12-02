@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from moneta_backend.i18n import tr
+
 from .models import BankAccount, Review, ReviewFlag, StatementImport, Transaction
 from .services.categories import CATEGORIES
 from .services.events import CLIENT_EVENTS
@@ -112,7 +114,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     def validate_accounts(self, value):
         if not value:
-            raise serializers.ValidationError("Choose at least one account.")
+            raise serializers.ValidationError(tr("Choose at least one account."))
         return value
 
     def validate_month(self, value):
@@ -120,13 +122,16 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     def validate_budget_kzt(self, value):
         if value < 0:
-            raise serializers.ValidationError("The budget can't be negative.")
+            raise serializers.ValidationError(tr("The budget can't be negative."))
         return value
 
     def validate(self, attrs):
         if self.instance and self.instance.status != Review.Status.DRAFT:
             raise serializers.ValidationError(
-                "This review is already calculated. Start a new review to change it."
+                tr(
+                    "This review is already calculated. Start a new review to change "
+                    "it."
+                )
             )
         return attrs
 
@@ -180,7 +185,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
     def validate_category(self, value):
         if value not in CATEGORIES:
-            raise serializers.ValidationError("Unknown category.")
+            raise serializers.ValidationError(tr("Unknown category."))
         return value
 
 
@@ -199,5 +204,7 @@ class EventSerializer(serializers.Serializer):
             not isinstance(v, (str, int, float, bool)) or len(str(v)) > 80
             for v in value.values()
         ):
-            raise serializers.ValidationError("Keep event properties short and flat.")
+            raise serializers.ValidationError(
+                tr("Keep event properties short and flat.")
+            )
         return value

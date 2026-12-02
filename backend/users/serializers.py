@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from moneta_backend.i18n import tr
+
 from .models import User
 
 
@@ -16,7 +18,7 @@ class UserSerializer(serializers.ModelSerializer):
         """A10-P06: a name is 1-150 characters once it is edited."""
         value = " ".join(value.split())
         if not value:
-            raise serializers.ValidationError("Enter your name.")
+            raise serializers.ValidationError(tr("Enter your name."))
         return value
 
 
@@ -31,7 +33,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         value = value.lower()
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError(
-                "An account with this email already exists."
+                tr("An account with this email already exists.")
             )
         return value
 
@@ -51,16 +53,16 @@ class EmailChangeSerializer(serializers.Serializer):
         value = value.lower()
         user = self.context["request"].user
         if value == user.email:
-            raise serializers.ValidationError("This is already your email.")
+            raise serializers.ValidationError(tr("This is already your email."))
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError(
-                "An account with this email already exists."
+                tr("An account with this email already exists.")
             )
         return value
 
     def validate_password(self, value):
         if not self.context["request"].user.check_password(value):
-            raise serializers.ValidationError("The password is not correct.")
+            raise serializers.ValidationError(tr("The password is not correct."))
         return value
 
 
@@ -74,14 +76,20 @@ class PasswordChangeSerializer(serializers.Serializer):
 
     def validate_current_password(self, value):
         if not self.context["request"].user.check_password(value):
-            raise serializers.ValidationError("The current password is not correct.")
+            raise serializers.ValidationError(
+                tr("The current password is not correct.")
+            )
         return value
 
     def validate(self, attrs):
         user = self.context["request"].user
         if attrs["new_password"] == attrs["current_password"]:
             raise serializers.ValidationError(
-                {"new_password": "Choose a password different from the current one."}
+                {
+                    "new_password": tr(
+                        "Choose a password different from the current one."
+                    )
+                }
             )
         try:
             password_validation.validate_password(attrs["new_password"], user)

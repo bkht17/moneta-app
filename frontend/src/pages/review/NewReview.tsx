@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import Notice, { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
+import { t } from "../../i18n";
 import { apiErrors } from "../../lib/api";
 import { firstOfMonth, formatMonth } from "../../lib/format";
 import { useAccounts, useCreateReview, useDeleteReview, useReviews } from "../../lib/queries";
@@ -42,28 +43,27 @@ export default function NewReview() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <p className="text-sm text-slate-500">Step 1 of 4</p>
-        <h1 className="text-2xl font-semibold">Which accounts do you want to review?</h1>
-        <p className="text-sm text-slate-500">One account is enough. Add more if you spent from several.</p>
+        <p className="text-sm text-slate-500">{t("new.step")}</p>
+        <h1 className="text-2xl font-semibold">{t("new.title")}</h1>
+        <p className="text-sm text-slate-500">{t("new.subtitle")}</p>
       </div>
       {draft && (
         <Notice tone="warn">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>
-              You have an unfinished draft for {formatMonth(draft.month)}. It is not saved as a result until you
-              finish it.
+              {t("new.draftNotice", { month: formatMonth(draft.month) })}
             </span>
             <span className="flex gap-2">
               <Link to={`/reviews/${draft.id}`} className="add-btn">
-                Continue draft
+                {t("common.continueDraft")}
               </Link>
               <button
                 type="button"
                 className="btn-secondary"
                 disabled={deleteReview.isPending}
-                onClick={() => deleteReview.mutate(draft.id, { onSuccess: () => toast.success("Draft discarded.") })}
+                onClick={() => deleteReview.mutate(draft.id, { onSuccess: () => toast.success(t("common.draftDiscarded")) })}
               >
-                Discard draft
+                {t("common.discardDraft")}
               </button>
             </span>
           </div>
@@ -72,7 +72,7 @@ export default function NewReview() {
       <ErrorList errors={errors} />
       <AccountsAndBudgetForm
         initial={initial}
-        submitLabel="Continue to statements"
+        submitLabel={t("new.continue")}
         busy={createReview.isPending}
         onSubmit={submit}
       />

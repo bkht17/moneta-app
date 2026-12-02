@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import AuthLayout from "../../components/layouts/AuthLayout";
 import Input from "../../components/ui/Input";
 import { useAuth } from "../../context/AuthContext";
+import { t } from "../../i18n";
 import { apiErrors } from "../../lib/api";
 
 export default function SignUp() {
@@ -20,7 +21,7 @@ export default function SignUp() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || password.length < 8) {
-      setErrors(["Enter an email and a password of at least 8 characters."]);
+      setErrors([t("signup.invalid")]);
       return;
     }
     setBusy(true);
@@ -38,18 +39,18 @@ export default function SignUp() {
   return (
     <AuthLayout>
       <div className="w-full lg:w-[70%]">
-        <h3 className="text-xl font-semibold">Create your account</h3>
-        <p className="mt-1 mb-6 text-xs text-slate-700">Free. No bank login needed.</p>
+        <h3 className="text-xl font-semibold">{t("signup.title")}</h3>
+        <p className="mt-1 mb-6 text-xs text-slate-700">{t("signup.subtitle")}</p>
         <form onSubmit={submit} noValidate>
-          <Input label="Name" autoComplete="name" value={fullName} onChange={setFullName} placeholder="Aruzhan K." />
-          <Input label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
+          <Input label={t("field.name")} autoComplete="name" value={fullName} onChange={setFullName} placeholder="Aruzhan K." />
+          <Input label={t("field.email")} type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
           <Input
-            label="Password"
+            label={t("field.password")}
             type="password"
             autoComplete="new-password"
             value={password}
             onChange={setPassword}
-            hint="At least 8 characters."
+            hint={t("signup.passwordHint")}
           />
           {errors.map((m) => (
             <p key={m} className="pb-2.5 text-xs text-red-600">
@@ -57,12 +58,12 @@ export default function SignUp() {
             </p>
           ))}
           <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Creating…" : "Create account"}
+            {busy ? t("signup.busy") : t("signup.submit")}
           </button>
           <p className="mt-3 text-[13px] text-slate-800">
-            Already have an account?{" "}
+            {t("signup.haveAccount")}{" "}
             <Link className="font-medium text-primary underline" to="/login">
-              Log in
+              {t("login.submit")}
             </Link>
           </p>
         </form>

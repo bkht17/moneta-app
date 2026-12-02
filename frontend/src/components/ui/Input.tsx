@@ -1,6 +1,8 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 
+import { t } from "../../i18n";
+
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   label: string;
   value: string;
@@ -37,7 +39,7 @@ export default function Input({ label, value, onChange, hint, error, suffix, typ
             type="button"
             className="cursor-pointer text-slate-400"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("input.hidePassword") : t("input.showPassword")}
           >
             {showPassword ? <FaRegEye size={20} className="text-primary" /> : <FaRegEyeSlash size={20} />}
           </button>
