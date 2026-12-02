@@ -1,5 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 import StatementDropzone from "../../components/StatementDropzone";
 import Notice, { ErrorList } from "../../components/ui/Notice";
@@ -42,11 +42,11 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Add a statement for each selected account</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Add a statement for each selected account</h1>
+          <p className="text-sm text-muted">
             PDF from the 1st of the month to the latest date your bank shows. Budget {formatKzt(review.budget_kzt)}.
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-[0.8125rem] text-muted">
             Kaspi Gold and Halyk card statements in Russian, Kazakh or English.
           </p>
         </div>
@@ -150,20 +150,20 @@ function AccountCard({
         <div className="min-w-0 grow">
           <p className="font-medium">{account.label}</p>
           {ok ? (
-            <span className="chip mt-1 bg-emerald-50 text-emerald-700">
+            <span className="chip mt-1 bg-ok-soft text-ok">
               Covers {formatDay(account.statements[0]?.period_start)} – {formatDay(account.covered_until)}
             </span>
           ) : account.starts_late_on ? (
-            <span className="chip mt-1 bg-red-50 text-red-700">Starts {formatDay(account.starts_late_on)}, needs the 1st</span>
+            <span className="chip mt-1 bg-danger-soft text-danger">Starts {formatDay(account.starts_late_on)}, needs the 1st</span>
           ) : (
-            <span className="chip mt-1 bg-amber-50 text-amber-700">Statement needed</span>
+            <span className="chip mt-1 bg-warn-soft text-warn">Statement needed</span>
           )}
           {account.gap_after && (
-            <p className="mt-1 text-xs text-amber-700">
+            <p className="mt-1 text-[0.8125rem] text-warn">
               Gap after {formatDay(account.gap_after)}: add the missing dates to extend the overview.
             </p>
           )}
-          <ul className="mt-2 space-y-0.5 text-xs text-slate-500">
+          <ul className="mt-2 space-y-0.5 text-[0.8125rem] text-muted">
             {account.statements.map((s) => (
               <li key={s.id}>
                 {s.file_name} · {formatDay(s.period_start)}–{formatDay(s.period_end)} · {s.row_count} rows
@@ -173,7 +173,7 @@ function AccountCard({
           {!ok && onRemove && (
             <button
               type="button"
-              className="mt-2 cursor-pointer text-xs font-medium text-primary underline"
+              className="link mt-2 text-[0.8125rem]"
               disabled={removing}
               onClick={onRemove}
             >

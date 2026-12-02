@@ -1,15 +1,15 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
-import { LuCalendarRange, LuChevronRight, LuHandCoins, LuWallet, LuWalletMinimal } from "react-icons/lu";
+import { LuChevronRight } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router";
+import { toast } from "sonner";
 
 import { firstError } from "../lib/api";
-import { formatDay, formatKzt, formatMonth } from "../lib/format";
 import { CATEGORY_COLORS } from "../lib/categories";
+import { formatDay, formatKzt, formatMonth } from "../lib/format";
 import { logEvent, useCategories, useSetCategory, useSetOwnTransfer } from "../lib/queries";
 import type { Overview } from "../lib/types";
 import CategoryDetail from "./CategoryDetail";
-import InfoCard from "./cards/InfoCard";
+import BudgetCard from "./cards/BudgetCard";
 import TransactionRow from "./cards/TransactionRow";
 import CategoryPieChart from "./charts/CategoryPieChart";
 import DailySpendingChart from "./charts/DailySpendingChart";
@@ -72,18 +72,13 @@ export default function OverviewView({ overview }: { overview: Overview }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-slate-500">{formatMonth(o.month)}</p>
-          <h1 className="text-2xl font-semibold">
-            Spending {formatDay(o.period.start)} – {formatDay(o.period.end)}
-          </h1>
-        </div>
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="page-title">{formatMonth(o.month)}</h1>
         <Link to="/reviews/new" className="add-btn">
           Start a newer review
         </Link>
-      </div>
+      </header>
 
       {!o.is_current && (
         <Notice tone="warn">
@@ -92,40 +87,20 @@ export default function OverviewView({ overview }: { overview: Overview }) {
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <InfoCard
-          icon={<LuWallet />}
-          label="Remaining budget"
-          value={formatKzt(o.remaining)}
-          note={`of ${formatKzt(o.budget)} for ${formatMonth(o.month).split(" ")[0]}`}
-          color={o.remaining < 0 ? "bg-red-500 text-white" : "bg-primary text-lime"}
-        />
-        <InfoCard
-          icon={<LuHandCoins />}
-          label="Spent"
-          value={formatKzt(o.spending)}
-          note={`incl. ${formatKzt(o.cash.amount ?? 0)} cash`}
-          color="bg-lime text-ink"
-        />
-        <InfoCard
-          icon={<LuWalletMinimal />}
-          label="Income"
-          value={formatKzt(o.income)}
-          note={o.own_transfers ? `${formatKzt(o.own_transfers)} own transfers not counted` : undefined}
-          color="bg-emerald-500 text-white"
-        />
-      </div>
+      <BudgetCard overview={o} />
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <LuCalendarRange className="text-primary" />
-        <span className="text-slate-500">Covered:</span>
+      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
+        <span className="text-muted">Covered:</span>
         {o.accounts.map((a) => (
-          <span key={a.id} className="chip bg-mint text-primary">
+          <span key={a.id} className="chip bg-surface text-ink ring-1 ring-line">
             {a.label}
-            {a.last4 ? ` ••${a.last4}` : ""} · to {formatDay(a.covered_until)}
+            {a.last4 ? ` ••${a.last4}` : ""}
+            <span className="text-muted">to {formatDay(a.covered_until)}</span>
           </span>
         ))}
-        <span className="chip bg-mint text-primary">Cash · declared to {formatDay(o.cash.until)}</span>
+        <span className="chip bg-surface text-ink ring-1 ring-line">
+          Cash <span className="text-muted">declared to {formatDay(o.cash.until)}</span>
+        </span>
       </div>
 
       {hasOutside && (
@@ -151,10 +126,12 @@ export default function OverviewView({ overview }: { overview: Overview }) {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="card">
-              <h5 className="text-lg">Spending by category</h5>
-              <p className="text-xs text-slate-500">Choose a category to see its transactions.</p>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <section className="card" aria-labelledby="by-category">
+              <h2 id="by-category" className="section-title">
+                Spending by category
+              </h2>
+              <p className="mt-0.5 text-[0.8125rem] text-muted">Choose a category to see its transactions.</p>
               {o.categories.length ? (
                 <>
                   <CategoryPieChart
@@ -163,51 +140,56 @@ export default function OverviewView({ overview }: { overview: Overview }) {
                     total={formatKzt(o.spending)}
                     onSelect={openCategory}
                   />
-                  <ul className="mt-2 divide-y divide-gray-100" aria-label="Categories">
+                  <ul className="-mx-2 divide-y divide-line" aria-label="Categories">
                     {o.categories.map((c, index) => (
                       <li key={c.name}>
                         <button
                           type="button"
-                          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-mint"
+                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left text-[0.9375rem] transition-colors hover:bg-surface-2"
                           onClick={() => openCategory(c.name)}
                         >
                           <span
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: CATEGORY_COLORS[index % CATEGORY_COLORS.length] }}
+                            aria-hidden="true"
                           />
                           <span className="grow">{c.name}</span>
-                          <span className="tabular-nums">{formatKzt(c.amount)}</span>
-                          <LuChevronRight className="text-slate-400" />
+                          <span className="num font-medium">{formatKzt(c.amount)}</span>
+                          <LuChevronRight className="text-faint" aria-hidden="true" />
                         </button>
                       </li>
                     ))}
                   </ul>
                 </>
               ) : (
-                <p className="py-10 text-center text-sm text-slate-500">No spending in this period.</p>
+                <p className="py-10 text-center text-sm text-muted">No spending in this period.</p>
               )}
             </section>
-            <section className="card">
-              <h5 className="text-lg">Spending by day</h5>
-              <p className="text-xs text-slate-500">Bank purchases only; cash has no dates.</p>
+            <section className="card" aria-labelledby="by-day">
+              <h2 id="by-day" className="section-title">
+                Spending by day
+              </h2>
+              <p className="mt-0.5 text-[0.8125rem] text-muted">Bank purchases only; cash has no dates.</p>
               <DailySpendingChart data={o.daily} />
             </section>
           </div>
 
-          <section className="card">
-            <div className="flex items-center justify-between">
-              <h5 className="text-lg">Transactions</h5>
+          <section className="card" aria-labelledby="transactions">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="transactions" className="section-title">
+                Transactions
+              </h2>
               {transactions.length > 8 && (
                 <button type="button" className="card-btn" onClick={() => setShowAll((v) => !v)}>
                   {showAll ? "Show fewer" : `Show all ${transactions.length}`}
                 </button>
               )}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 max-w-[65ch] text-[0.8125rem] text-muted">
               Change a category to fix it; your total stays the same. Press “Mine” on a transfer to your own account at
               another bank so it isn't counted as spending.
             </p>
-            <div className="mt-3 divide-y divide-gray-100">
+            <div className="-mx-2 mt-3 divide-y divide-line">
               {visible.map((tx) => (
                 <TransactionRow
                   key={tx.id}
@@ -220,8 +202,10 @@ export default function OverviewView({ overview }: { overview: Overview }) {
               ))}
             </div>
             {outside.transactions.length > 0 && (
-              <div className="mt-5 rounded-xl bg-amber-50/60 p-3">
-                <p className="px-3 text-xs font-medium text-amber-700">Not counted yet: after {formatDay(o.period.end)}</p>
+              <div className="mt-5 rounded-xl bg-warn-soft p-2">
+                <p className="px-2 pt-1 text-[0.8125rem] font-medium text-warn">
+                  Not counted yet: after {formatDay(o.period.end)}
+                </p>
                 {outside.transactions.map((tx) => (
                   <TransactionRow key={tx.id} tx={tx} />
                 ))}
@@ -231,7 +215,7 @@ export default function OverviewView({ overview }: { overview: Overview }) {
         </>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="max-w-[65ch] text-[0.8125rem] text-muted">
         Remaining budget is your monthly budget minus spending through {formatDay(o.period.end)}. It is not your bank
         balance.
       </p>

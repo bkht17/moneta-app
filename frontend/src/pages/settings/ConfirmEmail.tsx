@@ -30,8 +30,8 @@ export default function ConfirmEmail() {
 
   return (
     <AuthLayout>
-      <div className="w-full space-y-4 lg:w-[70%]">
-        <h3 className="text-xl font-semibold">Confirm your new email</h3>
+      <div className="w-full space-y-4">
+        <h1 className="page-title">Confirm your new email</h1>
         {state.status === "pending" && <Spinner label="Confirming" />}
         {state.status === "done" && (
           <Notice tone="ok">

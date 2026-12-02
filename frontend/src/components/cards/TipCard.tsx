@@ -12,13 +12,13 @@ export default function TipCard() {
 
   return (
     <section className="card flex flex-wrap items-center gap-4" aria-label="Tip of the day">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime text-xl text-ink">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary-soft text-lg text-primary" aria-hidden="true">
         <LuLightbulb />
       </span>
       <div className="min-w-0 grow">
-        <p className="text-xs text-slate-500">Tip of the day</p>
-        <p className="font-medium">{tip.title}</p>
-        <p className="text-sm text-slate-500">{tip.body}</p>
+        <p className="text-[0.8125rem] text-muted">Tip of the day</p>
+        <p className="text-[0.9375rem] font-semibold">{tip.title}</p>
+        <p className="text-sm text-muted">{tip.body}</p>
       </div>
       <Link to="/learn" className="card-btn">
         More tips and videos

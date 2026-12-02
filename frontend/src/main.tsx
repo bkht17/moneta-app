@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Toaster } from "react-hot-toast";
 import { BrowserRouter } from "react-router";
+import { Toaster } from "sonner";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
@@ -20,7 +20,8 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <AuthProvider>
           <App />
-          <Toaster toastOptions={{ style: { fontSize: "13px" } }} />
+          {/* Top centre keeps toasts clear of the bottom tab bar on phones. */}
+          <Toaster position="top-center" theme="system" richColors closeButton offset={16} mobileOffset={12} />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

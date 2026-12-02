@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Link, useNavigate } from "react-router";
 
 import Notice, { ErrorList } from "../../components/ui/Notice";
@@ -40,11 +40,11 @@ export default function NewReview() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <p className="text-sm text-slate-500">Step 1 of 4</p>
-        <h1 className="text-2xl font-semibold">Which accounts do you want to review?</h1>
-        <p className="text-sm text-slate-500">One account is enough. Add more if you spent from several.</p>
+        <p className="text-sm text-muted">Step 1 of 4</p>
+        <h1 className="page-title">Which accounts do you want to review?</h1>
+        <p className="text-sm text-muted">One account is enough. Add more if you spent from several.</p>
       </div>
       {draft && (
         <Notice tone="warn">

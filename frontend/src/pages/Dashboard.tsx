@@ -1,4 +1,3 @@
-import { LuFileText, LuLayers, LuWallet } from "react-icons/lu";
 import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
@@ -20,12 +19,12 @@ export default function Dashboard() {
   if (reviews.isError) return <ErrorList errors={apiErrors(reviews.error)} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {unfinished && (!latestComplete || unfinished.created_at > latestComplete.created_at) && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-medium">Unfinished draft for {formatMonth(unfinished.month)}</p>
-            <p className="text-sm text-slate-500">
+            <p className="text-[0.9375rem] font-semibold">Unfinished draft for {formatMonth(unfinished.month)}</p>
+            <p className="text-sm text-muted">
               {unfinished.status === "needs_confirmation"
                 ? `${unfinished.open_flags} item(s) need your answer before the total is shown.`
                 : "Add the remaining statements and your cash amount."}
@@ -55,33 +54,32 @@ export default function Dashboard() {
 }
 
 function EmptyState() {
+  // A real sequence, so the steps are numbered.
   const steps = [
-    { icon: LuLayers, title: "Declare your accounts and budget", text: "Kaspi Gold, Halyk card and how much you plan to spend this month." },
-    { icon: LuFileText, title: "Upload this month's PDF statements", text: "From the 1st of the month. We read them once and don't keep the files." },
-    { icon: LuWallet, title: "Add cash and see what is left", text: "One total across banks and cash, with the dates it covers." },
+    { title: "Declare your accounts and budget", text: "Kaspi Gold, Halyk card and how much you plan to spend this month." },
+    { title: "Upload this month's PDF statements", text: "From the 1st of the month. We read them once and don't keep the files." },
+    { title: "Add cash and see what is left", text: "One total across banks and cash, with the dates it covers." },
   ];
   return (
-    <div className="card mx-auto max-w-3xl">
-      <h1 className="text-2xl font-semibold">Your first combined review</h1>
-      <p className="mt-1 text-sm text-slate-500">It takes a few minutes and is free.</p>
-      <ol className="mt-6 space-y-4">
+    <section className="card mx-auto max-w-2xl sm:p-8">
+      <h1 className="page-title">Your first combined review</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">It takes a few minutes and is free.</p>
+      <ol className="mt-7 space-y-5">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint text-xl text-primary">
-              <s.icon />
+            <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+              {i + 1}
             </span>
-            <span>
-              <span className="block font-medium">
-                {i + 1}. {s.title}
-              </span>
-              <span className="text-sm text-slate-500">{s.text}</span>
+            <span className="pt-1">
+              <span className="block text-[0.9375rem] font-semibold">{s.title}</span>
+              <span className="text-sm text-muted">{s.text}</span>
             </span>
           </li>
         ))}
       </ol>
-      <Link to="/reviews/new" className="btn-primary mt-6 block text-center">
+      <Link to="/reviews/new" className="btn-primary mt-8">
         Start my review
       </Link>
-    </div>
+    </section>
   );
 }

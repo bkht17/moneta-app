@@ -37,9 +37,9 @@ export default function SignUp() {
 
   return (
     <AuthLayout>
-      <div className="w-full lg:w-[70%]">
-        <h3 className="text-xl font-semibold">Create your account</h3>
-        <p className="mt-1 mb-6 text-xs text-slate-700">Free. No bank login needed.</p>
+      <div className="w-full">
+        <h1 className="page-title">Create your account</h1>
+        <p className="mt-2 mb-8 text-[0.9375rem] text-muted">Free. No bank login needed.</p>
         <form onSubmit={submit} noValidate>
           <Input label="Name" autoComplete="name" value={fullName} onChange={setFullName} placeholder="Aruzhan K." />
           <Input label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
@@ -52,16 +52,16 @@ export default function SignUp() {
             hint="At least 8 characters."
           />
           {errors.map((m) => (
-            <p key={m} className="pb-2.5 text-xs text-red-600">
+            <p key={m} className="pb-2.5 text-[0.8125rem] text-danger">
               {m}
             </p>
           ))}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? "Creating…" : "Create account"}
           </button>
-          <p className="mt-3 text-[13px] text-slate-800">
+          <p className="mt-5 text-center text-sm text-muted">
             Already have an account?{" "}
-            <Link className="font-medium text-primary underline" to="/login">
+            <Link className="link" to="/login">
               Log in
             </Link>
           </p>
