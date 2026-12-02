@@ -89,6 +89,8 @@ cp .env.example .env
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | `localhost`, `25`, empty, empty, `false` | SMTP settings |
 | `DEFAULT_FROM_EMAIL` | `MONETA <no-reply@moneta.local>` | Sender of confirmation emails |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
+| `SEED_DEMO` | `true` | `docker compose up` creates the [demo account](#demo-account) on first start; `false` skips it |
+| `DEMO_PASSWORD` | `moneta-demo-2026` | Password of the demo account, read by `seed_demo` |
 | `VITE_API_URL` (frontend) | `/api` | API base URL for the built frontend |
 | `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
 
@@ -128,26 +130,54 @@ Open http://localhost:5173. In development Vite proxies `/api` to the backend on
 docker compose up --build
 ```
 
-This starts PostgreSQL and the backend; run the frontend with `npm run dev` as above.
+This starts PostgreSQL and the backend, applies migrations and creates the
+[demo account](#demo-account) on first start. Run the frontend with `npm run dev` as above
+and log in with the demo account.
 
-## Demo data
+## Demo account
 
-Synthetic statements and a ready-made account make it easy to try the app without real
-bank files:
+A ready-made account to try the app without real bank files:
+
+| | |
+|---|---|
+| Email | `demo@moneta.test` |
+| Password | `moneta-demo-2026` (or `DEMO_PASSWORD` if set) |
+| Name | Demo Student |
+| Accounts | Kaspi Gold ••1234 and Halyk card ••5678 |
+| Data | Synthetic October 2026 statements already imported, and a draft review with a 100 000 ₸ budget waiting for the cash amount |
+
+Finish the draft (enter cash, answer the two questions about a possible own transfer and a
+possible duplicate) to see the overview. It's a local test account only; never use it in a
+deployment others can reach.
+
+**With Docker** the account is created automatically: the backend container runs
+`manage.py seed_demo --if-missing` before starting the server. An existing demo account is
+left as it is, so restarting the containers keeps what you did in it. Set `SEED_DEMO=false`
+in `.env` to skip it.
+
+**Without Docker**, or to reset the account to its starting state:
+
+```bash
+cd backend
+.venv/bin/python manage.py seed_demo
+```
+
+Without `--if-missing` the command deletes the demo account and creates it again. In the
+Docker setup: `docker compose exec backend python manage.py seed_demo`. After a reset, log
+out and in again in the browser: the old login belongs to the deleted user.
+
+### Sample statements
+
+To try the upload step with PDF files, generate synthetic statements:
 
 ```bash
 cd backend
 .venv/bin/python manage.py make_sample_statements --out samples
-.venv/bin/python manage.py seed_demo
 ```
 
-- `make_sample_statements` writes `kaspi_gold_sample.pdf` and `halyk_card_sample.pdf` to
-  `backend/samples/`. It needs a TrueType font with Cyrillic glyphs; one is found
-  automatically on macOS and most Linux systems, or pass `--font /path/to/font.ttf`.
-- `seed_demo` creates `demo@moneta.test` with both sample statements already imported and
-  a draft review for October 2026 waiting for the cash amount. Set the password with
-  `--password`; the default is defined in `ledger/management/commands/seed_demo.py`.
-  Running it again resets the demo account.
+It writes Kaspi Gold and Halyk card statements in every supported layout (Russian, Kazakh
+and English) to `backend/samples/`. It needs a TrueType font with Cyrillic glyphs; one is
+found automatically on macOS and most Linux systems, or pass `--font /path/to/font.ttf`.
 
 ### Pilot build
 

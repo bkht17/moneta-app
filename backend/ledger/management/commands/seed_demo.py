@@ -1,3 +1,4 @@
+import os
 from datetime import date
 from decimal import Decimal
 
@@ -11,6 +12,7 @@ from ledger.services.ingest import import_statement
 from users.models import User
 
 DEMO_EMAIL = "demo@moneta.test"
+DEFAULT_PASSWORD = "moneta-demo-2026"
 
 
 class Command(BaseCommand):
@@ -20,7 +22,18 @@ class Command(BaseCommand):
     )
 
     def add_arguments(self, parser):
-        parser.add_argument("--password", default="moneta-demo-2026")
+        parser.add_argument(
+            "--password",
+            default=os.environ.get("DEMO_PASSWORD") or DEFAULT_PASSWORD,
+            help="Defaults to the DEMO_PASSWORD environment variable, then "
+            f"{DEFAULT_PASSWORD!r}.",
+        )
+        parser.add_argument(
+            "--if-missing",
+            action="store_true",
+            help="Do nothing when the demo user already exists. Used on container "
+            "start so a restart doesn't wipe what was done in the demo account.",
+        )
         parser.add_argument(
             "--kaspi-last4",
             default="",
@@ -30,6 +43,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["if_missing"] and User.objects.filter(email=DEMO_EMAIL).exists():
+            self.stdout.write(f"Demo user {DEMO_EMAIL} already exists; left unchanged.")
+            return
         User.objects.filter(email=DEMO_EMAIL).delete()
         user = User.objects.create_user(
             DEMO_EMAIL, options["password"], full_name="Demo Student"
