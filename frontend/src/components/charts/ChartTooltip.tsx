@@ -1,4 +1,3 @@
-import { t } from "../../i18n";
 import { formatKzt } from "../../lib/format";
 
 interface Props {
@@ -10,11 +9,9 @@ export default function ChartTooltip({ active, payload }: Props) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-2 shadow-md">
-      <p className="mb-1 text-xs font-semibold text-primary">{item.payload?.label ?? item.name}</p>
-      <p className="text-sm text-gray-600">
-        {t("chart.amount")} <span className="font-medium text-gray-900">{formatKzt(item.value ?? 0)}</span>
-      </p>
+    <div className="rounded-xl bg-surface px-3 py-2 shadow-lg ring-1 ring-line">
+      <p className="text-[0.8125rem] text-muted">{item.payload?.label ?? item.name}</p>
+      <p className="num text-[0.9375rem] font-semibold text-ink">{formatKzt(item.value ?? 0)}</p>
     </div>
   );
 }

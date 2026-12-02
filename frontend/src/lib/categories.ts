@@ -1,17 +1,20 @@
 import type { OverviewTransaction, TxKind } from "./types";
 
-/** Pie slice colours, in the order the overview lists categories. */
+/**
+ * Pie slice colours, in the order the overview lists categories (largest first).
+ * Mid-tone hues that stay distinct from each other on both the light and the dark surface.
+ */
 export const CATEGORY_COLORS = [
-  "#006D4B",
-  "#2FB27C",
-  "#9BD6B8",
-  "#C7E86A",
-  "#E1FA6E",
-  "#0B8F4D",
-  "#5A6E64",
-  "#7FC8A9",
-  "#B4C9BD",
-  "#3E5A4D",
+  "#1f9d6c",
+  "#7cc4a0",
+  "#c9e35f",
+  "#3f7fd0",
+  "#e0a43a",
+  "#9a72d8",
+  "#de6b5f",
+  "#4bb3c7",
+  "#8e9a93",
+  "#b78d5c",
 ];
 
 /** Same name as CASH_CATEGORY in backend/ledger/services/categories.py. */

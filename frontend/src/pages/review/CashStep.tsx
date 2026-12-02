@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { LuCircleCheck, LuCircleX } from "react-icons/lu";
 
 import Input from "../../components/ui/Input";
 import { ErrorList } from "../../components/ui/Notice";
@@ -40,7 +41,7 @@ export default function CashStep({ review, onBack }: { review: Review; onBack: (
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="page-title">
         {t("cash.title", { start: formatDay(review.month), end: formatDay(cutoff) })}
       </h1>
 
@@ -64,7 +65,7 @@ export default function CashStep({ review, onBack }: { review: Review; onBack: (
           </button>
         </div>
 
-        <button type="button" className="mt-4 cursor-pointer text-sm text-primary underline" onClick={() => setShowLater((v) => !v)}>
+        <button type="button" className="link mt-4 text-sm" onClick={() => setShowLater((v) => !v)}>
           {showLater
             ? t("cash.removeLater", { date: formatDay(cutoff) })
             : t("cash.addLater", { date: formatDay(cutoff) })}
@@ -85,13 +86,15 @@ export default function CashStep({ review, onBack }: { review: Review; onBack: (
       </div>
 
       <div className="card text-sm">
-        <p className="font-medium">{t("cash.before")}</p>
-        <ul className="mt-2 space-y-1 text-slate-600">
+        <p className="section-title">{t("cash.before")}</p>
+        <ul className="mt-3 space-y-2">
           {coverage.data?.accounts.map((a) => (
-            <li key={a.id}>{t("cash.coveredTo", { label: a.label, date: formatDay(a.covered_until) })}</li>
+            <Check key={a.id} ok>
+              {t("cash.coveredTo", { label: a.label, date: formatDay(a.covered_until) })}
+            </Check>
           ))}
-          <li>{t("cash.budget", { amount: formatKzt(review.budget_kzt) })}</li>
-          <li className={blank ? "text-red-600" : ""}>{blank ? t("cash.missing") : t("cash.ok", { amount: formatKzt(Number(cash)) })}</li>
+          <Check ok>{t("cash.budget", { amount: formatKzt(review.budget_kzt) })}</Check>
+          <Check ok={!blank}>{blank ? t("cash.missing") : t("cash.ok", { amount: formatKzt(Number(cash)) })}</Check>
         </ul>
       </div>
 
@@ -106,5 +109,18 @@ export default function CashStep({ review, onBack }: { review: Review; onBack: (
         </button>
       </div>
     </form>
+  );
+}
+
+function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <li className={`flex items-center gap-2 ${ok ? "text-ink" : "text-danger"}`}>
+      {ok ? (
+        <LuCircleCheck className="shrink-0 text-ok" aria-label={t("check.done")} />
+      ) : (
+        <LuCircleX className="shrink-0" aria-label={t("check.missing")} />
+      )}
+      {children}
+    </li>
   );
 }

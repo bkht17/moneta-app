@@ -5,49 +5,66 @@ import { useAuth } from "../../context/AuthContext";
 import { t } from "../../i18n";
 import CharAvatar from "../cards/CharAvatar";
 import LanguageSwitcher from "../ui/LanguageSwitcher";
+import Logo from "../ui/Logo";
 import { MENU } from "./menu";
 
-export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
+/** Desktop sidebar: navigation on top, the signed-in person at the bottom. */
+export default function SideMenu({ onOpenCommand }: { onOpenCommand: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const name = user?.full_name || user?.email || "";
 
   return (
-    <nav className="sticky top-[61px] z-20 h-[calc(100vh-61px)] w-64 border-r border-gray-200/50 bg-white p-5">
-      <div className="mt-3 mb-7 flex flex-col items-center justify-center gap-3">
-        <CharAvatar fullName={user?.full_name || user?.email || ""} className="h-20 w-20 text-xl" />
-        <h5 className="text-center leading-6 font-medium text-gray-950">{user?.full_name || user?.email}</h5>
+    <aside className="sticky top-0 flex h-screen w-60 flex-col border-r border-line bg-surface/60 px-3 py-5 backdrop-blur-xl">
+      <div className="px-3 pb-5">
+        <Logo />
       </div>
-
-      {MENU.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          end
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            `mb-3 flex w-full items-center gap-4 rounded-lg px-6 py-3 text-[15px] ${
-              isActive ? "bg-primary text-white" : "hover:bg-mint"
-            }`
-          }
-        >
-          <item.icon className="text-xl" />
-          {t(item.label)}
-        </NavLink>
-      ))}
 
       <button
         type="button"
-        className="mb-3 flex w-full cursor-pointer items-center gap-4 rounded-lg px-6 py-3 text-[15px] hover:bg-mint"
-        onClick={() => {
-          logout();
-          navigate("/login");
-        }}
+        onClick={onOpenCommand}
+        className="mb-4 flex h-9 cursor-pointer items-center justify-between rounded-[10px] bg-surface-2 px-3 text-sm text-faint ring-1 ring-line hover:text-muted"
       >
-        <LuLogOut className="text-xl" />
-        {t("menu.logout")}
+        {t("nav.goTo")}
+        <kbd className="font-sans text-xs">⌘K</kbd>
       </button>
 
-      <LanguageSwitcher className="mt-4 justify-center" icon={false} />
-    </nav>
+      <nav aria-label={t("nav.main")} className="flex flex-col gap-0.5">
+        {MENU.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            end
+            className={({ isActive }) =>
+              `flex h-10 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] transition-colors ${
+                isActive ? "bg-primary-soft font-semibold text-primary" : "text-ink hover:bg-surface-2"
+              }`
+            }
+          >
+            <item.icon className="text-lg" aria-hidden="true" />
+            {t(item.label)}
+          </NavLink>
+        ))}
+      </nav>
+
+      <LanguageSwitcher className="mt-auto justify-center pb-3" icon={false} />
+
+      <div className="flex items-center gap-3 rounded-xl px-3 py-2">
+        <CharAvatar fullName={name} className="h-9 w-9 text-sm" />
+        <p className="min-w-0 grow truncate text-sm font-medium">{name}</p>
+        <button
+          type="button"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
+          aria-label={t("menu.logout")}
+          title={t("menu.logout")}
+          onClick={() => {
+            logout();
+            navigate("/login");
+          }}
+        >
+          <LuLogOut />
+        </button>
+      </div>
+    </aside>
   );
 }

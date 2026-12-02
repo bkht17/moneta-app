@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { LuPlus } from "react-icons/lu";
 
 import Input from "../../components/ui/Input";
@@ -66,8 +66,8 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
       }}
     >
       <fieldset>
-        <legend className="text-[13px] font-medium text-slate-800">{t("form.accounts")}</legend>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <legend className="text-[0.8125rem] font-medium text-muted">{t("form.accounts")}</legend>
+        <p className="mt-0.5 text-[0.8125rem] text-muted">
           {t("form.accountsHint")}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
                 aria-pressed={on}
                 onClick={() => toggle(a.id)}
                 className={`cursor-pointer rounded-full border px-4 py-2 text-sm ${
-                  on ? "border-primary bg-mint font-medium text-primary" : "border-slate-200 bg-white"
+                  on ? "border-primary bg-primary-soft font-medium text-primary" : "border-line bg-white"
                 }`}
               >
                 {a.label}
@@ -88,14 +88,14 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
               </button>
             );
           })}
-          {!accounts.data?.length && <p className="text-sm text-slate-500">{t("form.addAccountsHint")}</p>}
+          {!accounts.data?.length && <p className="text-sm text-muted">{t("form.addAccountsHint")}</p>}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
-          <label className="text-xs text-slate-600">
+        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-surface-2 p-3">
+          <label className="text-[0.8125rem] text-muted">
             {t("form.bank")}
             <select
-              className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+              className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 text-sm"
               value={newBank}
               onChange={(e) => setNewBank(e.target.value as Bank)}
             >
@@ -106,10 +106,10 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
               ))}
             </select>
           </label>
-          <label className="min-w-40 grow text-xs text-slate-600">
+          <label className="min-w-40 grow text-[0.8125rem] text-muted">
             {t("form.nameOptional")}
             <input
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+              className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
               value={newLabel}
               maxLength={60}
               placeholder={t("form.namePlaceholder")}
@@ -120,7 +120,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
             <LuPlus /> {t("form.addAccount")}
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">{t("form.otherBanks")}</p>
+        <p className="mt-2 text-[0.8125rem] text-muted">{t("form.otherBanks")}</p>
       </fieldset>
 
       <div className="grid gap-x-4 pt-4 sm:grid-cols-2">

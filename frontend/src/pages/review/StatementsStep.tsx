@@ -1,5 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 import StatementDropzone from "../../components/StatementDropzone";
 import Notice, { ErrorList } from "../../components/ui/Notice";
@@ -43,11 +43,11 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">{t("st.title")}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">{t("st.title")}</h1>
+          <p className="text-sm text-muted">
             {t("st.subtitle", { budget: formatKzt(review.budget_kzt) })}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-[0.8125rem] text-muted">
             {t("st.supported")}
           </p>
         </div>
@@ -152,25 +152,25 @@ function AccountCard({
         <div className="min-w-0 grow">
           <p className="font-medium">{account.label}</p>
           {ok ? (
-            <span className="chip mt-1 bg-emerald-50 text-emerald-700">
+            <span className="chip mt-1 bg-ok-soft text-ok">
               {t("st.covers", {
                 start: formatDay(account.statements[0]?.period_start),
                 end: formatDay(account.covered_until),
               })}
             </span>
           ) : account.starts_late_on ? (
-            <span className="chip mt-1 bg-red-50 text-red-700">
+            <span className="chip mt-1 bg-danger-soft text-danger">
               {t("st.startsLate", { date: formatDay(account.starts_late_on) })}
             </span>
           ) : (
-            <span className="chip mt-1 bg-amber-50 text-amber-700">{t("st.needed")}</span>
+            <span className="chip mt-1 bg-warn-soft text-warn">{t("st.needed")}</span>
           )}
           {account.gap_after && (
-            <p className="mt-1 text-xs text-amber-700">
+            <p className="mt-1 text-[0.8125rem] text-warn">
               {t("st.gap", { date: formatDay(account.gap_after) })}
             </p>
           )}
-          <ul className="mt-2 space-y-0.5 text-xs text-slate-500">
+          <ul className="mt-2 space-y-0.5 text-[0.8125rem] text-muted">
             {account.statements.map((s) => (
               <li key={s.id}>
                 {s.file_name} · {formatDay(s.period_start)}–{formatDay(s.period_end)} ·{" "}
@@ -181,7 +181,7 @@ function AccountCard({
           {!ok && onRemove && (
             <button
               type="button"
-              className="mt-2 cursor-pointer text-xs font-medium text-primary underline"
+              className="link mt-2 text-[0.8125rem]"
               disabled={removing}
               onClick={onRemove}
             >

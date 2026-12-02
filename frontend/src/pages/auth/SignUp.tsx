@@ -38,9 +38,9 @@ export default function SignUp() {
 
   return (
     <AuthLayout>
-      <div className="w-full lg:w-[70%]">
-        <h3 className="text-xl font-semibold">{t("signup.title")}</h3>
-        <p className="mt-1 mb-6 text-xs text-slate-700">{t("signup.subtitle")}</p>
+      <div className="w-full">
+        <h1 className="page-title">{t("signup.title")}</h1>
+        <p className="mt-2 mb-8 text-[0.9375rem] text-muted">{t("signup.subtitle")}</p>
         <form onSubmit={submit} noValidate>
           <Input label={t("field.name")} autoComplete="name" value={fullName} onChange={setFullName} placeholder="Aruzhan K." />
           <Input label={t("field.email")} type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
@@ -53,16 +53,16 @@ export default function SignUp() {
             hint={t("signup.passwordHint")}
           />
           {errors.map((m) => (
-            <p key={m} className="pb-2.5 text-xs text-red-600">
+            <p key={m} className="pb-2.5 text-[0.8125rem] text-danger">
               {m}
             </p>
           ))}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? t("signup.busy") : t("signup.submit")}
           </button>
-          <p className="mt-3 text-[13px] text-slate-800">
+          <p className="mt-5 text-center text-sm text-muted">
             {t("signup.haveAccount")}{" "}
-            <Link className="font-medium text-primary underline" to="/login">
+            <Link className="link" to="/login">
               {t("login.submit")}
             </Link>
           </p>

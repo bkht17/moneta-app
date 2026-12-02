@@ -64,15 +64,15 @@ export default function StatementDropzone({ bank, accountLabel, busy, compact, o
         onDrop={onDrop}
         className={`flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed text-primary transition-colors disabled:cursor-wait disabled:opacity-60 ${
           compact ? "px-4 py-3 text-sm" : "flex-col px-6 py-6"
-        } ${dragging ? "border-primary bg-mint" : "border-primary/40 bg-mint/50 hover:border-primary hover:bg-mint"}`}
+        } ${dragging ? "border-primary bg-primary-soft" : "border-primary/40 bg-primary-soft hover:border-primary hover:bg-primary-soft"}`}
       >
         <LuUpload className={compact ? "text-lg" : "text-3xl"} aria-hidden="true" />
         <span className="font-medium">
           {busy ? t("drop.reading") : compact ? t("drop.newer") : t("drop.upload", { label: accountLabel })}
         </span>
-        {!compact && !busy && <span className="text-xs text-slate-500">{t("drop.hint")}</span>}
+        {!compact && !busy && <span className="text-[0.8125rem] text-muted">{t("drop.hint")}</span>}
       </button>
-      <details id={helpId} className="text-xs text-slate-600">
+      <details id={helpId} className="text-[0.8125rem] text-muted">
         <summary className="cursor-pointer font-medium text-primary">{t("drop.how")}</summary>
         <p className="mt-1">
           {t("drop.helpText", { app: t(help.app), steps: t(help.steps) })}

@@ -27,14 +27,16 @@ export default function ReviewWizard() {
   const goTo = (next: "statements" | "cash") => setParams(next === "cash" ? { step: "cash" } : {});
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <p className="text-sm text-slate-500">{t("wiz.reviewFor", { month: formatMonth(r.month) })}</p>
+        <p className="text-sm text-muted">{t("wiz.reviewFor", { month: formatMonth(r.month) })}</p>
         <ol className="mt-3 grid grid-cols-4 gap-2" aria-label={t("wiz.progress")}>
           {STEPS.map((label, i) => (
             <li key={label} aria-current={i === step ? "step" : undefined}>
-              <span className={`block h-1.5 rounded-full ${i <= step ? "bg-primary" : "bg-slate-200"}`} />
-              <span className={`mt-1.5 block text-xs ${i === step ? "font-medium text-primary" : "text-slate-500"}`}>
+              <span className={`block h-1.5 rounded-full ${i <= step ? "bg-primary" : "bg-surface-3"}`} />
+              <span
+                className={`mt-2 block text-[0.8125rem] ${i === step ? "font-semibold text-primary" : "text-muted max-sm:sr-only"}`}
+              >
                 {i + 1}. {t(label)}
               </span>
             </li>

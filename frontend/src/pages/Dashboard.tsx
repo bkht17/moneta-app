@@ -1,4 +1,3 @@
-import { LuFileText, LuLayers, LuWallet } from "react-icons/lu";
 import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
@@ -21,12 +20,12 @@ export default function Dashboard() {
   if (reviews.isError) return <ErrorList errors={apiErrors(reviews.error)} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {unfinished && (!latestComplete || unfinished.created_at > latestComplete.created_at) && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-medium">{t("dash.unfinished", { month: formatMonth(unfinished.month) })}</p>
-            <p className="text-sm text-slate-500">
+            <p className="text-[0.9375rem] font-semibold">{t("dash.unfinished", { month: formatMonth(unfinished.month) })}</p>
+            <p className="text-sm text-muted">
               {unfinished.status === "needs_confirmation"
                 ? t("dash.needAnswers", { count: unfinished.open_flags })
                 : t("dash.addRemaining")}
@@ -56,33 +55,32 @@ export default function Dashboard() {
 }
 
 function EmptyState() {
+  // A real sequence, so the steps are numbered.
   const steps = [
-    { icon: LuLayers, title: t("empty.step1.title"), text: t("empty.step1.text") },
-    { icon: LuFileText, title: t("empty.step2.title"), text: t("empty.step2.text") },
-    { icon: LuWallet, title: t("empty.step3.title"), text: t("empty.step3.text") },
+    { title: t("empty.step1.title"), text: t("empty.step1.text") },
+    { title: t("empty.step2.title"), text: t("empty.step2.text") },
+    { title: t("empty.step3.title"), text: t("empty.step3.text") },
   ];
   return (
-    <div className="card mx-auto max-w-3xl">
-      <h1 className="text-2xl font-semibold">{t("empty.title")}</h1>
-      <p className="mt-1 text-sm text-slate-500">{t("empty.subtitle")}</p>
-      <ol className="mt-6 space-y-4">
+    <section className="card mx-auto max-w-2xl sm:p-8">
+      <h1 className="page-title">{t("empty.title")}</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">{t("empty.subtitle")}</p>
+      <ol className="mt-7 space-y-5">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint text-xl text-primary">
-              <s.icon />
+            <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+              {i + 1}
             </span>
-            <span>
-              <span className="block font-medium">
-                {i + 1}. {s.title}
-              </span>
-              <span className="text-sm text-slate-500">{s.text}</span>
+            <span className="pt-1">
+              <span className="block text-[0.9375rem] font-semibold">{s.title}</span>
+              <span className="text-sm text-muted">{s.text}</span>
             </span>
           </li>
         ))}
       </ol>
-      <Link to="/reviews/new" className="btn-primary mt-6 block text-center">
+      <Link to="/reviews/new" className="btn-primary mt-8">
         {t("empty.start")}
       </Link>
-    </div>
+    </section>
   );
 }

@@ -37,19 +37,19 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <div className="w-full lg:w-[70%]">
-        <h3 className="text-xl font-semibold">{t("login.title")}</h3>
-        <p className="mt-1 mb-6 text-xs text-slate-700">{t("login.subtitle")}</p>
+      <div className="w-full">
+        <h1 className="page-title">{t("login.title")}</h1>
+        <p className="mt-2 mb-8 text-[0.9375rem] text-muted">{t("login.subtitle")}</p>
         <form onSubmit={submit} noValidate>
           <Input label={t("field.email")} type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
           <Input label={t("field.password")} type="password" autoComplete="current-password" value={password} onChange={setPassword} />
-          {error && <p className="pb-2.5 text-xs text-red-600">{error}</p>}
+          {error && <p className="pb-3 text-[0.8125rem] text-danger" role="alert">{error}</p>}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? t("login.busy") : t("login.submit")}
           </button>
-          <p className="mt-3 text-[13px] text-slate-800">
+          <p className="mt-5 text-center text-sm text-muted">
             {t("login.new")}{" "}
-            <Link className="font-medium text-primary underline" to="/signup">
+            <Link className="link" to="/signup">
               {t("login.create")}
             </Link>
           </p>

@@ -1,55 +1,171 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #006d4b;
-  --color-primary-dark: #00563b;
-  --color-lime: #e1fa6e;
-  --color-mint: #eaf2ed;
-  --color-ink: #10261c;
+/*
+ * Design tokens. Every colour in the UI comes from here so light and dark stay in step.
+ * Surfaces follow the "grouped list" idea: a quiet canvas, white panels separated by a
+ * hairline instead of a shadow, and one saturated element per page (the budget card).
+ */
+:root {
+  --canvas: #f2f3ef;
+  --surface: #ffffff;
+  --surface-2: #f5f6f3;
+  --surface-3: #eaece7;
+  --ink: #13201a;
+  --muted: #5b675f;
+  --faint: #8a948e;
+  --line: rgb(19 32 26 / 0.09);
+  --primary: #0b6b4d;
+  --primary-hover: #095a41;
+  --primary-ink: #ffffff;
+  --primary-soft: #e2efe8;
+  --wallet: #0d3b2c;
+  --lime: #d4f26a;
+  --ok: #17804f;
+  --ok-soft: #e3f3ea;
+  --warn: #9a5f0c;
+  --warn-soft: #fbf1de;
+  --danger: #c2362b;
+  --danger-soft: #fbe9e7;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0c110f;
+    --surface: #161c19;
+    --surface-2: #1d2420;
+    --surface-3: #262e2a;
+    --ink: #ecf1ee;
+    --muted: #a0aca5;
+    --faint: #75807a;
+    --line: rgb(236 241 238 / 0.1);
+    --primary: #4cc79a;
+    --primary-hover: #66d4ab;
+    --primary-ink: #04150e;
+    --primary-soft: rgb(76 199 154 / 0.14);
+    --wallet: #0f3d2e;
+    --ok: #5bd08e;
+    --ok-soft: rgb(91 208 142 / 0.13);
+    --warn: #f0b44c;
+    --warn-soft: rgb(240 180 76 / 0.13);
+    --danger: #ff7a6e;
+    --danger-soft: rgb(255 122 110 / 0.13);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-wallet: var(--wallet);
+  --color-lime: var(--lime);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 }
 
 @layer base {
   html {
-    font-family: var(--font-display);
-    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* No fixed px size: the browser's text-size setting scales every rem below. */
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background-color: #f7faf8;
+    background-color: var(--canvas);
+    font-size: 0.9375rem;
     overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Amounts line up in columns and don't jitter when they change. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
   }
 }
 
 @layer components {
+  /* A grouped panel: no shadow, a hairline ring, a radius one step below the wallet card. */
+  .card {
+    @apply rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-6;
+  }
+
+  .page-title {
+    @apply text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[1.875rem];
+  }
+
+  .section-title {
+    @apply text-[1.0625rem] font-semibold tracking-[-0.01em];
+  }
+
   .input-box {
-    @apply mt-2 mb-4 flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-black outline-none focus-within:border-primary;
+    @apply mt-1.5 mb-4 flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-transparent bg-surface-2 px-4 text-[0.9375rem] text-ink transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15;
+  }
+
+  .field {
+    @apply block h-10 rounded-xl pointer-coarse:h-11 border border-transparent bg-surface-2 px-3 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15;
   }
 
   .btn-primary {
-    @apply w-full cursor-pointer rounded-lg bg-primary p-3 text-sm font-medium text-white shadow-lg shadow-primary/10 hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none;
+    @apply inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-primary px-5 text-[0.9375rem] font-semibold text-primary-ink transition-[transform,background-color] duration-150 hover:bg-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-faint disabled:active:scale-100;
   }
 
   .btn-secondary {
-    @apply cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-mint;
+    @apply inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-surface-2 px-4 text-sm font-medium text-ink ring-1 ring-line transition-[transform,background-color] duration-150 hover:bg-surface-3 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .card {
-    @apply rounded-2xl border border-gray-200/60 bg-white p-6 shadow-md shadow-gray-100;
+  .btn-danger {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-white transition-[transform,opacity] duration-150 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  /* Small tertiary action that sits next to a heading. */
   .card-btn {
-    @apply flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200/50 bg-gray-50 px-4 py-1.5 text-[12px] font-medium text-gray-700 hover:bg-mint hover:text-primary;
+    @apply inline-flex h-9 cursor-pointer pointer-coarse:h-11 items-center gap-2 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-ink ring-1 ring-line transition-colors hover:bg-surface-3;
   }
 
+  /* Tinted call to action: weaker than the primary button, stronger than a link. */
   .add-btn {
-    @apply flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/20 bg-mint px-4 py-2 text-xs font-medium text-primary md:text-sm;
+    @apply inline-flex h-10 cursor-pointer pointer-coarse:h-11 items-center gap-1.5 rounded-xl bg-primary-soft px-4 text-sm font-semibold whitespace-nowrap text-primary transition-[transform,filter] duration-150 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .link {
+    @apply cursor-pointer font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
   }
+}
+
+/* Recharts sets fills as attributes; CSS wins and follows the theme. */
+.chart-bars .recharts-bar-rectangle path {
+  fill: var(--primary);
+}
+
+.chart-axis text {
+  fill: var(--muted);
 }
 
 /* Learning tips: the next card fades in from the side (CR-04). */
@@ -68,8 +184,21 @@
   animation: tip-enter 180ms ease-out;
 }
 
+/* The budget meter fills once when the overview opens: the page's one entrance. */
+@keyframes meter-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.meter-fill {
+  transform-origin: left;
+  animation: meter-fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tip-enter {
+  .tip-enter,
+  .meter-fill {
     animation: none;
   }
 }

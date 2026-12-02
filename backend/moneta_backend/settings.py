@@ -111,6 +111,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=14),
     "ROTATE_REFRESH_TOKENS": True,
+    # Turns a refresh for a deleted user into 401 instead of a 500.
+    "TOKEN_REFRESH_SERIALIZER": "users.serializers.RefreshSerializer",
 }
 
 SPECTACULAR_SETTINGS = {

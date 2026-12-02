@@ -1,5 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { LuTrash2 } from "react-icons/lu";
 import { useNavigate } from "react-router";
 
@@ -14,7 +14,7 @@ import type { BankAccount } from "../lib/types";
 import { EmailForm, NameForm, PasswordForm } from "./settings/ProfileForms";
 
 export default function Settings() {
-  const { user, deleteAccount } = useAuth();
+  const { user, deleteAccount, logout } = useAuth();
   const navigate = useNavigate();
   const accounts = useAccounts();
   const removeAccount = useDeleteAccount();
@@ -35,48 +35,48 @@ export default function Settings() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("menu.settings")}</h1>
+    <div className="mx-auto max-w-2xl space-y-5">
+      <h1 className="page-title">{t("menu.settings")}</h1>
 
       <section className="card">
-        <h5 className="text-lg">{t("lang.label")}</h5>
-        <p className="mb-4 text-xs text-slate-500">{t("lang.hint")}</p>
+        <h2 className="section-title">{t("lang.label")}</h2>
+        <p className="mb-4 text-[0.8125rem] text-muted">{t("lang.hint")}</p>
         <LanguageSwitcher />
       </section>
 
       <section className="card">
-        <h5 className="text-lg">{t("settings.profile")}</h5>
-        <p className="mb-4 text-xs text-slate-500">{t("settings.profileHint")}</p>
+        <h2 className="section-title">{t("settings.profile")}</h2>
+        <p className="mb-4 text-[0.8125rem] text-muted">{t("settings.profileHint")}</p>
         <NameForm key={user?.full_name} />
       </section>
 
       <section className="card">
-        <h5 className="text-lg">{t("field.email")}</h5>
-        <p className="mb-4 text-xs text-slate-500">
+        <h2 className="section-title">{t("field.email")}</h2>
+        <p className="mb-4 text-[0.8125rem] text-muted">
           {t("settings.emailHint")}
         </p>
         <EmailForm />
       </section>
 
       <section className="card">
-        <h5 className="text-lg">{t("field.password")}</h5>
-        <p className="mb-4 text-xs text-slate-500">{t("settings.passwordHint")}</p>
+        <h2 className="section-title">{t("field.password")}</h2>
+        <p className="mb-4 text-[0.8125rem] text-muted">{t("settings.passwordHint")}</p>
         <PasswordForm />
       </section>
 
       <section className="card">
-        <h5 className="text-lg">{t("settings.accounts")}</h5>
-        <p className="text-xs text-slate-500">{t("settings.accountsHint")}</p>
-        <ul className="mt-3 divide-y divide-gray-100">
+        <h2 className="section-title">{t("settings.accounts")}</h2>
+        <p className="text-[0.8125rem] text-muted">{t("settings.accountsHint")}</p>
+        <ul className="mt-3 divide-y divide-line">
           {accounts.data?.map((a) => (
             <li key={a.id} className="flex items-center justify-between py-3 text-sm">
               <span>
-                {a.label} {a.last4 && <span className="text-slate-500">••{a.last4}</span>}
-                <span className="ml-2 text-xs text-slate-400">{a.bank === "kaspi" ? "Kaspi" : "Halyk"}</span>
+                {a.label} {a.last4 && <span className="text-muted">••{a.last4}</span>}
+                <span className="ml-2 text-[0.8125rem] text-muted">{a.bank === "kaspi" ? "Kaspi" : "Halyk"}</span>
               </span>
               <button
                 type="button"
-                className="cursor-pointer text-slate-400 hover:text-red-600"
+                className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
                 aria-label={t("settings.deleteLabel", { label: a.label })}
                 onClick={() => setConfirmAccount(a)}
               >
@@ -84,17 +84,32 @@ export default function Settings() {
               </button>
             </li>
           ))}
-          {!accounts.data?.length && <li className="py-3 text-sm text-slate-500">{t("settings.noAccounts")}</li>}
+          {!accounts.data?.length && <li className="py-3 text-sm text-muted">{t("settings.noAccounts")}</li>}
         </ul>
       </section>
 
       <section className="card space-y-3">
-        <h5 className="text-lg">{t("settings.data")}</h5>
+        <h2 className="section-title">{t("settings.data")}</h2>
         <Notice>
           {t("settings.dataNotice")}
         </Notice>
-        <button type="button" className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700" onClick={() => setConfirmAll(true)}>
+        <button type="button" className="btn-danger" onClick={() => setConfirmAll(true)}>
           {t("settings.deleteData")}
+        </button>
+      </section>
+
+      {/* On phones the sidebar with its log-out button is replaced by the tab bar. */}
+      <section className="card flex items-center justify-between gap-3 lg:hidden">
+        <p className="min-w-0 truncate text-sm text-muted">{t("settings.loggedInAs", { email: user?.email ?? "" })}</p>
+        <button
+          type="button"
+          className="btn-secondary shrink-0 whitespace-nowrap"
+          onClick={() => {
+            logout();
+            navigate("/login");
+          }}
+        >
+          {t("menu.logout")}
         </button>
       </section>
 
@@ -108,7 +123,7 @@ export default function Settings() {
           </button>
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            className="btn-danger"
             disabled={removeAccount.isPending}
             onClick={() =>
               confirmAccount &&
@@ -134,7 +149,7 @@ export default function Settings() {
           </button>
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            className="btn-danger"
             disabled={deleting}
             onClick={deleteEverything}
           >

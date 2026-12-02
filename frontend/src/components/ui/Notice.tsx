@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from "react-icons/lu";
 
 const STYLES = {
-  info: { box: "bg-mint text-ink", icon: <LuInfo className="text-primary" /> },
-  ok: { box: "bg-emerald-50 text-ink", icon: <LuCircleCheck className="text-emerald-600" /> },
-  warn: { box: "bg-amber-50 text-ink", icon: <LuTriangleAlert className="text-amber-600" /> },
-  error: { box: "bg-red-50 text-ink", icon: <LuCircleAlert className="text-red-600" /> },
+  info: { box: "bg-primary-soft", icon: <LuInfo className="text-primary" /> },
+  ok: { box: "bg-ok-soft", icon: <LuCircleCheck className="text-ok" /> },
+  warn: { box: "bg-warn-soft", icon: <LuTriangleAlert className="text-warn" /> },
+  error: { box: "bg-danger-soft", icon: <LuCircleAlert className="text-danger" /> },
 };
 
 export default function Notice({
@@ -17,8 +17,13 @@ export default function Notice({
 }) {
   const style = STYLES[tone];
   return (
-    <div className={`flex gap-3 rounded-xl px-4 py-3 text-sm ${style.box}`} role={tone === "error" ? "alert" : "status"}>
-      <span className="mt-0.5 shrink-0 text-lg">{style.icon}</span>
+    <div
+      className={`flex gap-3 rounded-xl px-4 py-3 text-sm leading-relaxed text-ink ${style.box}`}
+      role={tone === "error" ? "alert" : "status"}
+    >
+      <span className="mt-0.5 shrink-0 text-lg" aria-hidden="true">
+        {style.icon}
+      </span>
       <div className="min-w-0">{children}</div>
     </div>
   );

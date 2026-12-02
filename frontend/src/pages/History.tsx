@@ -1,5 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { LuFileText } from "react-icons/lu";
 import { Link } from "react-router";
 
@@ -33,14 +33,14 @@ export default function History() {
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="space-y-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("hist.completed")}</h1>
-          <p className="text-sm text-slate-500">{t("hist.completedHint")}</p>
+          <h1 className="page-title">{t("hist.completed")}</h1>
+          <p className="text-sm text-muted">{t("hist.completedHint")}</p>
         </div>
         {!completed.length && (
-          <p className="card text-sm text-slate-500">
+          <p className="card text-sm text-muted">
             {tRich("hist.none", {
               link: (
-                <Link to="/reviews/new" className="text-primary underline">
+                <Link to="/reviews/new" className="link">
                   {t("hist.startReview")}
                 </Link>
               ),
@@ -48,11 +48,11 @@ export default function History() {
           </p>
         )}
         {completed.map((r) => (
-          <Link key={r.id} to={`/reviews/${r.id}/overview`} className="card block space-y-3 hover:border-primary/40">
+          <Link key={r.id} to={`/reviews/${r.id}/overview`} className="card block space-y-3 transition-shadow hover:ring-primary/40">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-medium">{reviewName(r)}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[0.8125rem] text-muted">
                   {t("hist.covers", {
                     start: formatDay(r.month),
                     end: formatDay(r.cutoff_date),
@@ -61,7 +61,7 @@ export default function History() {
                   })}
                 </p>
               </div>
-              <span className="chip bg-emerald-50 text-emerald-700">{t("hist.complete")}</span>
+              <span className="chip bg-ok-soft text-ok">{t("hist.complete")}</span>
             </div>
             <Sources review={r} />
           </Link>
@@ -71,24 +71,24 @@ export default function History() {
       {drafts.length > 0 && (
         <section className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold">{t("hist.drafts")}</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="section-title">{t("hist.drafts")}</h2>
+            <p className="text-sm text-muted">
               {t("hist.draftsHint")}
             </p>
           </div>
           {drafts.map((r) => (
-            <div key={r.id} className="space-y-3 rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 p-5">
+            <div key={r.id} className="space-y-3 rounded-2xl border border-dashed border-warn/40 bg-warn-soft p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{reviewName(r)}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[0.8125rem] text-muted">
                     {t("hist.started", { date: formatDate(r.created_at) })} ·{" "}
                     {r.status === "needs_confirmation"
                       ? t("hist.waiting", { count: r.open_flags })
                       : t("hist.missing")}
                   </p>
                 </div>
-                <span className="chip bg-amber-100 text-amber-800">{t("hist.draft")}</span>
+                <span className="chip bg-warn-soft text-warn">{t("hist.draft")}</span>
               </div>
               <Sources review={r} />
               <div className="flex gap-2">
@@ -114,7 +114,7 @@ export default function History() {
           </button>
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            className="btn-danger"
             disabled={deleteReview.isPending}
             onClick={() =>
               discarding &&
@@ -139,13 +139,13 @@ function Sources({ review }: { review: Review }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {review.sources.map((s) => (
-        <li key={s.id} className="flex items-center gap-2 rounded-lg bg-mint px-3 py-1.5 text-xs text-ink">
+        <li key={s.id} className="flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-1.5 text-[0.8125rem] text-ink">
           <LuFileText className="shrink-0 text-primary" />
           <span className="font-medium">
             {s.label}
             {s.last4 ? ` ••${s.last4}` : ""}
           </span>
-          <span className="text-slate-500">
+          <span className="text-muted">
             {s.statements.length
               ? s.statements
                   .map((st) => `${st.file_name} (${formatDay(st.period_start)}–${formatDay(st.period_end)})`)

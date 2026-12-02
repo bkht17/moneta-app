@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Link, useNavigate } from "react-router";
 
 import Notice, { ErrorList } from "../../components/ui/Notice";
@@ -41,11 +41,11 @@ export default function NewReview() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <p className="text-sm text-slate-500">{t("new.step")}</p>
-        <h1 className="text-2xl font-semibold">{t("new.title")}</h1>
-        <p className="text-sm text-slate-500">{t("new.subtitle")}</p>
+        <p className="text-sm text-muted">{t("new.step")}</p>
+        <h1 className="page-title">{t("new.title")}</h1>
+        <p className="text-sm text-muted">{t("new.subtitle")}</p>
       </div>
       {draft && (
         <Notice tone="warn">
