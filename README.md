@@ -42,6 +42,15 @@ No bank login is needed. Statements are read once and never stored.
   fund, compound interest, diversification) and 15 short money tips shown one at a time
   (arrows, ← → keys or swipe), with a tip of the day on the overview. Tips can be hidden. General education, not personal advice. The
   section is behind a build-time toggle: `VITE_FEATURE_LEARN=false` leaves it out.
+- **Finance news.** Today's finance headlines for Kazakhstan (the tenge, the National Bank
+  base rate, inflation, gold, deposits, investing and prices) on a **News** page, with a
+  topic filter, and as a short block of three headlines at the end of the overview and the
+  Learn page. Each headline shows its source and time and opens the publisher's site in a
+  new tab. Headlines come from public news sources (Google News search, no API key), are
+  fetched and cached by the backend for 30 minutes, and only the title, source, time and
+  link are kept. MONETA adds no advice of its own. If the feed can't be reached, the page
+  says news is unavailable and everything else works as usual. `VITE_FEATURE_NEWS=false`
+  leaves it out.
 - **Clear statement upload.** A large upload area with drag and drop and a short "How
   do I get the PDF?" note for Kaspi and Halyk.
 - **Profile settings.** Edit your name, change your login email (it changes only after you
@@ -50,8 +59,9 @@ No bank login is needed. Statements are read once and never stored.
 - **Product analytics.** `review_completed` is recorded the first time a complete review's
   overview opens (accounts, own transfers excluded, spending, remaining budget);
   `category_detail_opened` when a category is opened, `own_transfer_marked` when a
-  transfer is marked or the mark undone, and `learn_card_opened` and
-  `learn_video_played` for the Learn section. Only ids, counts and totals are kept.
+  transfer is marked or the mark undone, `learn_card_opened` and
+  `learn_video_played` for the Learn section, and `news_opened` (headline id, source and
+  where it was opened) for news. Only ids, counts and totals are kept.
 
 ## Tech stack
 
@@ -88,11 +98,15 @@ cp .env.example .env
 | `EMAIL_BACKEND` | console backend | Prints emails to the backend log in development; use `django.core.mail.backends.smtp.EmailBackend` in production |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | `localhost`, `25`, empty, empty, `false` | SMTP settings |
 | `DEFAULT_FROM_EMAIL` | `MONETA <no-reply@moneta.local>` | Sender of confirmation emails |
+| `NEWS_QUERY` | finance terms + `Казахстан when:2d` | Google News search query for the headlines (see `NEWS_QUERY` in `backend/moneta_backend/settings.py`) |
+| `NEWS_LANGUAGE`, `NEWS_COUNTRY` | `ru`, `KZ` | Headline language and Google News edition (`hl`, `gl`, `ceid`); Google serves `KZ:ru` from its Russian edition |
+| `NEWS_CACHE_SECONDS`, `NEWS_TIMEOUT_SECONDS` | `1800`, `5` | How long headlines are cached and how long to wait for the feed |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
 | `SEED_DEMO` | `true` | `docker compose up` creates the [demo account](#demo-account) on first start; `false` skips it |
 | `DEMO_PASSWORD` | `moneta-demo-2026` | Password of the demo account, read by `seed_demo` |
 | `VITE_API_URL` (frontend) | `/api` | API base URL for the built frontend |
 | `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
+| `VITE_FEATURE_NEWS` (frontend) | `true` | `false` builds the app without the News page and the headline blocks |
 
 Without `DATABASE_URL` the backend uses `backend/db.sqlite3`.
 
@@ -234,8 +248,9 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | GET | `/reviews/{id}/overview/` | Totals, categories, daily spending, transactions; `409` until the review is complete |
 | PATCH | `/transactions/{id}/` | Change a transaction's `category` |
 | POST | `/transactions/{id}/own-transfer/` | Mark a transfer as your own (`{"own": true}`) or undo it (`false`); complete reviews only |
-| POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened` or `learn_video_played`; optional `review`; `properties`) |
+| POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened`, `learn_video_played` or `news_opened`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
+| GET | `/news/?limit=N` | Finance headlines, newest first (`limit` 1–30, default 10): `items` with `id`, `title`, `source`, `published_at`, `url`; `available` is `false` with no items when the feed can't be read |
 
 Validation errors use one shape, with stable codes the frontend can rely on:
 
