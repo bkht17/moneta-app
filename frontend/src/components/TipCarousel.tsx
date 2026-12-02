@@ -54,7 +54,7 @@ export default function TipCarousel() {
   return (
     <section aria-labelledby="tips-title" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="tips-title" className="text-lg font-medium">
+        <h2 id="tips-title" className="section-title">
           Tips
         </h2>
         {hidden.size > 0 && (
@@ -88,7 +88,7 @@ export default function TipCarousel() {
                   type="button"
                   onClick={() => go(-1)}
                   aria-label="Previous tip"
-                  className="absolute top-1/2 left-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-xl text-primary shadow-md hover:bg-white sm:flex"
+                  className="absolute top-1/2 left-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-xl text-ink shadow-md ring-1 ring-line backdrop-blur hover:bg-surface sm:flex"
                 >
                   <LuChevronLeft />
                 </button>
@@ -96,7 +96,7 @@ export default function TipCarousel() {
                   type="button"
                   onClick={() => go(1)}
                   aria-label="Next tip"
-                  className="absolute top-1/2 right-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-xl text-primary shadow-md hover:bg-white sm:flex"
+                  className="absolute top-1/2 right-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-xl text-ink shadow-md ring-1 ring-line backdrop-blur hover:bg-surface sm:flex"
                 >
                   <LuChevronRight />
                 </button>
@@ -106,11 +106,11 @@ export default function TipCarousel() {
 
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3" aria-live="polite">
             <div className="min-w-0">
-              <span className="chip bg-mint px-2 py-0.5 text-primary">{TOPIC_LABELS[current.topic]}</span>
+              <span className="chip bg-primary-soft px-2 py-0.5 text-primary">{TOPIC_LABELS[current.topic]}</span>
               <h3 className="mt-2 text-lg font-medium">{current.title}</h3>
-              <p className="text-sm text-slate-500">{current.body}</p>
+              <p className="text-sm text-muted">{current.body}</p>
             </div>
-            <p className="text-sm whitespace-nowrap text-slate-500 tabular-nums">
+            <p className="text-sm whitespace-nowrap text-muted tabular-nums">
               {wrapIndex(index, cards.length) + 1} of {cards.length}
             </p>
           </div>
@@ -122,7 +122,7 @@ export default function TipCarousel() {
                   type="button"
                   onClick={() => go(-1)}
                   aria-label="Previous tip"
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-mint text-lg text-primary sm:hidden"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary-soft text-lg text-primary sm:hidden"
                 >
                   <LuChevronLeft />
                 </button>
@@ -138,7 +138,7 @@ export default function TipCarousel() {
                     className={`h-2 cursor-pointer rounded-full transition-all sm:h-2.5 ${
                       i === wrapIndex(index, cards.length)
                         ? "w-5 bg-primary sm:w-6"
-                        : "w-2 bg-gray-300 hover:bg-primary/50 sm:w-2.5"
+                        : "w-2 bg-surface-3 hover:bg-primary/50 sm:w-2.5"
                     }`}
                   />
                 ))}
@@ -148,7 +148,7 @@ export default function TipCarousel() {
                   type="button"
                   onClick={() => go(1)}
                   aria-label="Next tip"
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-mint text-lg text-primary sm:hidden"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary-soft text-lg text-primary sm:hidden"
                 >
                   <LuChevronRight />
                 </button>
@@ -156,7 +156,7 @@ export default function TipCarousel() {
             </div>
             <button
               type="button"
-              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 hover:text-primary"
+              className="flex cursor-pointer items-center gap-1.5 text-[0.8125rem] text-muted hover:text-primary"
               onClick={hideCurrent}
             >
               <LuEyeOff /> Hide this tip
@@ -164,7 +164,7 @@ export default function TipCarousel() {
           </div>
         </div>
       ) : (
-        <p className="card text-center text-sm text-slate-500">You've hidden every tip.</p>
+        <p className="card text-center text-sm text-muted">You've hidden every tip.</p>
       )}
     </section>
   );

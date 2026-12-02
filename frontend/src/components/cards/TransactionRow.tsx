@@ -11,8 +11,6 @@ import {
   LuShoppingCart,
   LuSmartphone,
   LuTicket,
-  LuTrendingDown,
-  LuTrendingUp,
   LuTruck,
   LuUndo2,
   LuUser,
@@ -67,26 +65,28 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
   const muted = Boolean(tx.excluded_reason) || tx.kind === "own_transfer" || tx.kind === "withdrawal";
 
   return (
-    <div className={`flex items-center gap-4 rounded-lg p-3 hover:bg-gray-100/60 ${muted ? "opacity-70" : ""}`}>
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-xl text-primary">
+    <div className={`flex items-center gap-3.5 rounded-xl px-2 py-3 ${muted ? "opacity-60" : ""}`}>
+      <div
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary-soft text-lg text-primary"
+        aria-hidden="true"
+      >
         <Icon />
       </div>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className={`truncate text-sm font-medium text-gray-700 ${tx.excluded_reason ? "line-through" : ""}`}>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <p className={`truncate text-[0.9375rem] font-medium text-ink ${tx.excluded_reason ? "line-through" : ""}`}>
             {tx.description || tx.operation}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-gray-400">
-            <span>{formatDay(tx.date)}</span>
-            <span>· {tx.account.label}</span>
-            {note && <span>· {note}</span>}
+          <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+            {formatDay(tx.date)}, {tx.account.label}
+            {note && <span>. {note}</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {tx.own_transfer_toggle && onOwnTransfer ? (
             <button
               type="button"
-              className="cursor-pointer rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-primary hover:bg-mint disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-8 cursor-pointer rounded-full bg-primary-soft pointer-coarse:h-11 px-3 text-[0.8125rem] font-semibold text-primary transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={saving}
               title={
                 tx.own_transfer_toggle === "mark"
@@ -106,7 +106,7 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
           {tx.category_editable && categories && onCategoryChange ? (
             <select
               aria-label={`Category for ${tx.description}`}
-              className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs"
+              className="field h-8 max-w-40 pointer-coarse:h-11 rounded-full pr-7 text-[0.8125rem]"
               value={tx.category}
               disabled={saving}
               onChange={(e) => onCategoryChange(e.target.value)}
@@ -116,16 +116,10 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
               ))}
             </select>
           ) : null}
-          <div
-            className={`flex items-center gap-2 rounded-md px-3 py-1.5 ${
-              incoming ? "bg-green-50 text-green-600" : "bg-red-50 text-red-500"
-            }`}
-          >
-            <h6 className="text-xs font-medium tabular-nums">
-              {incoming ? "+" : "−"} {formatKzt(Math.abs(tx.amount))}
-            </h6>
-            {incoming ? <LuTrendingUp /> : <LuTrendingDown />}
-          </div>
+          <span className={`num min-w-24 text-right text-[0.9375rem] font-semibold ${incoming ? "text-ok" : "text-ink"}`}>
+            {incoming ? "+" : "−"}
+            {formatKzt(Math.abs(tx.amount))}
+          </span>
         </div>
       </div>
     </div>

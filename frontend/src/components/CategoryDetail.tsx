@@ -38,23 +38,23 @@ export default function CategoryDetail({
       </button>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs text-slate-500">
+          <p className="text-[0.8125rem] text-muted">
             {formatDay(overview.period.start)} – {formatDay(overview.period.end)}
           </p>
-          <h2 id="category-detail-title" className="text-xl font-semibold">
+          <h2 id="category-detail-title" className="page-title">
             {name}
           </h2>
         </div>
         <div className="text-right">
           <p className="text-2xl font-semibold tabular-nums">{formatKzt(total)}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-[0.8125rem] text-muted">
             {share}% of {formatKzt(overview.spending)} spent
           </p>
         </div>
       </div>
 
       {isCash ? (
-        <div className="mt-5 flex items-center gap-3 rounded-xl bg-mint px-4 py-3 text-sm">
+        <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm">
           <LuBanknote className="shrink-0 text-lg text-primary" />
           <p>
             Cash has no individual transactions. This is the amount you declared for{" "}
@@ -63,11 +63,11 @@ export default function CategoryDetail({
         </div>
       ) : rows.length ? (
         <>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-[0.8125rem] text-muted">
             {rows.length} {rows.length === 1 ? "transaction" : "transactions"} counted in this category. Move a row to
             another category and it leaves this list; your total stays the same.
           </p>
-          <div className="mt-2 divide-y divide-gray-100">
+          <div className="mt-2 divide-y divide-line">
             {rows.map((tx) => (
               <TransactionRow
                 key={tx.id}
@@ -81,7 +81,7 @@ export default function CategoryDetail({
           </div>
         </>
       ) : (
-        <p className="py-10 text-center text-sm text-slate-500">
+        <p className="py-10 text-center text-sm text-muted">
           No counted transactions in {name} for this period.
         </p>
       )}

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 import Input from "../../components/ui/Input";
 import Notice from "../../components/ui/Notice";
@@ -112,7 +112,7 @@ export function EmailForm() {
         onChange={setPassword}
         error={errors.password}
       />
-      {errors.form && <p className="pb-2.5 text-xs text-red-600">{errors.form}</p>}
+      {errors.form && <p className="pb-2.5 text-[0.8125rem] text-danger">{errors.form}</p>}
       <button type="submit" className="btn-secondary" disabled={busy}>
         {busy ? "Sending…" : "Send confirmation link"}
       </button>
@@ -178,7 +178,7 @@ export function PasswordForm() {
         value={repeat}
         onChange={setRepeat}
       />
-      {errors.form && <p className="pb-2.5 text-xs text-red-600">{errors.form}</p>}
+      {errors.form && <p className="pb-2.5 text-[0.8125rem] text-danger">{errors.form}</p>}
       <button type="submit" className="btn-secondary" disabled={busy}>
         {busy ? "Saving…" : "Change password"}
       </button>

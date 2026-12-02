@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { useNavigate } from "react-router";
 
 import Notice, { ErrorList } from "../../components/ui/Notice";
@@ -51,10 +51,10 @@ export default function CheckStep({ review }: { review: Review }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="page-title">
           {flags.data.length} item{flags.data.length === 1 ? " needs" : "s need"} your answer
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           We never delete a row only because the date and amount match. Each answer changes your remaining budget, so
           the total stays hidden until they are all in.
         </p>
@@ -64,15 +64,15 @@ export default function CheckStep({ review }: { review: Review }) {
         const q = QUESTIONS[flag.type];
         return (
           <section key={flag.id} className="card space-y-3">
-            <span className="chip bg-amber-50 text-amber-700">{q.tag}</span>
+            <span className="chip bg-warn-soft text-warn">{q.tag}</span>
             <div className="grid gap-2 sm:grid-cols-2">
               {[flag.first, flag.second].map((tx) => (
-                <div key={tx.id} className="rounded-xl bg-slate-50 p-3 text-sm">
+                <div key={tx.id} className="rounded-xl bg-surface-2 p-3 text-sm">
                   <p className="font-medium">{tx.description || tx.operation}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[0.8125rem] text-muted">
                     {formatDay(tx.booked_on)} · {tx.account_label}
                   </p>
-                  <p className={`mt-1 font-medium tabular-nums ${tx.amount > 0 ? "text-green-600" : "text-red-500"}`}>
+                  <p className={`mt-1 font-medium tabular-nums ${tx.amount > 0 ? "text-ok" : "text-ink"}`}>
                     {tx.amount > 0 ? "+" : "−"} {formatKzt(Math.abs(tx.amount))}
                   </p>
                 </div>
@@ -100,7 +100,7 @@ export default function CheckStep({ review }: { review: Review }) {
 
       <button
         type="button"
-        className="cursor-pointer text-sm text-primary underline"
+        className="link text-sm"
         onClick={() => reopen.mutate()}
         disabled={reopen.isPending}
       >

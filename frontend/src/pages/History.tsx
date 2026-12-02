@@ -1,5 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { LuFileText } from "react-icons/lu";
 import { Link } from "react-router";
 
@@ -32,29 +32,29 @@ export default function History() {
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="space-y-3">
         <div>
-          <h1 className="text-2xl font-semibold">Completed reviews</h1>
-          <p className="text-sm text-slate-500">Finished reviews with a calculated total. Open one to see its overview.</p>
+          <h1 className="page-title">Completed reviews</h1>
+          <p className="text-sm text-muted">Finished reviews with a calculated total. Open one to see its overview.</p>
         </div>
         {!completed.length && (
-          <p className="card text-sm text-slate-500">
+          <p className="card text-sm text-muted">
             No completed reviews yet.{" "}
-            <Link to="/reviews/new" className="text-primary underline">
+            <Link to="/reviews/new" className="link">
               Start a review
             </Link>{" "}
             and finish all four steps to see it here.
           </p>
         )}
         {completed.map((r) => (
-          <Link key={r.id} to={`/reviews/${r.id}/overview`} className="card block space-y-3 hover:border-primary/40">
+          <Link key={r.id} to={`/reviews/${r.id}/overview`} className="card block space-y-3 transition-shadow hover:ring-primary/40">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-medium">{reviewName(r)}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[0.8125rem] text-muted">
                   Covers {formatDay(r.month)} – {formatDay(r.cutoff_date)} · budget {formatKzt(r.budget_kzt)} · finished{" "}
                   {r.completed_at ? new Date(r.completed_at).toLocaleDateString("en-GB") : "—"}
                 </p>
               </div>
-              <span className="chip bg-emerald-50 text-emerald-700">Complete</span>
+              <span className="chip bg-ok-soft text-ok">Complete</span>
             </div>
             <Sources review={r} />
           </Link>
@@ -64,24 +64,24 @@ export default function History() {
       {drafts.length > 0 && (
         <section className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold">Unfinished drafts</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="section-title">Unfinished drafts</h2>
+            <p className="text-sm text-muted">
               Not results yet. Continue a draft to finish it, or discard it.
             </p>
           </div>
           {drafts.map((r) => (
-            <div key={r.id} className="space-y-3 rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 p-5">
+            <div key={r.id} className="space-y-3 rounded-2xl border border-dashed border-warn/40 bg-warn-soft p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{reviewName(r)}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[0.8125rem] text-muted">
                     Started {new Date(r.created_at).toLocaleDateString("en-GB")} ·{" "}
                     {r.status === "needs_confirmation"
                       ? `${r.open_flags} item(s) waiting for your answer`
                       : "statements or cash still missing"}
                   </p>
                 </div>
-                <span className="chip bg-amber-100 text-amber-800">Draft</span>
+                <span className="chip bg-warn-soft text-warn">Draft</span>
               </div>
               <Sources review={r} />
               <div className="flex gap-2">
@@ -108,7 +108,7 @@ export default function History() {
           </button>
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            className="btn-danger"
             disabled={deleteReview.isPending}
             onClick={() =>
               discarding &&
@@ -133,13 +133,13 @@ function Sources({ review }: { review: Review }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {review.sources.map((s) => (
-        <li key={s.id} className="flex items-center gap-2 rounded-lg bg-mint px-3 py-1.5 text-xs text-ink">
+        <li key={s.id} className="flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-1.5 text-[0.8125rem] text-ink">
           <LuFileText className="shrink-0 text-primary" />
           <span className="font-medium">
             {s.label}
             {s.last4 ? ` ••${s.last4}` : ""}
           </span>
-          <span className="text-slate-500">
+          <span className="text-muted">
             {s.statements.length
               ? s.statements
                   .map((st) => `${st.file_name} (${formatDay(st.period_start)}–${formatDay(st.period_end)})`)
