@@ -1,6 +1,8 @@
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import User
@@ -88,6 +90,23 @@ class PasswordChangeSerializer(serializers.Serializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError({"new_password": list(exc.messages)})
         return attrs
+
+
+class RefreshSerializer(TokenRefreshSerializer):
+    """Refresh that answers 401 when the token's user has been deleted.
+
+    simplejwt 5.5.1 looks the user up with ``objects.get`` and lets
+    ``User.DoesNotExist`` escape as a 500. That happens when "Delete my data" or
+    ``seed_demo`` removes an account while a browser still holds its refresh token.
+    The body matches what ``JWTAuthentication`` returns on every other endpoint
+    for an access token whose user is gone.
+    """
+
+    def validate(self, attrs):
+        try:
+            return super().validate(attrs)
+        except User.DoesNotExist as exc:
+            raise AuthenticationFailed("User not found", code="user_not_found") from exc
 
 
 def tokens_for(user):
