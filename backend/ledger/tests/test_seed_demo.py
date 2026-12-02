@@ -39,6 +39,20 @@ def test_if_missing_keeps_an_existing_demo_account():
     assert Review.objects.get(pk=review.pk).cash_kzt == 5000
 
 
+def test_if_missing_restores_the_password_of_an_old_demo_account():
+    seed()
+    user = User.objects.get(email=DEMO_EMAIL)
+    user.set_password("some-older-password-1")
+    user.save()
+
+    out = seed("--if-missing")
+
+    assert "password reset" in out
+    user.refresh_from_db()
+    assert user.check_password(DEFAULT_PASSWORD)
+    assert Review.objects.filter(user=user).exists()
+
+
 def test_without_flag_resets_the_demo_account():
     seed()
     first = User.objects.get(email=DEMO_EMAIL).pk

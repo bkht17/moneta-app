@@ -18,7 +18,8 @@ services:
   backend:
     build: ./backend
     # Creates demo@moneta.test on first start (see "Demo account" in README); an existing
-    # demo account is left as it is. Set SEED_DEMO=false in .env to skip it.
+    # demo account keeps its data and gets its password reset to DEMO_PASSWORD.
+    # Set SEED_DEMO=false in .env to skip it.
     command:
       - sh
       - -c

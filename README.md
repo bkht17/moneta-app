@@ -151,9 +151,10 @@ possible duplicate) to see the overview. It's a local test account only; never u
 deployment others can reach.
 
 **With Docker** the account is created automatically: the backend container runs
-`manage.py seed_demo --if-missing` before starting the server. An existing demo account is
-left as it is, so restarting the containers keeps what you did in it. Set `SEED_DEMO=false`
-in `.env` to skip it.
+`manage.py seed_demo --if-missing` before starting the server. An existing demo account
+keeps its data, so restarting the containers keeps what you did in it; only its password is
+set back to `DEMO_PASSWORD` if it differs (for example an account left from an older seed).
+Set `SEED_DEMO=false` in `.env` to skip it.
 
 **Without Docker**, or to reset the account to its starting state:
 
