@@ -15,6 +15,8 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from moneta_backend.i18n import tr
+
 from .base import (
     AMOUNT_RE,
     ParsedRow,
@@ -37,7 +39,8 @@ OPERATION_RE = (
     r"(?P<op>Покупки|Покупка|Пополнения|Пополнение|Переводы|Перевод|Снятия|Снятие|Разное"
     r"|Purchases|Purchase|Replenishments|Replenishment|Transfers|Transfer"
     r"|Withdrawals|Withdrawal|Others|Other"
-    r"|Сатып алу|Толықтыру|Аударымдар|Аударым|Ақша шешу|Ақша алу|Шешу|Әртүрлі|Басқа)\b"
+    r"|Зат сатып алу|Сатып алу|Толықтыру|Аударымдар|Аударым"
+    r"|Ақша шешу|Ақша алу|Шешу|Әртүрлі|Басқа)\b"
 )
 ROW_RE = re.compile(
     # The tenge sign is optional: some PDF fonts lack the glyph and extract it as "\x00".
@@ -52,10 +55,21 @@ SUMMARY_RE = re.compile(
     rf"^{OPERATION_RE}\s*:?\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?{TRAILING_COLUMN}$"
 )
 # "Доступно на 09.11.26 + 15 251,80 ₸": the balance at the start and end of the period.
-BALANCE_RE = re.compile(
-    rf"^(?:Доступно на|Available as of|Қолжетімді)\s+(?P<date>{ROW_DATE_RE})\s*:?\s+"
-    rf"(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?{TRAILING_COLUMN}$",
-    re.IGNORECASE,
+# English says "Card balance 02.11.26", Kazakh puts the date first:
+# "02.11.26ж. қолжетімді: + 3 235,38 ₸".
+BALANCE_AMOUNT = (
+    rf"\s*:?\s+(?P<amount>{AMOUNT_RE})\s*(?:₸|KZT|[^\w\s])?{TRAILING_COLUMN}$"
+)
+BALANCE_RES = (
+    re.compile(
+        rf"^(?:Доступно на|Available as of|Card balance|Қолжетімді)\s+"
+        rf"(?P<date>{ROW_DATE_RE}){BALANCE_AMOUNT}",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"^(?P<date>{ROW_DATE_RE})(?:\s?ж\.)?\s+қолжетімді{BALANCE_AMOUNT}",
+        re.IGNORECASE,
+    ),
 )
 CARD_RE = re.compile(
     r"(?:номер карты|карта|card number)\D{0,20}\*+\s?(\d{4})", re.IGNORECASE
@@ -75,6 +89,7 @@ OPERATIONS = {
     "Withdrawal": "Снятие",
     "Others": "Разное",
     "Other": "Разное",
+    "Зат сатып алу": "Покупка",
     "Сатып алу": "Покупка",
     "Толықтыру": "Пополнение",
     "Аударымдар": "Перевод",
@@ -112,7 +127,7 @@ def parse(lines):
         text = squash(line)
         row = ROW_RE.match(text)
         if not row:
-            balance = BALANCE_RE.match(text)
+            balance = _match_balance(text)
             if balance:
                 balances[parse_date(balance["date"])] = parse_amount(balance["amount"])
                 continue
@@ -137,11 +152,19 @@ def parse(lines):
     check_unreadable(unreadable, "Kaspi")
     if not statement.rows and not _says_no_operations(lines):
         raise StatementError(
-            "No transactions were found in this Kaspi statement.", code="no_rows"
+            tr("No transactions were found in this Kaspi statement."), code="no_rows"
         )
     _check_summary(statement.rows, summary)
     _check_balance(statement.rows, balances)
     return statement
+
+
+def _match_balance(text):
+    for pattern in BALANCE_RES:
+        match = pattern.match(text)
+        if match:
+            return match
+    return None
 
 
 def _check_balance(rows, balances):
@@ -154,10 +177,15 @@ def _check_balance(rows, balances):
     found = opening + sum((row.amount for row in rows), Decimal("0"))
     if found != closing:
         raise TotalsMismatch(
-            f"The statement's balance goes from {format_tenge(opening)} to "
-            f"{format_tenge(closing)}, but the rows we read lead to {format_tenge(found)}. "
-            "Some rows may be missing or cut off. Nothing was saved: download the full "
-            "statement again from the Kaspi app and upload it."
+            tr(
+                "The statement's balance goes from {opening} to {closing}, but the rows "
+                "we read lead to {found}. Some rows may be missing or cut off. Nothing "
+                "was saved: download the full statement again from the Kaspi app and "
+                "upload it.",
+                opening=format_tenge(opening),
+                closing=format_tenge(closing),
+                found=format_tenge(found),
+            )
         )
 
 
@@ -171,10 +199,15 @@ def _check_summary(rows, summary):
         found = sums.get(operation, Decimal("0"))
         if abs(found) != abs(expected):
             raise TotalsMismatch(
-                f"The statement says {label} total {format_tenge(abs(expected))}, but "
-                f"the rows we read add up to {format_tenge(abs(found))}. Some rows may "
-                "be missing or cut off. Nothing was saved: download the full statement "
-                "again from the Kaspi app and upload it."
+                tr(
+                    "The statement says {label} total {expected}, but the rows we read "
+                    "add up to {found}. Some rows may be missing or cut off. Nothing was "
+                    "saved: download the full statement again from the Kaspi app and "
+                    "upload it.",
+                    label=label,
+                    expected=format_tenge(abs(expected)),
+                    found=format_tenge(abs(found)),
+                )
             )
 
 
