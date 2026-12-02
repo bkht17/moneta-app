@@ -699,12 +699,13 @@ class TestAnalyticsEvents:
         assert event.review_id == imported.id
         assert event.properties == {"category": "Cafés"}
 
-    def test_learning_events_need_no_review(self, client, db):
+    def test_learning_and_news_events_need_no_review(self, client, db):
         from ledger.models import AnalyticsEvent
 
         for name, props in (
             ("learn_card_opened", {"card": "pay-yourself-first"}),
             ("learn_video_played", {"video": "latte-effect"}),
+            ("news_opened", {"article": "3f2a9c0d1e4b5a6c", "source": "Kursiv"}),
         ):
             response = client.post(
                 "/api/events/",
@@ -712,7 +713,7 @@ class TestAnalyticsEvents:
                 format="json",
             )
             assert response.status_code == 201, response.json()
-        assert AnalyticsEvent.objects.filter(review__isnull=True).count() == 2
+        assert AnalyticsEvent.objects.filter(review__isnull=True).count() == 3
 
     def test_frontend_cannot_send_server_events(self, client, imported):
         response = client.post(

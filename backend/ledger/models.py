@@ -185,6 +185,7 @@ class AnalyticsEvent(models.Model):
         LEARN_CARD_OPENED = "learn_card_opened", "Learning card opened"
         LEARN_VIDEO_PLAYED = "learn_video_played", "Learning video played"
         OWN_TRANSFER_MARKED = "own_transfer_marked", "Own transfer marked or undone"
+        NEWS_OPENED = "news_opened", "News headline opened"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
