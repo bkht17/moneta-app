@@ -1,6 +1,8 @@
 import { LuPlay } from "react-icons/lu";
 
 import TipCarousel from "../components/TipCarousel";
+import NewsCard from "../components/cards/NewsCard";
+import { features } from "../lib/features";
 import { TOPIC_LABELS, VIDEOS } from "../lib/learn";
 import { logEvent } from "../lib/queries";
 
@@ -52,6 +54,8 @@ export default function Learn() {
       </section>
 
       <TipCarousel />
+
+      {features.news && <NewsCard placement="learn" />}
     </div>
   );
 }

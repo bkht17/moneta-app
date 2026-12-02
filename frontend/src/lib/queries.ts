@@ -6,6 +6,7 @@ import type {
   BankAccount,
   Coverage,
   Flag,
+  News,
   Overview,
   Resolution,
   Review,
@@ -20,6 +21,7 @@ export const keys = {
   flags: (id: string) => ["reviews", id, "flags"] as const,
   overview: (id: string) => ["reviews", id, "overview"] as const,
   categories: ["categories"] as const,
+  news: ["news"] as const,
 };
 
 export function useAccounts() {
@@ -186,7 +188,21 @@ export function useSetOwnTransfer(reviewId: string) {
   });
 }
 
-export type ClientEvent = "category_detail_opened" | "learn_card_opened" | "learn_video_played";
+/**
+ * Finance headlines, fetched by the backend and cached there for about 30 minutes. One
+ * query serves the News page and the short blocks, which show its first few items.
+ */
+export function useNews() {
+  return useQuery({
+    queryKey: keys.news,
+    queryFn: async () => (await api.get<News>("/news/", { params: { limit: 30 } })).data,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+}
+
+export type ClientEvent = "category_detail_opened" | "learn_card_opened" | "learn_video_played" | "news_opened";
 
 /** A10-P04: product analytics. Fire and forget: a failed event never blocks the UI. */
 export function logEvent(name: ClientEvent, reviewId: string | null, properties: Record<string, unknown> = {}) {

@@ -157,3 +157,19 @@ export interface Overview {
     cash: number | null;
   };
 }
+
+/** A finance headline from a public news source: title, source, time and link only. */
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  published_at: string | null;
+  url: string;
+}
+
+export interface News {
+  items: NewsItem[];
+  /** false when the news feed couldn't be read; items is then empty. */
+  available: boolean;
+  fetched_at: string;
+}

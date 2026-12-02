@@ -1,6 +1,6 @@
 import { NavLink } from "react-router";
 
-import { MENU } from "./menu";
+import { TAB_BAR } from "./menu";
 
 /**
  * Top-level navigation on phones and tablets: a bottom tab bar within thumb reach
@@ -13,7 +13,7 @@ export default function TabBar() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
     >
       <ul className="mx-auto flex max-w-xl">
-        {MENU.map((item) => (
+        {TAB_BAR.map((item) => (
           <li key={item.path} className="flex-1">
             <NavLink
               to={item.path}

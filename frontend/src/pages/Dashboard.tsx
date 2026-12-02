@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
+import NewsCard from "../components/cards/NewsCard";
 import TipCard from "../components/cards/TipCard";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
@@ -49,6 +50,8 @@ export default function Dashboard() {
       )}
 
       {features.learn && <TipCard />}
+      {/* Not on the first-run screen, whose one job is starting a review. */}
+      {features.news && (latestComplete || unfinished) && <NewsCard placement="overview" />}
     </div>
   );
 }
