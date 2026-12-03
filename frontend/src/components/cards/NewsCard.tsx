@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { t } from "../../i18n";
-import { formatRelativeTime } from "../../lib/news";
+import { formatRelativeTime, hasOtherLanguage } from "../../lib/news";
 import { useFeaturedNews, useNews } from "../../lib/queries";
 import NewsPictureCard from "./NewsPictureCard";
 import NewsRow, { type NewsPlacement } from "./NewsRow";
@@ -92,7 +92,10 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
         <p className="mt-3 text-sm text-muted">{t("news.emptyShort")}</p>
       )}
 
-      <p className="mt-2 text-xs text-faint">{t("news.note")}</p>
+      <p className="mt-2 text-xs text-faint">
+        {source && hasOtherLanguage(showPictures ? pictures : items, source.lang) && `${t("news.mixed")} `}
+        {t("news.note")}
+      </p>
     </section>
   );
 }

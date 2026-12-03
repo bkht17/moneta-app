@@ -47,14 +47,25 @@ No bank login is needed. Statements are read once and never stored.
   topic filter, and as a short block of three headlines at the top of the overview and at
   the end of the Learn page. On the overview the three headlines are cards with a picture
   and a one-line summary (swiped sideways on phones); elsewhere they are a plain list. Each
-  headline shows its source and time and opens the publisher's site in a new tab. Headlines come from
-  public news sources with no API key: the list from the Google News search, the overview
-  cards from the Bing News search, whose feed has pictures. Both are fetched and cached by
-  the backend for 30 minutes, and only the title, source, time, link and (for the cards) a
-  summary line and thumbnail link are kept. Thumbnails load from `www.bing.com` without a
-  referrer. MONETA adds no advice of its own. If a feed can't be reached, the overview
-  falls back to the plain list or says news is unavailable, and everything else works as
-  usual. `VITE_FEATURE_NEWS=false` leaves it out.
+  headline shows its source and time and opens the publisher's site in a new tab.
+  Headlines are in the language chosen in MONETA, from public news sources with no API key
+  and no machine translation:
+
+  | Language | Headline list | Overview cards |
+  |---|---|---|
+  | English | Google News search, English edition | Bing News search, English |
+  | Русский | Google News search, Russian edition | Bing News search, Russian |
+  | Қазақша | Bing News search, Kazakh, then Russian headlines if there are fewer than 6 | Bing News search, Kazakh, then Russian if there are fewer than 3 |
+
+  Google News has no Kazakh edition (it answers with its Russian one), so Kazakh comes
+  from Bing. A note says when some headlines are in Russian. Each feed is downloaded only
+  when someone opens news in that language, then cached by the backend for 30 minutes for
+  everyone; the browser keeps each language's news too, so switching back is instant. If a
+  download fails, the last good copy (up to a day old) is shown, then English falls back to
+  Russian, and only then does the page say news is unavailable. Only the title, source,
+  time, link and (for the cards) a summary line and thumbnail link are kept. Thumbnails
+  load from `www.bing.com` without a referrer. MONETA adds no advice of its own.
+  `VITE_FEATURE_NEWS=false` leaves it out.
 - **Clear statement upload.** A large upload area with drag and drop and a short "How
   do I get the PDF?" note for Kaspi and Halyk.
 - **Profile settings.** Edit your name, change your login email (it changes only after you

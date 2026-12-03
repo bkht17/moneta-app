@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRelativeTime, groupByDay, newsTopic, topicsIn } from "./news";
+import { formatRelativeTime, groupByDay, hasOtherLanguage, newsTopic, topicsIn } from "./news";
 import type { NewsItem } from "./types";
 
 // Local times, so the tests don't depend on the machine's time zone.
@@ -13,6 +13,7 @@ const headline = (title: string, published_at: string | null): NewsItem => ({
   source: "Example",
   published_at,
   url: "https://example.kz",
+  lang: "ru",
 });
 
 describe("formatRelativeTime", () => {
@@ -50,6 +51,15 @@ describe("newsTopic", () => {
     expect(newsTopic("Вложения нерезидентов в ГЦБ упали на 63,2 млрд тенге")).toBe("investing");
     expect(newsTopic("Курс доллара на 3 декабря: Нацбанк установил 454,49 тенге")).toBe("tenge");
     expect(newsTopic("Квартиры дорожают быстрее, чем падают ставки")).toBe("prices");
+  });
+
+  it("labels English and Kazakh headlines too", () => {
+    expect(newsTopic("National Bank keeps the base rate at 15.75%")).toBe("rate");
+    expect(newsTopic("Tenge weakened in November")).toBe("tenge");
+    expect(newsTopic("Gold prices hit a record")).toBe("gold");
+    expect(newsTopic("Ұлттық банк базалық мөлшерлемені сақтады")).toBe("rate");
+    expect(newsTopic("Теңге бағамы әлсіреді")).toBe("tenge");
+    expect(newsTopic("Kazakhstan wins gold at the boxing championship")).toBeNull();
   });
 
   it("doesn't call a sports medal gold", () => {
@@ -92,5 +102,13 @@ describe("topicsIn", () => {
       headline("Форум в Астане", null),
     ];
     expect(topicsIn(items)).toEqual(["gold", "tenge"]);
+  });
+});
+
+describe("hasOtherLanguage", () => {
+  it("notices Russian headlines added to a Kazakh list", () => {
+    const kk = { ...headline("Теңге бағамы", null), lang: "kk" as const };
+    expect(hasOtherLanguage([kk], "kk")).toBe(false);
+    expect(hasOtherLanguage([kk, headline("Курс тенге", null)], "kk")).toBe(true);
   });
 });

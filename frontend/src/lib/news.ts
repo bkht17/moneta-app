@@ -16,19 +16,23 @@ export function newsTopicLabel(topic: NewsTopic) {
   return t(`newsTopic.${topic}` as MessageKey);
 }
 
-// Checked in this order: the first match is the headline's topic. Russian and Kazakh stems.
+// Checked in this order: the first match is the headline's topic. Russian, Kazakh and
+// English stems, since headlines come in the language chosen in MONETA.
 const TOPIC_RULES: [NewsTopic, RegExp][] = [
-  ["rate", /базов\S* ставк|ставк\S* рефинанс|базалық мөлшерлеме/],
-  ["inflation", /инфляц/],
-  ["gold", /золот|алтын/],
-  ["deposits", /депозит|вклад|салым/],
-  ["investing", /инвест|акци[йияю]|облигац|фондов\S* рын|госбумаг|гцб|ipo|бирж|kase|aix/],
-  ["tenge", /тенге|теңге|₸|курс|доллар|евро|рубл|юан|валют/],
-  ["prices", /цен[аыуеойя]|подорож|дорожа|дешеве|тариф/],
+  ["rate", /базов\S* ставк|ставк\S* рефинанс|мөлшерлеме|base rate|interest rate|policy rate|key rate/],
+  ["inflation", /инфляц|inflation/],
+  ["gold", /золот|алтын|\bgold\b/],
+  ["deposits", /депозит|вклад|салым|deposit|savings/],
+  [
+    "investing",
+    /инвест|акци[йияю]|облигац|фондов\S* рын|госбумаг|гцб|ipo|бирж|kase|aix|бағалы қағаз|stock|shares|bond|securities/,
+  ],
+  ["tenge", /тенге|теңге|бағам|₸|курс|доллар|евро|рубл|юан|валют|tenge|dollar|euro|ruble|yuan|currenc|exchange rate/],
+  ["prices", /цен[аыуеойя]|подорож|дорожа|дешеве|тариф|баға|қымбат|арзанда|price|tariff/],
 ];
 
-// "Золото" in sport is a medal, not the metal.
-const SPORT = /медал|олимп|чемпион|кубок|турнир|бокс|борьб/;
+// "Gold" in sport is a medal, not the metal.
+const SPORT = /медал|олимп|чемпион|кубок|турнир|бокс|борьб|medal|olympic|champion|tournament/;
 
 export function newsTopic(title: string): NewsTopic | null {
   const text = title.toLowerCase();
@@ -86,6 +90,11 @@ export function groupByDay(items: NewsItem[], now = new Date()): { day: NewsDay;
   return (["Today", "Yesterday", "Earlier"] as const)
     .filter((day) => groups[day].length)
     .map((day) => ({ day, items: groups[day] }));
+}
+
+/** True when some headlines aren't in the language the news was picked for. */
+export function hasOtherLanguage(items: NewsItem[], lang: string) {
+  return items.some((item) => item.lang !== lang);
 }
 
 /** Topics present in these headlines, in the fixed order used for the filter. */

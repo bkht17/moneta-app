@@ -47,13 +47,13 @@ export default function NewsPictureCard({ item }: { item: FeaturedNewsItem }) {
         {when && <time dateTime={item.published_at}>{when}</time>}
       </p>
       <h3
-        lang="ru"
+        lang={item.lang}
         className="mt-1 line-clamp-3 text-[0.9375rem] leading-snug font-semibold text-pretty group-hover:underline group-hover:decoration-line group-hover:underline-offset-4"
       >
         {item.title}
       </h3>
       {item.summary && (
-        <p lang="ru" className="mt-1 line-clamp-2 text-sm text-muted">
+        <p lang={item.lang} className="mt-1 line-clamp-2 text-sm text-muted">
           {item.summary}
         </p>
       )}

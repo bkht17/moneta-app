@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { getLang } from "../i18n";
 import { api } from "./api";
 import type {
   Bank,
@@ -22,8 +23,9 @@ export const keys = {
   flags: (id: string) => ["reviews", id, "flags"] as const,
   overview: (id: string) => ["reviews", id, "overview"] as const,
   categories: ["categories"] as const,
-  news: ["news"] as const,
-  featuredNews: ["news", "featured"] as const,
+  // The language is part of the key: switching back to a language shows its news at once.
+  news: (lang: string) => ["news", lang] as const,
+  featuredNews: (lang: string) => ["news", "featured", lang] as const,
 };
 
 export function useAccounts() {
@@ -196,7 +198,7 @@ export function useSetOwnTransfer(reviewId: string) {
  */
 export function useNews() {
   return useQuery({
-    queryKey: keys.news,
+    queryKey: keys.news(getLang()),
     queryFn: async () => (await api.get<News>("/news/", { params: { limit: 30 } })).data,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
@@ -207,7 +209,7 @@ export function useNews() {
 /** A few recent headlines with a picture for the Overview (cached on the backend too). */
 export function useFeaturedNews() {
   return useQuery({
-    queryKey: keys.featuredNews,
+    queryKey: keys.featuredNews(getLang()),
     queryFn: async () => (await api.get<FeaturedNews>("/news/featured/", { params: { limit: 3 } })).data,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,

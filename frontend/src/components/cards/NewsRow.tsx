@@ -22,7 +22,7 @@ export default function NewsRow({ item, placement }: { item: NewsItem; placement
       onClick={() => logEvent("news_opened", null, { article: item.id, source: item.source, placement })}
     >
       <span className="min-w-0 grow">
-        <span lang="ru" className="block text-[0.9375rem] leading-snug font-medium text-pretty">
+        <span lang={item.lang} className="block text-[0.9375rem] leading-snug font-medium text-pretty">
           {item.title}
         </span>
         <span className="mt-1 flex flex-wrap gap-x-1.5 text-[0.8125rem] text-muted">

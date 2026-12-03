@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import {
   formatRelativeTime,
   groupByDay,
+  hasOtherLanguage,
   newsDayLabel,
   newsTopic,
   newsTopicLabel,
@@ -92,6 +93,7 @@ export default function News() {
           </section>
 
           <p className="text-[0.8125rem] text-muted">
+            {hasOtherLanguage(items, news.data.lang) && `${t("news.mixed")} `}
             {t("news.footer", { when: formatRelativeTime(news.data.fetched_at) })}
           </p>
         </>

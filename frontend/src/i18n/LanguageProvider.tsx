@@ -13,7 +13,9 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    queryClient.invalidateQueries();
+    // News is cached per language (the language is in its query key), so news already
+    // loaded for this language is shown again without asking the server.
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "news" });
   }, [lang, queryClient]);
 
   return <Fragment key={lang}>{children}</Fragment>;

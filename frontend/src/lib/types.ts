@@ -159,12 +159,16 @@ export interface Overview {
 }
 
 /** A finance headline from a public news source: title, source, time and link only. */
+export type NewsLang = "en" | "kk" | "ru";
+
 export interface NewsItem {
   id: string;
   title: string;
   source: string;
   published_at: string | null;
   url: string;
+  /** Language the headline is written in; Kazakh lists are topped up with Russian. */
+  lang: NewsLang;
 }
 
 /** A recent headline with a picture and a one-line summary, for the Overview. */
@@ -179,9 +183,12 @@ export interface FeaturedNews {
   items: FeaturedNewsItem[];
   available: boolean;
   fetched_at: string;
+  /** The app language the news was picked for. */
+  lang: NewsLang;
 }
 
 export interface News {
+  lang: NewsLang;
   items: NewsItem[];
   /** false when the news feed couldn't be read; items is then empty. */
   available: boolean;
