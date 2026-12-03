@@ -1,4 +1,4 @@
-import { locale } from "../i18n";
+import { getLang, locale } from "../i18n";
 
 const kzt = new Intl.NumberFormat("ru-KZ", { maximumFractionDigits: 0 });
 
@@ -13,18 +13,50 @@ export function parseIsoDate(iso: string) {
   return new Date(y, m - 1, d);
 }
 
+// Browsers without Kazakh locale data print "M10" for a month, so Kazakh names are ours.
+const KK_MONTHS = [
+  "қаңтар",
+  "ақпан",
+  "наурыз",
+  "сәуір",
+  "мамыр",
+  "маусым",
+  "шілде",
+  "тамыз",
+  "қыркүйек",
+  "қазан",
+  "қараша",
+  "желтоқсан",
+];
+const KK_MONTHS_SHORT = ["қаң.", "ақп.", "нау.", "сәу.", "мам.", "мау.", "шіл.", "там.", "қыр.", "қаз.", "қар.", "жел."];
+// Sunday first, as Date.getDay() counts.
+const KK_WEEKDAYS_SHORT = ["жс", "дс", "сс", "ср", "бс", "жм", "сб"];
+
 export function formatDay(iso: string | null | undefined) {
   if (!iso) return "—";
-  return parseIsoDate(iso).toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  const date = parseIsoDate(iso);
+  if (getLang() === "kk") return `${date.getDate()} ${KK_MONTHS_SHORT[date.getMonth()]}`;
+  return date.toLocaleDateString(locale(), { day: "numeric", month: "short" });
+}
+
+/** "15 Oct, Wed": a day heading in the transaction list. */
+export function formatDayWithWeekday(iso: string) {
+  const date = parseIsoDate(iso);
+  if (getLang() === "kk") return `${formatDay(iso)}, ${KK_WEEKDAYS_SHORT[date.getDay()]}`;
+  return date.toLocaleDateString(locale(), { day: "numeric", month: "short", weekday: "short" });
 }
 
 export function formatMonth(iso: string) {
-  return parseIsoDate(iso).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  const date = parseIsoDate(iso);
+  if (getLang() === "kk") return `${KK_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return date.toLocaleDateString(locale(), { month: "long", year: "numeric" });
 }
 
 /** "October" in English, "қазан" in Kazakh. */
 export function formatMonthName(iso: string) {
-  return parseIsoDate(iso).toLocaleDateString(locale(), { month: "long" });
+  const date = parseIsoDate(iso);
+  if (getLang() === "kk") return KK_MONTHS[date.getMonth()];
+  return date.toLocaleDateString(locale(), { month: "long" });
 }
 
 /** A full date for timestamps such as "finished on". */

@@ -1,6 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { digitsOnly, firstOfMonth, formatKzt, getInitials } from "./format";
+import { setLang } from "../i18n";
+import {
+  digitsOnly,
+  firstOfMonth,
+  formatDay,
+  formatDayWithWeekday,
+  formatKzt,
+  formatMonth,
+  formatMonthName,
+  getInitials,
+} from "./format";
 
 describe("format helpers", () => {
   it("formats tenge without decimals", () => {
@@ -19,5 +29,17 @@ describe("format helpers", () => {
 
   it("makes initials", () => {
     expect(getInitials("Demo Student")).toBe("DS");
+  });
+});
+
+describe("Kazakh dates", () => {
+  afterEach(() => setLang("en"));
+
+  it("uses Kazakh month names instead of the browser's M10", () => {
+    setLang("kk");
+    expect(formatDay("2026-10-15")).toBe("15 қаз.");
+    expect(formatMonth("2026-10-01")).toBe("қазан 2026");
+    expect(formatMonthName("2026-12-01")).toBe("желтоқсан");
+    expect(formatDayWithWeekday("2026-10-14")).toBe("14 қаз., ср");
   });
 });
