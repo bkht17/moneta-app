@@ -1,27 +1,41 @@
 import type { OverviewTransaction, TxKind } from "./types";
 
 /**
- * Pie slice colours, in the order the overview lists categories (largest first).
- * Mid-tone hues that stay distinct from each other on both the light and the dark surface.
+ * Category colours, in the order the overview lists categories (largest first). Mid-tone
+ * hues that stay apart on light and dark surfaces, led by the brand's sky and sun. No
+ * bank greens or reds, so a category never looks like a Kaspi or Halyk card, and no violet.
+ * Each colour reaches 4.5:1 with white or with dark text (see textOn).
  */
 export const CATEGORY_COLORS = [
-  "#1f9d6c",
-  "#7cc4a0",
-  "#c9e35f",
-  "#3f7fd0",
-  "#e0a43a",
-  "#9a72d8",
-  "#de6b5f",
-  "#4bb3c7",
-  "#8e9a93",
-  "#b78d5c",
+  "#1f6fa8",
+  "#e2a93b",
+  "#c2533e",
+  "#1d7a86",
+  "#4a6585",
+  "#93672b",
+  "#a44a70",
+  "#6a7a2c",
+  "#677380",
+  "#e39550",
 ];
+
+/** Dark or white text for a category colour: whichever has the higher contrast. */
+export function textOn(hex: string) {
+  const channel = (i: number) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  const onWhite = 1.05 / (lum + 0.05);
+  const onDark = (lum + 0.05) / 0.0625; // #1c1c1e
+  return onWhite >= onDark ? "#ffffff" : "#1c1c1e";
+}
 
 /** Same name as CASH_CATEGORY in backend/ledger/services/categories.py. */
 export const CASH_CATEGORY = "Cash, unspecified";
 
 /** Kinds that count in category totals (SPENDING_KINDS plus refunds in overview.py). */
-const COUNTED_KINDS: TxKind[] = ["purchase", "transfer_out", "refund"];
+export const COUNTED_KINDS: TxKind[] = ["purchase", "transfer_out", "refund"];
 
 /** The counted transactions of one category: the rows behind its amount in the overview. */
 export function categoryTransactions(transactions: OverviewTransaction[], category: string) {
@@ -33,4 +47,14 @@ export function categoryTransactions(transactions: OverviewTransaction[], catego
 /** Net spending of the given rows: purchases add, refunds subtract. */
 export function categorySpent(transactions: OverviewTransaction[]) {
   return transactions.reduce((sum, tx) => sum - tx.amount, 0);
+}
+
+/** Net spending per account id over the counted rows: what each card contributed. */
+export function spentByAccount(transactions: OverviewTransaction[]) {
+  const spent = new Map<string, number>();
+  for (const tx of transactions) {
+    if (tx.excluded_reason || !COUNTED_KINDS.includes(tx.kind)) continue;
+    spent.set(tx.account.id, (spent.get(tx.account.id) ?? 0) - tx.amount);
+  }
+  return spent;
 }

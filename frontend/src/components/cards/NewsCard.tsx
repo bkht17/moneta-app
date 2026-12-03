@@ -28,10 +28,11 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
   const source = showPictures ? featured.data : news.data;
 
   return (
-    <section className="card" aria-labelledby={`news-${placement}`}>
+    // On the overview the picture cards stand on the page itself; elsewhere a quiet panel.
+    <section className={withPictures ? "" : "card"} aria-labelledby={`news-${placement}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={`news-${placement}`} className="text-[0.9375rem] font-semibold">
+          <h2 id={`news-${placement}`} className="section-title">
             {t("news.blockTitle")}
           </h2>
           <p className="text-[0.8125rem] text-muted">
@@ -46,7 +47,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
 
       {showPictures ? (
         // Phones: a row to swipe through; wider screens: three columns.
-        <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+        <ul className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
           {pictures.map((item) => (
             <li key={item.id} className="w-[78%] shrink-0 snap-start md:w-auto">
               <NewsPictureCard item={item} />
@@ -92,7 +93,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
         <p className="mt-3 text-sm text-muted">{t("news.emptyShort")}</p>
       )}
 
-      <p className="mt-2 text-xs text-faint">
+      <p className="mt-2 text-xs text-muted">
         {source && hasOtherLanguage(showPictures ? pictures : items, source.lang) && `${t("news.mixed")} `}
         {t("news.note")}
       </p>

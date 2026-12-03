@@ -1,20 +1,28 @@
 import { useState } from "react";
-import { LuChevronRight } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
-import { categoryLabel, t } from "../i18n";
+import { t } from "../i18n";
 import { firstError } from "../lib/api";
-import { CATEGORY_COLORS } from "../lib/categories";
-import { formatDay, formatKzt, formatMonth } from "../lib/format";
+import { formatDay, formatDayWithWeekday, formatKzt, formatMonth } from "../lib/format";
 import { logEvent, useCategories, useSetCategory, useSetOwnTransfer } from "../lib/queries";
-import type { Overview } from "../lib/types";
+import type { Overview, OverviewTransaction } from "../lib/types";
 import CategoryDetail from "./CategoryDetail";
+import CategoryTiles from "./CategoryTiles";
 import BudgetCard from "./cards/BudgetCard";
 import TransactionRow from "./cards/TransactionRow";
-import CategoryPieChart from "./charts/CategoryPieChart";
-import DailySpendingChart from "./charts/DailySpendingChart";
 import Notice from "./ui/Notice";
+
+/** Consecutive rows of the same date under one heading, in the order given. */
+function byDay(rows: OverviewTransaction[]) {
+  const days: { date: string; rows: OverviewTransaction[] }[] = [];
+  for (const tx of rows) {
+    const last = days.at(-1);
+    if (last && last.date === tx.date) last.rows.push(tx);
+    else days.push({ date: tx.date, rows: [tx] });
+  }
+  return days;
+}
 
 export default function OverviewView({ overview }: { overview: Overview }) {
   const categories = useCategories();
@@ -89,20 +97,6 @@ export default function OverviewView({ overview }: { overview: Overview }) {
 
       <BudgetCard overview={o} />
 
-      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
-        <span className="text-muted">{t("ov.covered")}</span>
-        {o.accounts.map((a) => (
-          <span key={a.id} className="chip bg-surface text-ink ring-1 ring-line">
-            {a.label}
-            {a.last4 ? ` ••${a.last4}` : ""}
-            <span className="text-muted">{t("ov.accountTo", { date: formatDay(a.covered_until) })}</span>
-          </span>
-        ))}
-        <span className="chip bg-surface text-ink ring-1 ring-line">
-          {t("budget.cash")} <span className="text-muted">{t("ov.declaredTo", { date: formatDay(o.cash.until) })}</span>
-        </span>
-      </div>
-
       {hasOutside && (
         <Notice tone="warn">
           <b>{t("ov.outsideTitle", { date: formatDay(outside.from) })}</b>{" "}
@@ -127,56 +121,21 @@ export default function OverviewView({ overview }: { overview: Overview }) {
           onOwnTransfer={changeOwnTransfer}
         />
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className="card" aria-labelledby="by-category">
-              <h2 id="by-category" className="section-title">
-                {t("ov.byCategory")}
-              </h2>
-              <p className="mt-0.5 text-[0.8125rem] text-muted">{t("ov.byCategoryHint")}</p>
-              {o.categories.length ? (
-                <>
-                  <CategoryPieChart
-                    data={o.categories}
-                    label={t("ov.totalSpent")}
-                    total={formatKzt(o.spending)}
-                    onSelect={openCategory}
-                  />
-                  <ul className="-mx-2 divide-y divide-line" aria-label={t("ov.categories")}>
-                    {o.categories.map((c, index) => (
-                      <li key={c.name}>
-                        <button
-                          type="button"
-                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left text-[0.9375rem] transition-colors hover:bg-surface-2"
-                          onClick={() => openCategory(c.name)}
-                        >
-                          <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: CATEGORY_COLORS[index % CATEGORY_COLORS.length] }}
-                            aria-hidden="true"
-                          />
-                          <span className="grow">{categoryLabel(c.name)}</span>
-                          <span className="num font-medium">{formatKzt(c.amount)}</span>
-                          <LuChevronRight className="text-faint" aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <p className="py-10 text-center text-sm text-muted">{t("ov.noSpending")}</p>
-              )}
-            </section>
-            <section className="card" aria-labelledby="by-day">
-              <h2 id="by-day" className="section-title">
-                {t("ov.byDay")}
-              </h2>
-              <p className="mt-0.5 text-[0.8125rem] text-muted">{t("ov.byDayHint")}</p>
-              <DailySpendingChart data={o.daily} />
-            </section>
-          </div>
+        // Open sections instead of more white cards: where the money went beside when.
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 pt-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <section aria-labelledby="by-category" className="lg:sticky lg:top-24 lg:self-start">
+            <h2 id="by-category" className="section-title">
+              {t("ov.byCategory")}
+            </h2>
+            <p className="mt-0.5 mb-4 text-[0.8125rem] text-muted">{t("ov.byCategoryHint")}</p>
+            {o.categories.length ? (
+              <CategoryTiles categories={o.categories} total={o.spending} onSelect={openCategory} />
+            ) : (
+              <p className="rounded-2xl bg-surface-2 py-10 text-center text-sm text-muted">{t("ov.noSpending")}</p>
+            )}
+          </section>
 
-          <section className="card" aria-labelledby="transactions">
+          <section aria-labelledby="transactions">
             <div className="flex items-center justify-between gap-3">
               <h2 id="transactions" className="section-title">
                 {t("ov.transactions")}
@@ -187,23 +146,37 @@ export default function OverviewView({ overview }: { overview: Overview }) {
                 </button>
               )}
             </div>
-            <p className="mt-1 max-w-[65ch] text-[0.8125rem] text-muted">
-              {t("ov.transactionsHint")}
-            </p>
-            <div className="-mx-2 mt-3 divide-y divide-line">
-              {visible.map((tx) => (
-                <TransactionRow
-                  key={tx.id}
-                  tx={tx}
-                  categories={categories.data}
-                  saving={savingId === tx.id}
-                  onCategoryChange={(c) => changeCategory(tx.id, c)}
-                  onOwnTransfer={(own) => changeOwnTransfer(tx.id, own)}
-                />
+            <p className="mt-0.5 max-w-[65ch] text-[0.8125rem] text-muted">{t("ov.transactionsHint")}</p>
+
+            {/* iOS "inset grouped" list: a footnote header per day over a rounded group whose
+                separators start after the icon, as in Settings and Wallet. */}
+            <div className="mt-4 space-y-5">
+              {byDay(visible).map((day) => (
+                <div key={day.date}>
+                  <h3 className="num px-4 pb-1.5 text-[0.8125rem] text-muted">{formatDayWithWeekday(day.date)}</h3>
+                  <ul className="overflow-hidden rounded-xl bg-surface">
+                    {day.rows.map((tx) => (
+                      <li
+                        key={tx.id}
+                        className="relative px-2 after:absolute after:right-0 after:bottom-0 after:left-[4.375rem] after:h-px after:bg-line last:after:hidden"
+                      >
+                        <TransactionRow
+                          tx={tx}
+                          hideDate
+                          categories={categories.data}
+                          saving={savingId === tx.id}
+                          onCategoryChange={(c) => changeCategory(tx.id, c)}
+                          onOwnTransfer={(own) => changeOwnTransfer(tx.id, own)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
+
             {outside.transactions.length > 0 && (
-              <div className="mt-5 rounded-xl bg-warn-soft p-2">
+              <div className="mt-6 rounded-xl bg-warn-soft p-2">
                 <p className="px-2 pt-1 text-[0.8125rem] font-medium text-warn">
                   {t("ov.notCountedYet", { date: formatDay(o.period.end) })}
                 </p>
@@ -213,7 +186,7 @@ export default function OverviewView({ overview }: { overview: Overview }) {
               </div>
             )}
           </section>
-        </>
+        </div>
       )}
 
       <p className="max-w-[65ch] text-[0.8125rem] text-muted">

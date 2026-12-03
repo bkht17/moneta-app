@@ -1,3 +1,4 @@
+/* Onest is only the fallback where Apple's system font is missing (Windows, Android). */
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
@@ -10,58 +11,78 @@
  * hairline instead of a shadow, and one saturated element per page (the budget card).
  */
 :root {
-  --canvas: #f2f3ef;
+  /*
+   * iOS neutrals (systemGroupedBackground, label, separator…) with the brand's own accents:
+   * "steppe sky" for actions and "sun" for the logo and budget meter, from the Kazakh flag,
+   * deliberately none of the banks MONETA brings together (Kaspi red, Halyk green).
+   * Secondary text is a step darker than Apple's secondaryLabel (3.4:1 on white), to pass
+   * WCAG AA at 4.5:1.
+   */
+  --canvas: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #f5f6f3;
-  --surface-3: #eaece7;
-  --ink: #13201a;
-  --muted: #5b675f;
-  --faint: #8a948e;
-  --line: rgb(19 32 26 / 0.09);
-  --primary: #0b6b4d;
-  --primary-hover: #095a41;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+  --ink: #1c1c1e;
+  --muted: #6c6c70;
+  --faint: #8e8e93;
+  --line: rgb(60 60 67 / 0.2);
+  --primary: #006c9a;
+  --primary-hover: #005a80;
   --primary-ink: #ffffff;
-  --primary-soft: #e2efe8;
-  --wallet: #0d3b2c;
-  --lime: #d4f26a;
-  --ok: #17804f;
+  --primary-soft: #e2f1f7;
+  /* The budget card: a night sky in both themes, so its sun-coloured meter reads first. */
+  --night: #0e2433;
+  --sun: #f2b705;
+  --ok: #13804f;
   --ok-soft: #e3f3ea;
   --warn: #9a5f0c;
   --warn-soft: #fbf1de;
   --danger: #c2362b;
+  --danger-ink: #ffffff;
   --danger-soft: #fbe9e7;
   color-scheme: light;
 }
 
 /*
  * Dark tokens. <html data-theme> is set before the first paint (index.html) and by
- * src/lib/theme.ts: "dark" when the user picks Dark, or picks System on a dark device.
+ * src/lib/theme.ts: "dark" when the user picks Dark, or the device is dark by default.
+ * True black behind iOS's elevated greys, as in iOS dark mode.
  */
 :root[data-theme="dark"] {
-  --canvas: #0c110f;
-  --surface: #161c19;
-  --surface-2: #1d2420;
-  --surface-3: #262e2a;
-  --ink: #ecf1ee;
-  --muted: #a0aca5;
-  --faint: #75807a;
-  --line: rgb(236 241 238 / 0.1);
-  --primary: #4cc79a;
-  --primary-hover: #66d4ab;
-  --primary-ink: #04150e;
-  --primary-soft: rgb(76 199 154 / 0.14);
-  --wallet: #0f3d2e;
-  --ok: #5bd08e;
-  --ok-soft: rgb(91 208 142 / 0.13);
-  --warn: #f0b44c;
-  --warn-soft: rgb(240 180 76 / 0.13);
-  --danger: #ff7a6e;
-  --danger-soft: rgb(255 122 110 / 0.13);
+  --canvas: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --ink: #ffffff;
+  --muted: #a1a1a6;
+  --faint: #6e6e73;
+  --line: rgb(84 84 88 / 0.65);
+  --primary: #4fc3ea;
+  --primary-hover: #74d0ef;
+  --primary-ink: #04131b;
+  --primary-soft: rgb(79 195 234 / 0.16);
+  --night: #10293a;
+  --sun: #f6c443;
+  /* iOS dark system colours for status. */
+  --ok: #30d158;
+  --ok-soft: rgb(48 209 88 / 0.14);
+  --warn: #ff9f0a;
+  --warn-soft: rgb(255 159 10 / 0.14);
+  --danger: #ff453a;
+  /* White on iOS dark red is 3.4:1; dark text passes 4.5:1. */
+  --danger-ink: #1c1c1e;
+  --danger-soft: rgb(255 69 58 / 0.14);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /*
+   * Apple's system font (SF Pro) on iPhone, iPad and Mac, so MONETA feels native there;
+   * Onest elsewhere, which also covers Kazakh letters and ₸.
+   */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Onest", "Segoe UI", Roboto, system-ui, sans-serif;
+  /* Amounts, titles and the wordmark: SF Pro Rounded where available, as Apple Wallet and Cash use. */
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Onest", system-ui, sans-serif;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -74,13 +95,14 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --color-wallet: var(--wallet);
-  --color-lime: var(--lime);
+  --color-night: var(--night);
+  --color-sun: var(--sun);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
   --color-danger-soft: var(--danger-soft);
 }
 
@@ -95,7 +117,8 @@
 
   body {
     background-color: var(--canvas);
-    font-size: 0.9375rem;
+    /* iOS Body is 17 pt; 16 px is its web counterpart and the browser default. */
+    font-size: 1rem;
     overflow-x: hidden;
   }
 
@@ -112,17 +135,19 @@
 }
 
 @layer components {
-  /* A grouped panel: no shadow, a hairline ring, a radius one step below the wallet card. */
+  /* A grouped panel: no shadow, a hairline ring, a radius one step below the budget card. */
   .card {
     @apply rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-6;
   }
 
+  /* iOS text styles: Large Title (34) on wider screens, Title 1 (28) on phones. */
   .page-title {
-    @apply text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[1.875rem];
+    @apply font-display text-[1.75rem] leading-[1.15] font-bold text-balance sm:text-[2.125rem];
   }
 
+  /* iOS Title 3 (20). */
   .section-title {
-    @apply text-[1.0625rem] font-semibold tracking-[-0.01em];
+    @apply font-display text-[1.25rem] leading-snug font-semibold;
   }
 
   .input-box {
@@ -142,7 +167,7 @@
   }
 
   .btn-danger {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-white transition-[transform,opacity] duration-150 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-danger-ink transition-[transform,opacity] duration-150 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Small tertiary action that sits next to a heading. */
@@ -162,15 +187,6 @@
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
   }
-}
-
-/* Recharts sets fills as attributes; CSS wins and follows the theme. */
-.chart-bars .recharts-bar-rectangle path {
-  fill: var(--primary);
-}
-
-.chart-axis text {
-  fill: var(--muted);
 }
 
 /* Learning tips: the next card fades in from the side (CR-04). */

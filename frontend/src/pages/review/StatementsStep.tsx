@@ -11,7 +11,7 @@ import { useAccounts, useCoverage, useUpdateReview, useUploadStatement } from ".
 import type { AccountCoverage, ApiError, Review } from "../../lib/types";
 import AccountsAndBudgetForm from "./AccountsAndBudgetForm";
 
-const BANK_STYLE = { kaspi: "bg-[#E3262B]", halyk: "bg-[#0B8F4D]" } as const;
+const BANK_STYLE = { kaspi: "bg-[#E3262B]", halyk: "bg-[#087A41]" } as const;
 
 export default function StatementsStep({ review, onNext }: { review: Review; onNext: () => void }) {
   const coverage = useCoverage(review.id);

@@ -35,11 +35,11 @@ export default function Input({ label, value, onChange, hint, error, suffix, typ
           aria-describedby={error || hint ? noteId : undefined}
           {...rest}
         />
-        {suffix && <span className="font-medium text-faint">{suffix}</span>}
+        {suffix && <span className="font-medium text-muted">{suffix}</span>}
         {isPassword && (
           <button
             type="button"
-            className="-mr-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint hover:text-ink"
+            className="-mr-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:text-ink"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? t("input.hidePassword") : t("input.showPassword")}
           >

@@ -13,7 +13,7 @@ export type Theme = "light" | "dark";
 export const THEME_KEY = "moneta.theme";
 
 /** Canvas colours from index.css, for the browser UI around the page (theme-color). */
-const BROWSER_BAR: Record<Theme, string> = { light: "#f2f3ef", dark: "#0c110f" };
+const BROWSER_BAR: Record<Theme, string> = { light: "#f2f2f7", dark: "#000000" };
 
 const listeners = new Set<() => void>();
 const darkQuery = () => (typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)") : null);

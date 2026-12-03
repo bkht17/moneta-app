@@ -32,14 +32,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       <aside className="hidden grow flex-col justify-center gap-10 bg-canvas p-12 lg:flex xl:p-16">
-        <div className="max-w-md rounded-[28px] bg-wallet p-8 text-white shadow-2xl shadow-black/10" aria-hidden="true">
+        <div className="max-w-md rounded-[28px] bg-night p-8 text-white shadow-2xl shadow-black/10" aria-hidden="true">
           <p className="text-[0.9375rem] text-white/70">{t("auth.sample.period")}</p>
           <p className="mt-1 text-[1.0625rem] font-medium text-white/90">{t("auth.sample.left")}</p>
-          <p className="num mt-1 text-[3.5rem] leading-none font-semibold tracking-[-0.04em]">38 450 ₸</p>
+          <p className="num mt-1 font-display text-[3.5rem] leading-none font-semibold tracking-[-0.02em]">38 450 ₸</p>
           <p className="mt-2 text-[0.9375rem] text-white/70">{t("auth.sample.of")}</p>
           <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-white/12">
-            <span className="h-full w-[62%] bg-lime" />
-            <span className="h-full w-[12%] bg-lime/55" />
+            <span className="h-full w-[62%] bg-sun" />
+            <span className="h-full w-[12%] bg-sun/55" />
           </div>
         </div>
 

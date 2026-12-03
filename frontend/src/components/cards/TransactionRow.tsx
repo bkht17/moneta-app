@@ -50,9 +50,11 @@ interface Props {
   /** Mark a transfer as the student's own money (true) or undo the mark (false). */
   onOwnTransfer?: (own: boolean) => void;
   saving?: boolean;
+  /** In a list grouped by day the date is in the day heading, so the row leaves it out. */
+  hideDate?: boolean;
 }
 
-export default function TransactionRow({ tx, categories, onCategoryChange, onOwnTransfer, saving }: Props) {
+export default function TransactionRow({ tx, categories, onCategoryChange, onOwnTransfer, saving, hideDate }: Props) {
   const incoming = tx.amount > 0;
   const Icon =
     tx.kind === "own_transfer"
@@ -76,12 +78,13 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
         <Icon />
       </div>
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="min-w-0 flex-1">
+        {/* Wide enough to read; on a phone the category picker wraps below instead. */}
+        <div className="min-w-[10rem] flex-1">
           <p className={`truncate text-[0.9375rem] font-medium text-ink ${tx.excluded_reason ? "line-through" : ""}`}>
             {tx.description || operationLabel(tx.operation)}
           </p>
           <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
-            {formatDay(tx.date)}, {tx.account.label}
+            {hideDate ? tx.account.label : `${formatDay(tx.date)}, ${tx.account.label}`}
             {note && <span>. {note}</span>}
           </p>
         </div>

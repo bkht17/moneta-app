@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categorySpent, categoryTransactions } from "./categories";
+import { categorySpent, categoryTransactions, spentByAccount } from "./categories";
 import type { OverviewTransaction } from "./types";
 
 function tx(partial: Partial<OverviewTransaction>): OverviewTransaction {
@@ -51,5 +51,16 @@ describe("category details", () => {
   it("keeps own transfers and income out of every category", () => {
     expect(categoryTransactions(transactions, "Own transfers")).toEqual([]);
     expect(categoryTransactions(transactions, "Other")).toEqual([]);
+  });
+});
+
+describe("spentByAccount", () => {
+  it("adds up each card's counted spending, refunds included, own transfers and duplicates left out", () => {
+    const halyk = { id: "h", label: "Halyk card" };
+    const rows = [...transactions, tx({ description: "LC Waikiki", amount: -2500, account: halyk })];
+    const spent = spentByAccount(rows);
+    // 1200 + 1200 + 4500 + 4600 - 500 refund; the duplicate and the own transfer don't count.
+    expect(spent.get("a")).toBe(11000);
+    expect(spent.get("h")).toBe(2500);
   });
 });

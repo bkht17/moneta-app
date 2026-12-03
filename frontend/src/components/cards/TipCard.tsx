@@ -1,4 +1,3 @@
-import { LuLightbulb } from "react-icons/lu";
 import { Link } from "react-router";
 
 import { learnText, t } from "../../i18n";
@@ -13,16 +12,14 @@ export default function TipCard() {
   const text = learnText("card", tip.id, tip.title, tip.body);
 
   return (
-    <section className="card flex flex-wrap items-center gap-4" aria-label={t("tip.ofTheDay")}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary-soft text-lg text-primary" aria-hidden="true">
-        <LuLightbulb />
-      </span>
-      <div className="min-w-0 grow">
-        <p className="text-[0.8125rem] text-muted">{t("tip.ofTheDay")}</p>
-        <p className="text-[0.9375rem] font-semibold">{text.title}</p>
-        <p className="text-sm text-muted">{text.text}</p>
+    // No label above the title and no icon tile: the tip's own title says what it is, set
+    // large in the display face. An open band between hairlines, not another white card.
+    <section className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-y border-line py-6" aria-label={t("tip.ofTheDay")}>
+      <div className="min-w-0 max-w-[60ch]">
+        <p className="font-display text-[1.375rem] leading-snug font-semibold tracking-[-0.01em] text-balance">{text.title}</p>
+        <p className="mt-1 text-[0.9375rem] text-muted">{text.text}</p>
       </div>
-      <Link to="/learn" className="card-btn">
+      <Link to="/learn" className="link inline-flex shrink-0 items-center text-sm pointer-coarse:min-h-11">
         {t("tip.more")}
       </Link>
     </section>
