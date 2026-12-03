@@ -1,0 +1,40 @@
+import { LuArrowUpRight } from "react-icons/lu";
+
+import { t } from "../../i18n";
+import { formatRelativeTime, newsTopic, newsTopicLabel } from "../../lib/news";
+import { logEvent } from "../../lib/queries";
+import type { NewsItem } from "../../lib/types";
+
+export type NewsPlacement = "overview" | "learn" | "news";
+
+/** One headline linking to the publisher's site in a new tab. */
+export default function NewsRow({ item, placement }: { item: NewsItem; placement: NewsPlacement }) {
+  const topic = newsTopic(item.title);
+  const when = formatRelativeTime(item.published_at);
+
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex min-h-11 items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-surface-2"
+      // Only the headline's id, its source and where it was opened: no titles or text.
+      onClick={() => logEvent("news_opened", null, { article: item.id, source: item.source, placement })}
+    >
+      <span className="min-w-0 grow">
+        <span lang="ru" className="block text-[0.9375rem] leading-snug font-medium text-pretty">
+          {item.title}
+        </span>
+        <span className="mt-1 flex flex-wrap gap-x-1.5 text-[0.8125rem] text-muted">
+          {topic && <span className="font-medium text-primary">{newsTopicLabel(topic)}</span>}
+          {topic && <span aria-hidden="true">·</span>}
+          {item.source && <span>{item.source}</span>}
+          {item.source && when && <span aria-hidden="true">·</span>}
+          {when && <time dateTime={item.published_at ?? undefined}>{when}</time>}
+        </span>
+      </span>
+      <LuArrowUpRight className="mt-0.5 shrink-0 text-lg text-faint transition-colors group-hover:text-muted" aria-hidden="true" />
+      <span className="sr-only">{t("news.newTab")}</span>
+    </a>
+  );
+}

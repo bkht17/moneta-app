@@ -31,8 +31,9 @@ class Command(BaseCommand):
         parser.add_argument(
             "--if-missing",
             action="store_true",
-            help="Do nothing when the demo user already exists. Used on container "
-            "start so a restart doesn't wipe what was done in the demo account.",
+            help="Keep an existing demo user and its data, only resetting the "
+            "password if it differs. Used on container start so a restart doesn't "
+            "wipe what was done in the demo account.",
         )
         parser.add_argument(
             "--kaspi-last4",
@@ -43,8 +44,21 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if options["if_missing"] and User.objects.filter(email=DEMO_EMAIL).exists():
-            self.stdout.write(f"Demo user {DEMO_EMAIL} already exists; left unchanged.")
+        existing = User.objects.filter(email=DEMO_EMAIL).first()
+        if options["if_missing"] and existing:
+            # Keep the data, but make sure the documented password works: an account
+            # left from an older seed or a changed password would otherwise lock it.
+            if not existing.check_password(options["password"]):
+                existing.set_password(options["password"])
+                existing.is_active = True
+                existing.save(update_fields=["password", "is_active"])
+                self.stdout.write(
+                    f"Demo user {DEMO_EMAIL} already exists; data kept, password reset."
+                )
+            else:
+                self.stdout.write(
+                    f"Demo user {DEMO_EMAIL} already exists; left unchanged."
+                )
             return
         User.objects.filter(email=DEMO_EMAIL).delete()
         user = User.objects.create_user(

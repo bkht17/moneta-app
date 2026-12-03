@@ -157,3 +157,33 @@ export interface Overview {
     cash: number | null;
   };
 }
+
+/** A finance headline from a public news source: title, source, time and link only. */
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  published_at: string | null;
+  url: string;
+}
+
+/** A recent headline with a picture and a one-line summary, for the Overview. */
+export interface FeaturedNewsItem extends NewsItem {
+  published_at: string;
+  summary: string;
+  /** Thumbnail on www.bing.com, 640×360. */
+  image: string;
+}
+
+export interface FeaturedNews {
+  items: FeaturedNewsItem[];
+  available: boolean;
+  fetched_at: string;
+}
+
+export interface News {
+  items: NewsItem[];
+  /** false when the news feed couldn't be read; items is then empty. */
+  available: boolean;
+  fetched_at: string;
+}

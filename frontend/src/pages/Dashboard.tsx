@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
+import NewsCard from "../components/cards/NewsCard";
 import TipCard from "../components/cards/TipCard";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
@@ -19,8 +20,15 @@ export default function Dashboard() {
   if (reviews.isPending) return <Spinner />;
   if (reviews.isError) return <ErrorList errors={apiErrors(reviews.error)} />;
 
+  const returning = Boolean(latestComplete || unfinished);
+
   return (
     <div className="space-y-5">
+      {/* Today's headlines and tip first. Not on top of the first-run screen, whose one job
+          is starting a review: there the tip stays below it and news is left out. */}
+      {features.news && returning && <NewsCard placement="overview" />}
+      {features.learn && returning && <TipCard />}
+
       {unfinished && (!latestComplete || unfinished.created_at > latestComplete.created_at) && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -49,7 +57,7 @@ export default function Dashboard() {
         !unfinished && <EmptyState />
       )}
 
-      {features.learn && <TipCard />}
+      {features.learn && !returning && <TipCard />}
     </div>
   );
 }

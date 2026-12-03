@@ -7,6 +7,7 @@ CLIENT_EVENTS = (
     AnalyticsEvent.Name.CATEGORY_DETAIL_OPENED,
     AnalyticsEvent.Name.LEARN_CARD_OPENED,
     AnalyticsEvent.Name.LEARN_VIDEO_PLAYED,
+    AnalyticsEvent.Name.NEWS_OPENED,
 )
 
 
