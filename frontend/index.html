@@ -9,6 +9,19 @@
     <meta name="theme-color" content="#0c110f" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="MONETA: one view of this month's spending across your banks and cash." />
     <title>MONETA</title>
+    <!-- Sets the theme before the first paint so a dark choice never flashes light.
+         Same storage key and rules as src/lib/theme.ts. -->
+    <script>
+      (function () {
+        var choice = "system";
+        try {
+          choice = localStorage.getItem("moneta.theme") || "system";
+        } catch (e) {}
+        var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

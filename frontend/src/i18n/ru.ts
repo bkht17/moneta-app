@@ -23,6 +23,12 @@ export const ru: Record<MessageKey, string> = {
   "input.hidePassword": "Скрыть пароль",
   "lang.label": "Язык",
   "lang.hint": "Язык MONETA на этом устройстве.",
+  "theme.label": "Оформление",
+  "theme.hint": "Пока вы не выберете здесь, тема как на устройстве.",
+  "theme.light": "Светлая",
+  "theme.dark": "Тёмная",
+  "theme.toDark": "Включить тёмную тему",
+  "theme.toLight": "Включить светлую тему",
 
   // Menu
   "menu.open": "Открыть меню",

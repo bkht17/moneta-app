@@ -4,6 +4,7 @@ import { LuTrash2 } from "react-icons/lu";
 import { useNavigate } from "react-router";
 
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
+import ThemeSwitcher from "../components/ui/ThemeSwitcher";
 import Modal from "../components/ui/Modal";
 import Notice from "../components/ui/Notice";
 import { useAuth } from "../context/AuthContext";
@@ -38,10 +39,17 @@ export default function Settings() {
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="page-title">{t("menu.settings")}</h1>
 
-      <section className="card">
-        <h2 className="section-title">{t("lang.label")}</h2>
-        <p className="mb-4 text-[0.8125rem] text-muted">{t("lang.hint")}</p>
-        <LanguageSwitcher />
+      <section className="card space-y-6">
+        <div>
+          <h2 className="section-title">{t("lang.label")}</h2>
+          <p className="mb-3 text-[0.8125rem] text-muted">{t("lang.hint")}</p>
+          <LanguageSwitcher className="w-full sm:w-auto" />
+        </div>
+        <div>
+          <h2 className="section-title">{t("theme.label")}</h2>
+          <p className="mb-3 text-[0.8125rem] text-muted">{t("theme.hint")}</p>
+          <ThemeSwitcher className="w-full sm:w-auto" />
+        </div>
       </section>
 
       <section className="card">

@@ -22,6 +22,12 @@ export const kk: Record<MessageKey, string> = {
   "input.hidePassword": "Құпиясөзді жасыру",
   "lang.label": "Тіл",
   "lang.hint": "Осы құрылғыдағы MONETA тілі.",
+  "theme.label": "Көрініс",
+  "theme.hint": "Осында таңдағанша құрылғыңыздың тақырыбына сәйкес келеді.",
+  "theme.light": "Ашық",
+  "theme.dark": "Қараңғы",
+  "theme.toDark": "Қараңғы тақырыпқа ауысу",
+  "theme.toLight": "Ашық тақырыпқа ауысу",
 
   // Menu
   "menu.open": "Мәзірді ашу",

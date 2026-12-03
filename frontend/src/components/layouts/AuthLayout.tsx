@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { t } from "../../i18n";
 import LanguageSwitcher from "../ui/LanguageSwitcher";
+import { ThemeToggle } from "../ui/ThemeSwitcher";
 import Logo from "../ui/Logo";
 
 const POINTS = [
@@ -20,7 +21,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <div className="flex w-full flex-col px-6 pt-6 pb-10 sm:px-10 lg:w-[52%] lg:px-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo />
-          <LanguageSwitcher />
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageSwitcher size="sm" />
+            <ThemeToggle />
+          </div>
         </div>
         <div className="flex grow items-center py-10">
           <div className="mx-auto w-full max-w-sm">{children}</div>

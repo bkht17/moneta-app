@@ -1,6 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
+/* `dark:` utilities follow the in-app theme choice, not only the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Design tokens. Every colour in the UI comes from here so light and dark stay in step.
  * Surfaces follow the "grouped list" idea: a quiet canvas, white panels separated by a
@@ -30,29 +33,31 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #0c110f;
-    --surface: #161c19;
-    --surface-2: #1d2420;
-    --surface-3: #262e2a;
-    --ink: #ecf1ee;
-    --muted: #a0aca5;
-    --faint: #75807a;
-    --line: rgb(236 241 238 / 0.1);
-    --primary: #4cc79a;
-    --primary-hover: #66d4ab;
-    --primary-ink: #04150e;
-    --primary-soft: rgb(76 199 154 / 0.14);
-    --wallet: #0f3d2e;
-    --ok: #5bd08e;
-    --ok-soft: rgb(91 208 142 / 0.13);
-    --warn: #f0b44c;
-    --warn-soft: rgb(240 180 76 / 0.13);
-    --danger: #ff7a6e;
-    --danger-soft: rgb(255 122 110 / 0.13);
-    color-scheme: dark;
-  }
+/*
+ * Dark tokens. <html data-theme> is set before the first paint (index.html) and by
+ * src/lib/theme.ts: "dark" when the user picks Dark, or picks System on a dark device.
+ */
+:root[data-theme="dark"] {
+  --canvas: #0c110f;
+  --surface: #161c19;
+  --surface-2: #1d2420;
+  --surface-3: #262e2a;
+  --ink: #ecf1ee;
+  --muted: #a0aca5;
+  --faint: #75807a;
+  --line: rgb(236 241 238 / 0.1);
+  --primary: #4cc79a;
+  --primary-hover: #66d4ab;
+  --primary-ink: #04150e;
+  --primary-soft: rgb(76 199 154 / 0.14);
+  --wallet: #0f3d2e;
+  --ok: #5bd08e;
+  --ok-soft: rgb(91 208 142 / 0.13);
+  --warn: #f0b44c;
+  --warn-soft: rgb(240 180 76 / 0.13);
+  --danger: #ff7a6e;
+  --danger-soft: rgb(255 122 110 / 0.13);
+  color-scheme: dark;
 }
 
 @theme inline {

@@ -20,6 +20,12 @@ export const en = {
   "input.hidePassword": "Hide password",
   "lang.label": "Language",
   "lang.hint": "The language of MONETA on this device.",
+  "theme.label": "Appearance",
+  "theme.hint": "Follows your device until you pick one here.",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.toDark": "Switch to dark theme",
+  "theme.toLight": "Switch to light theme",
 
   // Menu
   "menu.open": "Open menu",
