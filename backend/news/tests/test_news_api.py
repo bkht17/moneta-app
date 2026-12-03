@@ -4,6 +4,7 @@ import io
 import socket
 from unittest import mock
 from urllib.error import URLError
+from urllib.request import Request
 
 import pytest
 from django.core.cache import cache
@@ -163,10 +164,26 @@ class TestFeedFailure:
 
     def test_redirect_to_another_host_is_refused(self):
         handler = feed._FeedRedirects()
-        request = mock.Mock()
+        request = Request("https://news.google.com/rss/search?q=x")
         with pytest.raises(URLError):
             handler.redirect_request(
                 request, None, 302, "Found", {}, "https://evil.example/rss"
+            )
+
+    def test_redirect_within_the_same_host_is_followed(self):
+        handler = feed._FeedRedirects()
+        request = Request("https://www.bing.com/news/search?q=x")
+        followed = handler.redirect_request(
+            request, None, 302, "Found", {}, "https://www.bing.com/news/search?q=y"
+        )
+        assert followed.full_url == "https://www.bing.com/news/search?q=y"
+
+    def test_redirect_to_plain_http_is_refused(self):
+        handler = feed._FeedRedirects()
+        request = Request("https://news.google.com/rss/search?q=x")
+        with pytest.raises(URLError):
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "http://news.google.com/rss"
             )
 
 

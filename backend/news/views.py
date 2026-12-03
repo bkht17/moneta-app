@@ -4,7 +4,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .feed import MAX_ITEMS, get_headlines
+from .feed import MAX_FEATURED, MAX_ITEMS, get_featured, get_headlines
 
 DEFAULT_LIMIT = 10
 
@@ -23,11 +23,23 @@ class NewsSerializer(serializers.Serializer):
     fetched_at = serializers.DateTimeField()
 
 
-def _limit(value):
+class FeaturedItemSerializer(NewsItemSerializer):
+    published_at = serializers.DateTimeField()
+    summary = serializers.CharField(allow_blank=True)
+    image = serializers.URLField(help_text="Thumbnail on www.bing.com, 640x360.")
+
+
+class FeaturedSerializer(serializers.Serializer):
+    items = FeaturedItemSerializer(many=True)
+    available = serializers.BooleanField()
+    fetched_at = serializers.DateTimeField()
+
+
+def _limit(value, default=DEFAULT_LIMIT, most=MAX_ITEMS):
     try:
-        return min(max(int(value), 1), MAX_ITEMS)
+        return min(max(int(value), 1), most)
     except (TypeError, ValueError):
-        return DEFAULT_LIMIT
+        return default
 
 
 class NewsView(APIView):
@@ -47,4 +59,32 @@ class NewsView(APIView):
     def get(self, request):
         news = get_headlines()
         limit = _limit(request.query_params.get("limit", DEFAULT_LIMIT))
+        return Response({**news, "items": news["items"][:limit]})
+
+
+FEATURED_DEFAULT_LIMIT = 3
+
+
+class FeaturedNewsView(APIView):
+    """A few recent finance headlines with a picture and a one-line summary, for the
+    Overview. Not financial advice."""
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "limit",
+                OpenApiTypes.INT,
+                description=f"Headlines to return, 1–{MAX_FEATURED} (default "
+                f"{FEATURED_DEFAULT_LIMIT}).",
+            )
+        ],
+        responses=FeaturedSerializer,
+    )
+    def get(self, request):
+        news = get_featured()
+        limit = _limit(
+            request.query_params.get("limit", FEATURED_DEFAULT_LIMIT),
+            FEATURED_DEFAULT_LIMIT,
+            MAX_FEATURED,
+        )
         return Response({**news, "items": news["items"][:limit]})

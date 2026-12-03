@@ -99,6 +99,7 @@ cp .env.example .env
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | `localhost`, `25`, empty, empty, `false` | SMTP settings |
 | `DEFAULT_FROM_EMAIL` | `MONETA <no-reply@moneta.local>` | Sender of confirmation emails |
 | `NEWS_QUERY` | finance terms + `Казахстан when:2d` | Google News search query for the headlines (see `NEWS_QUERY` in `backend/moneta_backend/settings.py`) |
+| `NEWS_FEATURED_QUERY` | `Нацбанк Казахстан` | Bing News search query for the overview cards with pictures; plain words only (Bing's RSS returns nothing for `OR` or quotes) |
 | `NEWS_LANGUAGE`, `NEWS_COUNTRY` | `ru`, `KZ` | Headline language and Google News edition (`hl`, `gl`, `ceid`); Google serves `KZ:ru` from its Russian edition |
 | `NEWS_CACHE_SECONDS`, `NEWS_TIMEOUT_SECONDS` | `1800`, `5` | How long headlines are cached and how long to wait for the feed |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
@@ -251,6 +252,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened`, `learn_video_played` or `news_opened`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
 | GET | `/news/?limit=N` | Finance headlines, newest first (`limit` 1–30, default 10): `items` with `id`, `title`, `source`, `published_at`, `url`; `available` is `false` with no items when the feed can't be read |
+| GET | `/news/featured/?limit=N` | Recent headlines with a picture for the overview cards (`limit` 1–6, default 3): the same fields plus `summary` and `image` (a 640×360 thumbnail on `www.bing.com`); only items from the last 4 days that have a picture |
 
 Validation errors use one shape, with stable codes the frontend can rely on:
 

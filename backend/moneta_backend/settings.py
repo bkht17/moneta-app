@@ -144,6 +144,9 @@ NEWS_QUERY = os.getenv(
     ' OR депозиты OR вклады OR Нацбанк OR "фондовый рынок" OR "цены на продукты")'
     " Казахстан when:2d",
 )
+# Featured headlines with a picture on the Overview come from the Bing News RSS search
+# (no key either). Its search takes plain words: OR and quotes return nothing there.
+NEWS_FEATURED_QUERY = os.getenv("NEWS_FEATURED_QUERY", "Нацбанк Казахстан")
 NEWS_LANGUAGE = os.getenv("NEWS_LANGUAGE", "ru")
 NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")
 NEWS_CACHE_SECONDS = int(os.getenv("NEWS_CACHE_SECONDS", "1800"))
