@@ -353,6 +353,7 @@ export const ru: Record<MessageKey, string> = {
   "nav.goToLabel": "Перейти",
   "nav.nothing": "Ничего не найдено.",
   "nav.main": "Главное меню",
+  "nav.account": "Меню аккаунта {name}",
   "menu.newShort": "Новый",
 
   // News

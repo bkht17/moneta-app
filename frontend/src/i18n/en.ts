@@ -350,6 +350,7 @@ export const en = {
   "nav.goToLabel": "Go to",
   "nav.nothing": "Nothing matches.",
   "nav.main": "Main",
+  "nav.account": "Account menu for {name}",
   "menu.newShort": "New",
 
   // News

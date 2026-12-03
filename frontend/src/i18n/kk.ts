@@ -354,6 +354,7 @@ export const kk: Record<MessageKey, string> = {
   "nav.goToLabel": "Өту",
   "nav.nothing": "Ештеңе табылмады.",
   "nav.main": "Негізгі мәзір",
+  "nav.account": "{name} тіркелгі мәзірі",
   "menu.newShort": "Жаңа",
 
   // News
