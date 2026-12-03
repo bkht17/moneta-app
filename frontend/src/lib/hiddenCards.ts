@@ -37,6 +37,8 @@ export function useHiddenCards() {
   return {
     hidden,
     hide: (id: string) => update((next) => next.add(id)),
+    /** Undo hiding one card (the deck's Back button). */
+    show: (id: string) => update((next) => next.delete(id)),
     restoreAll: () => update((next) => next.clear()),
   };
 }

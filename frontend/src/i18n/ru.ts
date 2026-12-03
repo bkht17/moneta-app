@@ -236,11 +236,14 @@ export const ru: Record<MessageKey, string> = {
   "tips.showHiddenMany": "Показать скрытые советы ({count})",
   "tips.position": "Совет {n} из {total}",
   "tips.of": "{n} из {total}",
-  "tips.prev": "Предыдущий совет",
-  "tips.next": "Следующий совет",
-  "tips.choose": "Выбрать совет",
-  "tips.item": "Совет {n}: {title}",
   "tips.hide": "Скрыть этот совет",
+  "tips.deck": "карточки",
+  "tips.hint": "Смахните вправо, если совет полезен, влево — чтобы скрыть. Клавиши: стрелка вправо — полезно, стрелка влево — назад, Delete — скрыть.",
+  "tips.like": "Полезно",
+  "tips.likeLabel": "Полезно, показать следующий совет",
+  "tips.hideShort": "Скрыть",
+  "tips.back": "Назад",
+  "tips.backLabel": "Вернуться к предыдущему совету",
   "tips.allHidden": "Вы скрыли все советы.",
 
   // History

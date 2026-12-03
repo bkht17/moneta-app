@@ -233,11 +233,14 @@ export const en = {
   "tips.showHiddenMany": "Show {count} hidden tips",
   "tips.position": "Tip {n} of {total}",
   "tips.of": "{n} of {total}",
-  "tips.prev": "Previous tip",
-  "tips.next": "Next tip",
-  "tips.choose": "Choose a tip",
-  "tips.item": "Tip {n}: {title}",
   "tips.hide": "Hide this tip",
+  "tips.deck": "cards",
+  "tips.hint": "Swipe right if the tip is useful, left to hide it. Keys: right arrow useful, left arrow back, Delete hide.",
+  "tips.like": "Useful",
+  "tips.likeLabel": "Useful, show the next tip",
+  "tips.hideShort": "Hide",
+  "tips.back": "Back",
+  "tips.backLabel": "Back to the previous tip",
   "tips.allHidden": "You've hidden every tip.",
 
   // History

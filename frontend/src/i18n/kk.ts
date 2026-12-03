@@ -237,11 +237,14 @@ export const kk: Record<MessageKey, string> = {
   "tips.showHiddenMany": "Жасырылған {count} кеңесті көрсету",
   "tips.position": "{total} кеңестің {n}-сі",
   "tips.of": "{n} / {total}",
-  "tips.prev": "Алдыңғы кеңес",
-  "tips.next": "Келесі кеңес",
-  "tips.choose": "Кеңесті таңдау",
-  "tips.item": "{n}-кеңес: {title}",
   "tips.hide": "Бұл кеңесті жасыру",
+  "tips.deck": "карточкалар",
+  "tips.hint": "Кеңес пайдалы болса оңға, жасыру үшін солға сырғытыңыз. Пернелер: оң жақ көрсеткі пайдалы, сол жақ көрсеткі артқа, Delete жасыру.",
+  "tips.like": "Пайдалы",
+  "tips.likeLabel": "Пайдалы, келесі кеңесті көрсету",
+  "tips.hideShort": "Жасыру",
+  "tips.back": "Артқа",
+  "tips.backLabel": "Алдыңғы кеңеске оралу",
   "tips.allHidden": "Барлық кеңестерді жасырдыңыз.",
 
   // History
