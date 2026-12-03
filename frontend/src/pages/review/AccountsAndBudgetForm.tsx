@@ -80,7 +80,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
                 aria-pressed={on}
                 onClick={() => toggle(a.id)}
                 className={`cursor-pointer rounded-full border px-4 py-2 text-sm ${
-                  on ? "border-primary bg-primary-soft font-medium text-primary" : "border-line bg-white"
+                  on ? "border-primary bg-primary-soft font-medium text-primary" : "border-line bg-surface text-ink hover:bg-surface-2"
                 }`}
               >
                 {a.label}
@@ -95,7 +95,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
           <label className="text-[0.8125rem] text-muted">
             {t("form.bank")}
             <select
-              className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 text-sm"
+              className="field mt-1 bg-surface"
               value={newBank}
               onChange={(e) => setNewBank(e.target.value as Bank)}
             >
@@ -109,7 +109,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
           <label className="min-w-40 grow text-[0.8125rem] text-muted">
             {t("form.nameOptional")}
             <input
-              className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+              className="field mt-1 w-full bg-surface"
               value={newLabel}
               maxLength={60}
               placeholder={t("form.namePlaceholder")}
