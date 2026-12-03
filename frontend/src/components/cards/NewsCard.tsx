@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 
 import { formatRelativeTime } from "../../lib/news";
-import { useNews } from "../../lib/queries";
+import { useFeaturedNews, useNews } from "../../lib/queries";
+import NewsPictureCard from "./NewsPictureCard";
 import NewsRow, { type NewsPlacement } from "./NewsRow";
 
 const SHOWN = 3;
@@ -10,12 +11,22 @@ export const NEWS_NOTE = "Headlines from public news sources. Not financial advi
 
 /**
  * A few of today's finance headlines on a page where the student works, so news like
- * "gold is rising" is noticed. Deliberately quiet: a plain card at the end of the page.
+ * "gold is rising" is noticed. At the top of the Overview, at the end of Learn.
+ *
+ * On the Overview they come with pictures; if the picture feed has nothing, the same
+ * text rows as elsewhere are shown instead.
  */
 export default function NewsCard({ placement }: { placement: Exclude<NewsPlacement, "news"> }) {
+  const withPictures = placement === "overview";
+  const featured = useFeaturedNews();
   const news = useNews();
+  const pictures = withPictures && featured.data?.available ? featured.data.items.slice(0, SHOWN) : [];
+  // Text rows are the fallback while pictures load or when there are none.
+  const showPictures = pictures.length > 0;
+  const waitingForPictures = withPictures && featured.isPending;
   const items = news.data?.items.slice(0, SHOWN) ?? [];
   const unavailable = news.isError || news.data?.available === false;
+  const source = showPictures ? featured.data : news.data;
 
   return (
     <section className="card" aria-labelledby={`news-${placement}`}>
@@ -26,7 +37,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
           </h2>
           <p className="text-[0.8125rem] text-muted">
             Kazakhstan
-            {news.data?.available && ` · updated ${formatRelativeTime(news.data.fetched_at)}`}
+            {source?.available && ` · updated ${formatRelativeTime(source.fetched_at)}`}
           </p>
         </div>
         <Link to="/news" className="card-btn shrink-0">
@@ -34,7 +45,29 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
         </Link>
       </div>
 
-      {news.isPending ? (
+      {showPictures ? (
+        // Phones: a row to swipe through; wider screens: three columns.
+        <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+          {pictures.map((item) => (
+            <li key={item.id} className="w-[78%] shrink-0 snap-start md:w-auto">
+              <NewsPictureCard item={item} />
+            </li>
+          ))}
+        </ul>
+      ) : waitingForPictures ? (
+        <div className="mt-4 grid gap-4 md:grid-cols-3" aria-busy="true">
+          <span className="sr-only" role="status">
+            Loading headlines
+          </span>
+          {Array.from({ length: SHOWN }, (_, i) => (
+            <div key={i} className={`space-y-2 motion-safe:animate-pulse ${i > 0 ? "max-md:hidden" : ""}`} aria-hidden="true">
+              <div className="aspect-video rounded-xl bg-surface-2" />
+              <div className="h-3 w-1/3 rounded bg-surface-2" />
+              <div className="h-3.5 w-11/12 rounded bg-surface-3" />
+            </div>
+          ))}
+        </div>
+      ) : news.isPending ? (
         <div className="mt-3 space-y-4 py-1" aria-busy="true">
           <span className="sr-only" role="status">
             Loading headlines

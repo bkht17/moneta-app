@@ -44,13 +44,17 @@ No bank login is needed. Statements are read once and never stored.
   section is behind a build-time toggle: `VITE_FEATURE_LEARN=false` leaves it out.
 - **Finance news.** Today's finance headlines for Kazakhstan (the tenge, the National Bank
   base rate, inflation, gold, deposits, investing and prices) on a **News** page, with a
-  topic filter, and as a short block of three headlines at the end of the overview and the
-  Learn page. Each headline shows its source and time and opens the publisher's site in a
-  new tab. Headlines come from public news sources (Google News search, no API key), are
-  fetched and cached by the backend for 30 minutes, and only the title, source, time and
-  link are kept. MONETA adds no advice of its own. If the feed can't be reached, the page
-  says news is unavailable and everything else works as usual. `VITE_FEATURE_NEWS=false`
-  leaves it out.
+  topic filter, and as a short block of three headlines at the top of the overview and at
+  the end of the Learn page. On the overview the three headlines are cards with a picture
+  and a one-line summary (swiped sideways on phones); elsewhere they are a plain list. Each
+  headline shows its source and time and opens the publisher's site in a new tab. Headlines come from
+  public news sources with no API key: the list from the Google News search, the overview
+  cards from the Bing News search, whose feed has pictures. Both are fetched and cached by
+  the backend for 30 minutes, and only the title, source, time, link and (for the cards) a
+  summary line and thumbnail link are kept. Thumbnails load from `www.bing.com` without a
+  referrer. MONETA adds no advice of its own. If a feed can't be reached, the overview
+  falls back to the plain list or says news is unavailable, and everything else works as
+  usual. `VITE_FEATURE_NEWS=false` leaves it out.
 - **Clear statement upload.** A large upload area with drag and drop and a short "How
   do I get the PDF?" note for Kaspi and Halyk.
 - **Profile settings.** Edit your name, change your login email (it changes only after you

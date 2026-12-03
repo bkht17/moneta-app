@@ -6,6 +6,7 @@ import type {
   BankAccount,
   Coverage,
   Flag,
+  FeaturedNews,
   News,
   Overview,
   Resolution,
@@ -22,6 +23,7 @@ export const keys = {
   overview: (id: string) => ["reviews", id, "overview"] as const,
   categories: ["categories"] as const,
   news: ["news"] as const,
+  featuredNews: ["news", "featured"] as const,
 };
 
 export function useAccounts() {
@@ -196,6 +198,17 @@ export function useNews() {
   return useQuery({
     queryKey: keys.news,
     queryFn: async () => (await api.get<News>("/news/", { params: { limit: 30 } })).data,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+}
+
+/** A few recent headlines with a picture for the Overview (cached on the backend too). */
+export function useFeaturedNews() {
+  return useQuery({
+    queryKey: keys.featuredNews,
+    queryFn: async () => (await api.get<FeaturedNews>("/news/featured/", { params: { limit: 3 } })).data,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
     retry: 1,
