@@ -66,6 +66,8 @@ def client(db):
     user = User.objects.create_user("reader@example.test", "a-long-test-pass-42")
     api = APIClient()
     api.force_authenticate(user)
+    # These tests cover the Russian feed; other languages are in test_news_languages.py.
+    api.credentials(HTTP_ACCEPT_LANGUAGE="ru")
     return api
 
 
@@ -136,13 +138,14 @@ class TestFeatured:
         assert APIClient().get("/api/news/featured/").status_code == 401
 
     def test_query_language_and_country_come_from_settings(self):
-        with override_settings(
-            NEWS_FEATURED_QUERY="золото", NEWS_LANGUAGE="kk", NEWS_COUNTRY="KZ"
-        ):
-            url = feed.featured_url()
+        with override_settings(NEWS_FEATURED_QUERY_KK="алтын", NEWS_COUNTRY="KZ"):
+            url = feed.featured_url("kk")
         assert url.startswith("https://www.bing.com/news/search?")
         assert "format=rss" in url and "setlang=kk" in url and "cc=KZ" in url
-        assert "q=%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D0%BE" in url
+        assert "q=%D0%B0%D0%BB%D1%82%D1%8B%D0%BD" in url
+        with override_settings(NEWS_FEATURED_QUERY_EN="gold"):
+            assert "q=gold" in feed.featured_url("en")
+            assert "setlang=en" in feed.featured_url("en")
 
 
 class TestFiltering:

@@ -68,6 +68,8 @@ def client(db):
     user = User.objects.create_user("reader@example.test", "a-long-test-pass-42")
     api = APIClient()
     api.force_authenticate(user)
+    # These tests cover the Russian feed; other languages are in test_news_languages.py.
+    api.credentials(HTTP_ACCEPT_LANGUAGE="ru")
     return api
 
 
@@ -86,7 +88,9 @@ class TestNewsEndpoint:
             "Курс тенге на 3 декабря",
         ]
         first = body["items"][0]
-        assert set(first) == {"id", "title", "source", "published_at", "url"}
+        assert set(first) == {"id", "title", "source", "published_at", "url", "lang"}
+        assert first["lang"] == "ru"
+        assert body["lang"] == "ru"
         assert first["source"] == "Zakon.kz"
         assert first["url"] == "https://news.google.com/rss/articles/rate"
         assert first["published_at"].startswith("2026-12-02T14:46:43")
@@ -100,13 +104,13 @@ class TestNewsEndpoint:
         assert "ceid=KZ%3Aru" in request.full_url
         assert opened.call_args.kwargs["timeout"] == 5
 
-    @override_settings(NEWS_QUERY="золото", NEWS_LANGUAGE="kk", NEWS_COUNTRY="KZ")
-    def test_query_and_language_come_from_settings(self, client):
+    @override_settings(NEWS_QUERY="золото", NEWS_COUNTRY="KZ")
+    def test_query_and_country_come_from_settings(self, client):
         with respond(rss()) as opened:
             client.get("/api/news/")
         url = opened.call_args.args[0].full_url
         assert "q=%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D0%BE" in url
-        assert "hl=kk" in url and "ceid=KZ%3Akk" in url
+        assert "hl=ru" in url and "ceid=KZ%3Aru" in url
 
     def test_limit(self, client):
         items = [item(f"Новость {n}", f"https://example.kz/{n}") for n in range(12)]
@@ -154,6 +158,7 @@ class TestFeedFailure:
             "items": [],
             "available": False,
             "fetched_at": response.json()["fetched_at"],
+            "lang": "ru",
         }
 
     def test_without_defusedxml_news_is_unavailable_not_unsafe(self, client):
@@ -199,7 +204,7 @@ class TestCaching:
     def test_results_are_cached_for_the_configured_time(self, client):
         with respond(FEED), mock.patch.object(feed.cache, "set") as cache_set:
             client.get("/api/news/")
-        assert cache_set.call_args.args[2] == 1800
+        assert 1800 in [call.args[2] for call in cache_set.call_args_list]
 
     def test_a_failure_is_cached_briefly(self, client):
         with mock.patch.object(feed.OPENER, "open", side_effect=URLError("down")) as o:

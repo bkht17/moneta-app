@@ -140,18 +140,26 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "MONETA <no-reply@moneta.lo
 # Where the confirmation link points to.
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
-# Finance headlines: the Google News RSS search feed, read on the server and cached. No
-# API key. The query, language and country (Google News edition) can be changed here.
+# Finance headlines, read on the server and cached, in the app's language. No API keys.
+# English and Russian lists: Google News RSS search. Kazakh, and the featured cards with
+# pictures in every language: Bing News RSS search (see news/feed.py for why).
 NEWS_QUERY = os.getenv(
     "NEWS_QUERY",
     '("курс тенге" OR "базовая ставка" OR инфляция OR "цена золота" OR "золото дорожает"'
     ' OR депозиты OR вклады OR Нацбанк OR "фондовый рынок" OR "цены на продукты")'
     " Казахстан when:2d",
 )
-# Featured headlines with a picture on the Overview come from the Bing News RSS search
-# (no key either). Its search takes plain words: OR and quotes return nothing there.
+NEWS_QUERY_EN = os.getenv(
+    "NEWS_QUERY_EN",
+    'Kazakhstan (tenge OR "National Bank" OR inflation OR "base rate" OR gold'
+    " OR deposits OR investment) when:2d",
+)
+# Bing's search takes plain words: OR and quotes return nothing there.
 NEWS_FEATURED_QUERY = os.getenv("NEWS_FEATURED_QUERY", "Нацбанк Казахстан")
-NEWS_LANGUAGE = os.getenv("NEWS_LANGUAGE", "ru")
+NEWS_FEATURED_QUERY_EN = os.getenv(
+    "NEWS_FEATURED_QUERY_EN", "Kazakhstan National Bank tenge"
+)
+NEWS_FEATURED_QUERY_KK = os.getenv("NEWS_FEATURED_QUERY_KK", "Ұлттық банк теңге")
 NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")
 NEWS_CACHE_SECONDS = int(os.getenv("NEWS_CACHE_SECONDS", "1800"))
 NEWS_TIMEOUT_SECONDS = float(os.getenv("NEWS_TIMEOUT_SECONDS", "5"))

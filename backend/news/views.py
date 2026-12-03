@@ -4,7 +4,9 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .feed import MAX_FEATURED, MAX_ITEMS, get_featured, get_headlines
+from django.utils import translation
+
+from .feed import MAX_FEATURED, MAX_ITEMS, get_featured, get_headlines, news_language
 
 DEFAULT_LIMIT = 10
 
@@ -15,12 +17,18 @@ class NewsItemSerializer(serializers.Serializer):
     source = serializers.CharField()
     published_at = serializers.DateTimeField(allow_null=True)
     url = serializers.URLField()
+    lang = serializers.ChoiceField(
+        ["en", "kk", "ru"], help_text="Language the headline is written in."
+    )
 
 
 class NewsSerializer(serializers.Serializer):
     items = NewsItemSerializer(many=True)
     available = serializers.BooleanField()
     fetched_at = serializers.DateTimeField()
+    lang = serializers.ChoiceField(
+        ["en", "kk", "ru"], help_text="The app language the news was picked for."
+    )
 
 
 class FeaturedItemSerializer(NewsItemSerializer):
@@ -29,10 +37,14 @@ class FeaturedItemSerializer(NewsItemSerializer):
     image = serializers.URLField(help_text="Thumbnail on www.bing.com, 640x360.")
 
 
-class FeaturedSerializer(serializers.Serializer):
+class FeaturedSerializer(NewsSerializer):
     items = FeaturedItemSerializer(many=True)
-    available = serializers.BooleanField()
-    fetched_at = serializers.DateTimeField()
+
+
+def _lang(request):
+    # LocaleMiddleware has picked the language from Accept-Language, which the frontend
+    # sets to the language chosen in MONETA.
+    return news_language(translation.get_language())
 
 
 def _limit(value, default=DEFAULT_LIMIT, most=MAX_ITEMS):
@@ -57,7 +69,7 @@ class NewsView(APIView):
         responses=NewsSerializer,
     )
     def get(self, request):
-        news = get_headlines()
+        news = get_headlines(_lang(request))
         limit = _limit(request.query_params.get("limit", DEFAULT_LIMIT))
         return Response({**news, "items": news["items"][:limit]})
 
@@ -81,7 +93,7 @@ class FeaturedNewsView(APIView):
         responses=FeaturedSerializer,
     )
     def get(self, request):
-        news = get_featured()
+        news = get_featured(_lang(request))
         limit = _limit(
             request.query_params.get("limit", FEATURED_DEFAULT_LIMIT),
             FEATURED_DEFAULT_LIMIT,
