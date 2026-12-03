@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import LanguageProvider from "./i18n/LanguageProvider";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <LanguageProvider>
+            <App />
+          </LanguageProvider>
           {/* Top centre keeps toasts clear of the bottom tab bar on phones. */}
           <Toaster position="top-center" theme="system" richColors closeButton offset={16} mobileOffset={12} />
         </AuthProvider>

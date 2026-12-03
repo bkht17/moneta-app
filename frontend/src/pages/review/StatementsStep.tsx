@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import StatementDropzone from "../../components/StatementDropzone";
 import Notice, { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
+import { t } from "../../i18n";
 import { apiErrors } from "../../lib/api";
 import { formatDay, formatKzt } from "../../lib/format";
 import { useAccounts, useCoverage, useUpdateReview, useUploadStatement } from "../../lib/queries";
@@ -31,10 +32,10 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
       { accounts: review.accounts.filter((id) => id !== account.id) },
       {
         onSuccess: () => {
-          toast.success(`${account.label} removed from this review.`);
+          toast.success(t("st.removed", { label: account.label }));
           coverage.refetch();
         },
-        onError: (err) => toast.error(apiErrors(err)[0]?.message ?? "Couldn't remove the account."),
+        onError: (err) => toast.error(apiErrors(err)[0]?.message ?? t("st.removeFailed")),
       },
     );
 
@@ -42,23 +43,23 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="page-title">Add a statement for each selected account</h1>
+          <h1 className="page-title">{t("st.title")}</h1>
           <p className="text-sm text-muted">
-            PDF from the 1st of the month to the latest date your bank shows. Budget {formatKzt(review.budget_kzt)}.
+            {t("st.subtitle", { budget: formatKzt(review.budget_kzt) })}
           </p>
           <p className="text-[0.8125rem] text-muted">
-            Kaspi Gold and Halyk card statements in Russian, Kazakh or English.
+            {t("st.supported")}
           </p>
         </div>
         <button type="button" className="card-btn" onClick={() => setEditing((v) => !v)}>
-          {editing ? "Close" : "Change accounts or budget"}
+          {editing ? t("common.close") : t("st.change")}
         </button>
       </div>
 
       {editing && accounts.data && (
         <AccountsAndBudgetForm
           initial={{ month: review.month, budget: String(Math.round(review.budget_kzt)), accounts: review.accounts }}
-          submitLabel="Save changes"
+          submitLabel={t("st.saveChanges")}
           busy={updateReview.isPending}
           onSubmit={(v) =>
             updateReview.mutate(
@@ -68,7 +69,7 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
                   setEditing(false);
                   coverage.refetch();
                 },
-                onError: (err) => toast.error(apiErrors(err)[0]?.message ?? "Couldn't save."),
+                onError: (err) => toast.error(apiErrors(err)[0]?.message ?? t("st.saveFailed")),
               },
             )
           }
@@ -89,21 +90,20 @@ export default function StatementsStep({ review, onNext }: { review: Review; onN
 
       {c.cutoff ? (
         <Notice tone="ok">
-          <b>Common date: {formatDay(c.cutoff)}.</b> Your overview will run from {formatDay(review.month)} to{" "}
-          {formatDay(c.cutoff)}, the last day every account covers. Later rows are shown separately.
+          <b>{t("st.common", { date: formatDay(c.cutoff) })}</b>{" "}
+          {t("st.commonText", { start: formatDay(review.month), end: formatDay(c.cutoff) })}
         </Notice>
       ) : (
         <Notice tone="warn">
-          {missing === 1 ? "1 account still needs" : `${missing} accounts still need`} a statement starting on{" "}
-          {formatDay(review.month)}.{" "}
-          {canRemove
-            ? "Upload it, or remove the account from this review if you only want to review the others."
-            : "Upload it to continue."}
+          {missing === 1
+            ? t("st.missingOne", { date: formatDay(review.month) })
+            : t("st.missingMany", { count: missing, date: formatDay(review.month) })}{" "}
+          {canRemove ? t("st.uploadOrRemove") : t("st.uploadToContinue")}
         </Notice>
       )}
 
       <button type="button" className="btn-primary" disabled={!c.cutoff} onClick={onNext}>
-        Continue to cash
+        {t("st.toCash")}
       </button>
     </div>
   );
@@ -134,7 +134,9 @@ function AccountCard({
       {
         onSuccess: (s) =>
           toast.success(
-            s.new_rows ? `${s.row_count} rows read, ${s.new_rows} new.` : `${s.row_count} rows read, all already imported.`,
+            s.new_rows
+              ? t("st.rowsNew", { rows: s.row_count, new: s.new_rows })
+              : t("st.rowsOld", { rows: s.row_count }),
           ),
         onError: (err) => setErrors(apiErrors(err)),
       },
@@ -151,22 +153,28 @@ function AccountCard({
           <p className="font-medium">{account.label}</p>
           {ok ? (
             <span className="chip mt-1 bg-ok-soft text-ok">
-              Covers {formatDay(account.statements[0]?.period_start)} – {formatDay(account.covered_until)}
+              {t("st.covers", {
+                start: formatDay(account.statements[0]?.period_start),
+                end: formatDay(account.covered_until),
+              })}
             </span>
           ) : account.starts_late_on ? (
-            <span className="chip mt-1 bg-danger-soft text-danger">Starts {formatDay(account.starts_late_on)}, needs the 1st</span>
+            <span className="chip mt-1 bg-danger-soft text-danger">
+              {t("st.startsLate", { date: formatDay(account.starts_late_on) })}
+            </span>
           ) : (
-            <span className="chip mt-1 bg-warn-soft text-warn">Statement needed</span>
+            <span className="chip mt-1 bg-warn-soft text-warn">{t("st.needed")}</span>
           )}
           {account.gap_after && (
             <p className="mt-1 text-[0.8125rem] text-warn">
-              Gap after {formatDay(account.gap_after)}: add the missing dates to extend the overview.
+              {t("st.gap", { date: formatDay(account.gap_after) })}
             </p>
           )}
           <ul className="mt-2 space-y-0.5 text-[0.8125rem] text-muted">
             {account.statements.map((s) => (
               <li key={s.id}>
-                {s.file_name} · {formatDay(s.period_start)}–{formatDay(s.period_end)} · {s.row_count} rows
+                {s.file_name} · {formatDay(s.period_start)}–{formatDay(s.period_end)} ·{" "}
+                {t("st.rows", { count: s.row_count })}
               </li>
             ))}
           </ul>
@@ -177,7 +185,7 @@ function AccountCard({
               disabled={removing}
               onClick={onRemove}
             >
-              No statement for this account? Remove {account.label} from this review
+              {t("st.removeAccount", { label: account.label })}
             </button>
           )}
         </div>

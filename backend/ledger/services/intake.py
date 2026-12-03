@@ -8,6 +8,8 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from moneta_backend.i18n import short_day, tr
+
 from ..models import Review
 from .reconcile import reconcile
 
@@ -69,14 +71,18 @@ def evaluate_coverage(review):
     coverages = [account_coverage(a, review.month) for a in review.accounts.all()]
     errors = []
     if not coverages:
-        errors.append(_error("no_accounts", "Declare at least one account."))
+        errors.append(_error("no_accounts", tr("Declare at least one account.")))
     for cov in coverages:
         label = cov.account.label
         if not cov.statements:
             errors.append(
                 _error(
                     "missing_statement",
-                    f"Add a statement for {label} from {review.month:%d %b}.",
+                    tr(
+                        "Add a statement for {label} from {day}.",
+                        label=label,
+                        day=short_day(review.month),
+                    ),
                     cov.account,
                 )
             )
@@ -84,8 +90,13 @@ def evaluate_coverage(review):
             errors.append(
                 _error(
                     "coverage_gap",
-                    f"The {label} statement starts on {cov.starts_late_on:%d %b}. "
-                    f"It must start on {review.month:%d %b}.",
+                    tr(
+                        "The {label} statement starts on {start}. It must start on "
+                        "{day}.",
+                        label=label,
+                        start=short_day(cov.starts_late_on),
+                        day=short_day(review.month),
+                    ),
                     cov.account,
                 )
             )
@@ -108,18 +119,20 @@ def _amount(value, field_name, errors, required):
             errors.append(
                 _error(
                     "cash_missing",
-                    "Enter the cash you spent, or 0 if you spent none. "
-                    "A blank field can't be counted.",
+                    tr(
+                        "Enter the cash you spent, or 0 if you spent none. A blank "
+                        "field can't be counted."
+                    ),
                 )
             )
         return None
     try:
         amount = Decimal(str(value))
     except Exception:
-        errors.append(_error("invalid_amount", f"{field_name} must be a number."))
+        errors.append(_error("invalid_amount", tr(f"{field_name} must be a number.")))
         return None
     if amount < 0:
-        errors.append(_error("invalid_amount", f"{field_name} can't be negative."))
+        errors.append(_error("invalid_amount", tr(f"{field_name} can't be negative.")))
         return None
     return amount.quantize(Decimal("0.01"))
 
@@ -137,14 +150,17 @@ def submit(review, cash, later_cash=None, later_cash_until=None):
             errors.append(
                 _error(
                     "later_cash_period",
-                    "Give the last date of the later cash period.",
+                    tr("Give the last date of the later cash period."),
                 )
             )
         elif result.cutoff and later_cash_until <= result.cutoff:
             errors.append(
                 _error(
                     "later_cash_period",
-                    f"Later cash must cover dates after {result.cutoff:%d %b}.",
+                    tr(
+                        "Later cash must cover dates after {day}.",
+                        day=short_day(result.cutoff),
+                    ),
                 )
             )
 

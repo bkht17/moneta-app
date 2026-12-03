@@ -1,6 +1,7 @@
 import { LuArrowUpRight } from "react-icons/lu";
 
-import { NEWS_TOPIC_LABELS, formatRelativeTime, newsTopic } from "../../lib/news";
+import { t } from "../../i18n";
+import { formatRelativeTime, newsTopic, newsTopicLabel } from "../../lib/news";
 import { logEvent } from "../../lib/queries";
 import type { NewsItem } from "../../lib/types";
 
@@ -25,7 +26,7 @@ export default function NewsRow({ item, placement }: { item: NewsItem; placement
           {item.title}
         </span>
         <span className="mt-1 flex flex-wrap gap-x-1.5 text-[0.8125rem] text-muted">
-          {topic && <span className="font-medium text-primary">{NEWS_TOPIC_LABELS[topic]}</span>}
+          {topic && <span className="font-medium text-primary">{newsTopicLabel(topic)}</span>}
           {topic && <span aria-hidden="true">·</span>}
           {item.source && <span>{item.source}</span>}
           {item.source && when && <span aria-hidden="true">·</span>}
@@ -33,7 +34,7 @@ export default function NewsRow({ item, placement }: { item: NewsItem; placement
         </span>
       </span>
       <LuArrowUpRight className="mt-0.5 shrink-0 text-lg text-faint transition-colors group-hover:text-muted" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{t("news.newTab")}</span>
     </a>
   );
 }

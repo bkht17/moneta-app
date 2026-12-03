@@ -8,12 +8,13 @@ import {
   LuSettings,
 } from "react-icons/lu";
 
+import type { MessageKey } from "../../i18n";
 import { features } from "../../lib/features";
 
 export interface MenuItem {
-  label: string;
+  label: MessageKey;
   /** Shorter label for the phone tab bar, where five items share the width. */
-  short?: string;
+  short?: MessageKey;
   path: string;
   icon: IconType;
   /** Left out of the phone tab bar when more than five sections would share it. */
@@ -21,12 +22,12 @@ export interface MenuItem {
 }
 
 export const MENU: MenuItem[] = [
-  { label: "Overview", path: "/", icon: LuLayoutDashboard },
-  { label: "New review", short: "New", path: "/reviews/new", icon: LuFilePlus2 },
-  { label: "History", path: "/reviews", icon: LuHistory },
-  ...(features.learn ? [{ label: "Learn", path: "/learn", icon: LuGraduationCap }] : []),
-  ...(features.news ? [{ label: "News", path: "/news", icon: LuNewspaper, overflow: true }] : []),
-  { label: "Settings", path: "/settings", icon: LuSettings },
+  { label: "menu.overview", path: "/", icon: LuLayoutDashboard },
+  { label: "menu.newReview", short: "menu.newShort", path: "/reviews/new", icon: LuFilePlus2 },
+  { label: "menu.history", path: "/reviews", icon: LuHistory },
+  ...(features.learn ? [{ label: "menu.learn" as const, path: "/learn", icon: LuGraduationCap }] : []),
+  ...(features.news ? [{ label: "menu.news" as const, path: "/news", icon: LuNewspaper, overflow: true }] : []),
+  { label: "menu.settings", path: "/settings", icon: LuSettings },
 ];
 
 /**

@@ -2,7 +2,9 @@ import { LuLogOut } from "react-icons/lu";
 import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../../context/AuthContext";
+import { t } from "../../i18n";
 import CharAvatar from "../cards/CharAvatar";
+import LanguageSwitcher from "../ui/LanguageSwitcher";
 import Logo from "../ui/Logo";
 import { MENU } from "./menu";
 
@@ -23,11 +25,11 @@ export default function SideMenu({ onOpenCommand }: { onOpenCommand: () => void 
         onClick={onOpenCommand}
         className="mb-4 flex h-9 cursor-pointer items-center justify-between rounded-[10px] bg-surface-2 px-3 text-sm text-faint ring-1 ring-line hover:text-muted"
       >
-        Go to…
+        {t("nav.goTo")}
         <kbd className="font-sans text-xs">⌘K</kbd>
       </button>
 
-      <nav aria-label="Main" className="flex flex-col gap-0.5">
+      <nav aria-label={t("nav.main")} className="flex flex-col gap-0.5">
         {MENU.map((item) => (
           <NavLink
             key={item.path}
@@ -40,19 +42,21 @@ export default function SideMenu({ onOpenCommand }: { onOpenCommand: () => void 
             }
           >
             <item.icon className="text-lg" aria-hidden="true" />
-            {item.label}
+            {t(item.label)}
           </NavLink>
         ))}
       </nav>
 
-      <div className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2">
+      <LanguageSwitcher className="mt-auto justify-center pb-3" icon={false} />
+
+      <div className="flex items-center gap-3 rounded-xl px-3 py-2">
         <CharAvatar fullName={name} className="h-9 w-9 text-sm" />
         <p className="min-w-0 grow truncate text-sm font-medium">{name}</p>
         <button
           type="button"
           className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
-          aria-label="Log out"
-          title="Log out"
+          aria-label={t("menu.logout")}
+          title={t("menu.logout")}
           onClick={() => {
             logout();
             navigate("/login");

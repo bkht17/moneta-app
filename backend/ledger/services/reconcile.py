@@ -9,6 +9,8 @@ from collections import defaultdict
 from django.db import transaction
 from django.utils import timezone
 
+from moneta_backend.i18n import tr
+
 from ..models import Kind, Review, ReviewFlag, Transaction
 from .categories import OWN_TRANSFERS
 
@@ -110,7 +112,13 @@ class InvalidResolution(ValueError):
 @transaction.atomic
 def resolve(flag, resolution):
     if resolution not in VALID[flag.type]:
-        raise InvalidResolution(f"“{resolution}” doesn't answer a {flag.type} flag.")
+        raise InvalidResolution(
+            tr(
+                "“{resolution}” doesn't answer a {type} flag.",
+                resolution=resolution,
+                type=flag.type,
+            )
+        )
     if resolution == ReviewFlag.Resolution.SAME_PURCHASE:
         Transaction.objects.filter(pk=flag.second_id).update(
             excluded_reason="duplicate"

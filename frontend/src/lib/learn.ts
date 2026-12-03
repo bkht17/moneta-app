@@ -6,6 +6,8 @@
  * education only, not personal financial advice.
  */
 
+import { t } from "../i18n";
+
 export type LearnTopic = "saving" | "budgeting" | "investing" | "debt" | "safety";
 
 export interface LearnCard {
@@ -65,13 +67,10 @@ export const VIDEOS: LearnVideo[] = [
   video(5, "diversification", "Diversification", "Spread money so one drop hurts less.", "investing"),
 ];
 
-export const TOPIC_LABELS: Record<LearnTopic, string> = {
-  saving: "Saving",
-  budgeting: "Budgeting",
-  investing: "Investing",
-  debt: "Debt",
-  safety: "Safety",
-};
+/** Topic name in the current language. */
+export function topicLabel(topic: LearnTopic) {
+  return t(`topic.${topic}`);
+}
 
 /** Position in a looped list: -1 is the last item, `length` is the first. */
 export function wrapIndex(index: number, length: number) {

@@ -2,6 +2,7 @@ import { Navigate, useParams, useSearchParams } from "react-router";
 
 import { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
+import { t, type MessageKey } from "../../i18n";
 import { apiErrors } from "../../lib/api";
 import { formatMonth } from "../../lib/format";
 import { useReview } from "../../lib/queries";
@@ -9,7 +10,7 @@ import CashStep from "./CashStep";
 import CheckStep from "./CheckStep";
 import StatementsStep from "./StatementsStep";
 
-const STEPS = ["Accounts and budget", "Statements", "Cash", "Check"];
+const STEPS: MessageKey[] = ["wiz.step.accounts", "wiz.step.statements", "wiz.step.cash", "wiz.step.check"];
 
 export default function ReviewWizard() {
   const { id = "" } = useParams();
@@ -28,15 +29,15 @@ export default function ReviewWizard() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <p className="text-sm text-muted">Review for {formatMonth(r.month)}</p>
-        <ol className="mt-3 grid grid-cols-4 gap-2" aria-label="Progress">
+        <p className="text-sm text-muted">{t("wiz.reviewFor", { month: formatMonth(r.month) })}</p>
+        <ol className="mt-3 grid grid-cols-4 gap-2" aria-label={t("wiz.progress")}>
           {STEPS.map((label, i) => (
             <li key={label} aria-current={i === step ? "step" : undefined}>
               <span className={`block h-1.5 rounded-full ${i <= step ? "bg-primary" : "bg-surface-3"}`} />
               <span
                 className={`mt-2 block text-[0.8125rem] ${i === step ? "font-semibold text-primary" : "text-muted max-sm:sr-only"}`}
               >
-                {i + 1}. {label}
+                {i + 1}. {t(label)}
               </span>
             </li>
           ))}

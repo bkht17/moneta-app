@@ -375,3 +375,52 @@ def test_two_column_summary_line_is_checked():
     with pytest.raises(TotalsMismatch) as exc:
         parse_lines(kaspi_with_real_layout(topups="+ 41 000,00", closing="+ 6 000,00"))
     assert "Пополнения" in str(exc.value)
+
+
+def kaspi_real_kazakh(closing="+ 3 800,00"):
+    """A Kazakh Kaspi Gold statement as the app exports it: "Зат сатып алу" for
+    purchases, the date before "қолжетімді", "ж." after dates and a Latin "ə"."""
+    return [
+        "02.11.26 бастап 02.12.26 дейінгі кезең үшін Kaspi Gold бойынша үзінді көшірме "
+        "қоса тіркеледі.",
+        "02.11.26ж. бастап 02.12.26ж. дейінгі кезеңге Kaspi Gold бойынша",
+        "ҮЗІНДІ КӨШІРМЕ",
+        "Карта нөмірі: *4321",
+        "02.11.26ж. қолжетімді: + 1 000,00 ₸ Жалақылық ақшаның қалдығы 0,00 ₸",
+        "Толықтыру + 10 000,00 ₸ Басқа толықтырулар 0,00 ₸",
+        "Өз шоттарыңыздан түскені + 0,00 ₸ Жиынтығы 0,00 ₸",
+        "Аударым - 1 700,00 ₸",
+        "Зат сатып алу - 3 500,00 ₸",
+        "Ақша алу - 2 000,00 ₸",
+        "Əртүрлі + 0,00 ₸",
+        f"02.12.26ж. қолжетімді: {closing} ₸",
+        "Күні Сомасы Операция Толығырақ",
+        "02.12.26 - 3 000,00 ₸ Зат сатып алу MAGNUM",
+        "01.12.26 - 1 700,00 ₸ Аударым Асан Б.",
+        "10.11.26 + 10 000,00 ₸ Толықтыру Kaspi банкоматында",
+        "05.11.26 - 2 000,00 ₸ Ақша алу Банкомат",
+        "03.11.26 - 500,00 ₸ Зат сатып алу ONAY.KZ",
+    ]
+
+
+def test_real_kazakh_kaspi_statement_is_parsed():
+    statement = parse_lines(kaspi_real_kazakh())
+
+    assert statement.last4 == "4321"
+    assert (statement.period_start, statement.period_end) == (
+        date(2026, 11, 2),
+        date(2026, 12, 2),
+    )
+    assert [r.operation for r in statement.rows] == [
+        "Покупка",
+        "Перевод",
+        "Пополнение",
+        "Снятие",
+        "Покупка",
+    ]
+    assert statement.rows[0].description == "MAGNUM"
+
+
+def test_real_kazakh_kaspi_balance_is_checked():
+    with pytest.raises(TotalsMismatch):
+        parse_lines(kaspi_real_kazakh(closing="+ 4 800,00"))

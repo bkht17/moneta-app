@@ -9,6 +9,8 @@ mark can be undone, which restores the kind and the default category.
 
 from django.db import transaction
 
+from moneta_backend.i18n import tr
+
 from ..models import Kind, Review
 from .categories import OWN_TRANSFERS, category_for
 from .intake import month_end
@@ -54,21 +56,23 @@ def complete_review_for(tx):
 def set_own_transfer(tx, own):
     if complete_review_for(tx) is None:
         raise ReviewNotComplete(
-            "Finish the review first. Own transfers can be marked on the overview."
+            tr("Finish the review first. Own transfers can be marked on the overview.")
         )
     toggle = toggle_for(tx)
     if own:
         if toggle != "mark":
             raise OwnTransferError(
-                "Only transfers can be marked as your own. Purchases, withdrawals "
-                "and refunds stay as they are."
+                tr(
+                    "Only transfers can be marked as your own. Purchases, withdrawals "
+                    "and refunds stay as they are."
+                )
             )
         tx.kind_before_own = tx.kind
         tx.kind = Kind.OWN_TRANSFER
         tx.category = OWN_TRANSFERS
     else:
         if toggle != "unmark":
-            raise OwnTransferError("This row isn't marked as your own transfer.")
+            raise OwnTransferError(tr("This row isn't marked as your own transfer."))
         tx.kind = tx.kind_before_own
         tx.kind_before_own = ""
         tx.category = category_for(tx.kind, tx.description)

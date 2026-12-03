@@ -5,6 +5,7 @@ import NewsCard from "../components/cards/NewsCard";
 import TipCard from "../components/cards/TipCard";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
+import { t } from "../i18n";
 import { apiErrors } from "../lib/api";
 import { features } from "../lib/features";
 import { formatMonth } from "../lib/format";
@@ -31,22 +32,22 @@ export default function Dashboard() {
       {unfinished && (!latestComplete || unfinished.created_at > latestComplete.created_at) && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[0.9375rem] font-semibold">Unfinished draft for {formatMonth(unfinished.month)}</p>
+            <p className="text-[0.9375rem] font-semibold">{t("dash.unfinished", { month: formatMonth(unfinished.month) })}</p>
             <p className="text-sm text-muted">
               {unfinished.status === "needs_confirmation"
-                ? `${unfinished.open_flags} item(s) need your answer before the total is shown.`
-                : "Add the remaining statements and your cash amount."}
+                ? t("dash.needAnswers", { count: unfinished.open_flags })
+                : t("dash.addRemaining")}
             </p>
           </div>
           <Link to={`/reviews/${unfinished.id}`} className="add-btn">
-            Continue draft
+            {t("common.continueDraft")}
           </Link>
         </div>
       )}
 
       {latestComplete ? (
         overview.isPending ? (
-          <Spinner label="Calculating your overview" />
+          <Spinner label={t("dash.calculating")} />
         ) : overview.isError ? (
           <ErrorList errors={apiErrors(overview.error)} />
         ) : (
@@ -64,14 +65,14 @@ export default function Dashboard() {
 function EmptyState() {
   // A real sequence, so the steps are numbered.
   const steps = [
-    { title: "Declare your accounts and budget", text: "Kaspi Gold, Halyk card and how much you plan to spend this month." },
-    { title: "Upload this month's PDF statements", text: "From the 1st of the month. We read them once and don't keep the files." },
-    { title: "Add cash and see what is left", text: "One total across banks and cash, with the dates it covers." },
+    { title: t("empty.step1.title"), text: t("empty.step1.text") },
+    { title: t("empty.step2.title"), text: t("empty.step2.text") },
+    { title: t("empty.step3.title"), text: t("empty.step3.text") },
   ];
   return (
     <section className="card mx-auto max-w-2xl sm:p-8">
-      <h1 className="page-title">Your first combined review</h1>
-      <p className="mt-2 text-[0.9375rem] text-muted">It takes a few minutes and is free.</p>
+      <h1 className="page-title">{t("empty.title")}</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">{t("empty.subtitle")}</p>
       <ol className="mt-7 space-y-5">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4">
@@ -86,7 +87,7 @@ function EmptyState() {
         ))}
       </ol>
       <Link to="/reviews/new" className="btn-primary mt-8">
-        Start my review
+        {t("empty.start")}
       </Link>
     </section>
   );

@@ -12,6 +12,8 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from moneta_backend.i18n import tr
+
 from .models import AnalyticsEvent, BankAccount, Review, ReviewFlag, Transaction
 from .parsers import StatementError, parse_pdf
 from .serializers import (
@@ -114,11 +116,16 @@ class ReviewViewSet(viewsets.ModelViewSet):
         """Upload one PDF statement. It is parsed in memory and then discarded."""
         review = self.get_object()
         if review.status != Review.Status.DRAFT:
-            return error("review_locked", "Start a new review to add newer statements.")
+            return error(
+                "review_locked", tr("Start a new review to add newer statements.")
+            )
         if not request.FILES.get("file"):
             return error(
                 "file_missing",
-                f"Choose a PDF statement up to {settings.STATEMENT_MAX_BYTES // 2**20} MB.",
+                tr(
+                    "Choose a PDF statement up to {mb} MB.",
+                    mb=settings.STATEMENT_MAX_BYTES // 2**20,
+                ),
             )
         serializer = UploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -126,7 +133,9 @@ class ReviewViewSet(viewsets.ModelViewSet):
             pk=serializer.validated_data["account"]
         ).first()
         if account is None:
-            return error("unknown_account", "Declare this account in the review first.")
+            return error(
+                "unknown_account", tr("Declare this account in the review first.")
+            )
         upload = serializer.validated_data["file"]
         started = time.perf_counter()
         try:
@@ -153,7 +162,7 @@ class ReviewViewSet(viewsets.ModelViewSet):
     def submit(self, request, pk=None):
         review = self.get_object()
         if review.status != Review.Status.DRAFT:
-            return error("review_locked", "This review is already calculated.")
+            return error("review_locked", tr("This review is already calculated."))
         data = SubmitSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         errors = intake.submit(
@@ -189,13 +198,13 @@ class ReviewViewSet(viewsets.ModelViewSet):
         if review.status == Review.Status.DRAFT:
             return error(
                 "intake_incomplete",
-                "Finish adding statements and cash first.",
+                tr("Finish adding statements and cash first."),
                 status.HTTP_409_CONFLICT,
             )
         if review.status == Review.Status.NEEDS_CONFIRMATION:
             return error(
                 "unresolved_flags",
-                "Answer the flagged items before the total is shown.",
+                tr("Answer the flagged items before the total is shown."),
                 status.HTTP_409_CONFLICT,
                 count=review.flags.filter(resolved_at__isnull=True).count(),
             )

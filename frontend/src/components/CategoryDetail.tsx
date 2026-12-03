@@ -1,5 +1,6 @@
 import { LuArrowLeft, LuBanknote } from "react-icons/lu";
 
+import { categoryLabel, t } from "../i18n";
 import { CASH_CATEGORY, categorySpent, categoryTransactions } from "../lib/categories";
 import { formatDay, formatKzt } from "../lib/format";
 import type { Overview } from "../lib/types";
@@ -34,7 +35,7 @@ export default function CategoryDetail({
   return (
     <section className="card" aria-labelledby="category-detail-title">
       <button type="button" className="card-btn" onClick={onBack}>
-        <LuArrowLeft /> Back to overview
+        <LuArrowLeft /> {t("cat.back")}
       </button>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
         <div>
@@ -42,13 +43,13 @@ export default function CategoryDetail({
             {formatDay(overview.period.start)} – {formatDay(overview.period.end)}
           </p>
           <h2 id="category-detail-title" className="page-title">
-            {name}
+            {categoryLabel(name)}
           </h2>
         </div>
         <div className="text-right">
           <p className="text-2xl font-semibold tabular-nums">{formatKzt(total)}</p>
           <p className="text-[0.8125rem] text-muted">
-            {share}% of {formatKzt(overview.spending)} spent
+            {t("cat.share", { share, total: formatKzt(overview.spending) })}
           </p>
         </div>
       </div>
@@ -57,15 +58,13 @@ export default function CategoryDetail({
         <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm">
           <LuBanknote className="shrink-0 text-lg text-primary" />
           <p>
-            Cash has no individual transactions. This is the amount you declared for{" "}
-            {formatDay(overview.period.start)} – {formatDay(overview.cash.until)}.
+            {t("cat.cashNote", { start: formatDay(overview.period.start), end: formatDay(overview.cash.until) })}
           </p>
         </div>
       ) : rows.length ? (
         <>
           <p className="mt-4 text-[0.8125rem] text-muted">
-            {rows.length} {rows.length === 1 ? "transaction" : "transactions"} counted in this category. Move a row to
-            another category and it leaves this list; your total stays the same.
+            {rows.length === 1 ? t("cat.countOne") : t("cat.countMany", { count: rows.length })}
           </p>
           <div className="mt-2 divide-y divide-line">
             {rows.map((tx) => (
@@ -82,7 +81,7 @@ export default function CategoryDetail({
         </>
       ) : (
         <p className="py-10 text-center text-sm text-muted">
-          No counted transactions in {name} for this period.
+          {t("cat.none", { name: categoryLabel(name) })}
         </p>
       )}
     </section>

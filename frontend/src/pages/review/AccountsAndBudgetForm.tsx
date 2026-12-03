@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { LuPlus } from "react-icons/lu";
 
 import Input from "../../components/ui/Input";
+import { t, type MessageKey } from "../../i18n";
 import { firstError } from "../../lib/api";
 import { digitsOnly } from "../../lib/format";
 import { useAccounts, useCreateAccount } from "../../lib/queries";
@@ -21,9 +22,9 @@ interface Props {
   onSubmit: (values: SetupValues, e?: FormEvent) => void;
 }
 
-const BANKS: { value: Bank; label: string }[] = [
-  { value: "kaspi", label: "Kaspi Gold" },
-  { value: "halyk", label: "Halyk card" },
+const BANKS: { value: Bank; label: MessageKey }[] = [
+  { value: "kaspi", label: "bank.kaspi" },
+  { value: "halyk", label: "bank.halyk" },
 ];
 
 export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSubmit }: Props) {
@@ -40,7 +41,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
     }));
 
   const addAccount = () => {
-    const label = newLabel.trim() || BANKS.find((b) => b.value === newBank)!.label;
+    const label = newLabel.trim() || t(BANKS.find((b) => b.value === newBank)!.label);
     createAccount.mutate(
       { bank: newBank, label },
       {
@@ -53,7 +54,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
     );
   };
 
-  const budgetError = values.budget === "" ? null : Number(values.budget) < 0 ? "Budget can't be negative." : null;
+  const budgetError = values.budget === "" ? null : Number(values.budget) < 0 ? t("form.budgetNegative") : null;
   const canSubmit = values.accounts.length > 0 && values.budget !== "" && !budgetError;
 
   return (
@@ -65,9 +66,9 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
       }}
     >
       <fieldset>
-        <legend className="text-[0.8125rem] font-medium text-muted">Accounts in this review</legend>
+        <legend className="text-[0.8125rem] font-medium text-muted">{t("form.accounts")}</legend>
         <p className="mt-0.5 text-[0.8125rem] text-muted">
-          Select the accounts you have a statement for. One account is enough.
+          {t("form.accountsHint")}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {accounts.data?.map((a) => {
@@ -87,12 +88,12 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
               </button>
             );
           })}
-          {!accounts.data?.length && <p className="text-sm text-muted">Add the accounts you used this month.</p>}
+          {!accounts.data?.length && <p className="text-sm text-muted">{t("form.addAccountsHint")}</p>}
         </div>
 
         <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-surface-2 p-3">
           <label className="text-[0.8125rem] text-muted">
-            Bank
+            {t("form.bank")}
             <select
               className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 text-sm"
               value={newBank}
@@ -100,49 +101,49 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
             >
               {BANKS.map((b) => (
                 <option key={b.value} value={b.value}>
-                  {b.label}
+                  {t(b.label)}
                 </option>
               ))}
             </select>
           </label>
           <label className="min-w-40 grow text-[0.8125rem] text-muted">
-            Name (optional)
+            {t("form.nameOptional")}
             <input
               className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
               value={newLabel}
               maxLength={60}
-              placeholder="e.g. Halyk stipend card"
+              placeholder={t("form.namePlaceholder")}
               onChange={(e) => setNewLabel(e.target.value)}
             />
           </label>
           <button type="button" className="add-btn" onClick={addAccount} disabled={createAccount.isPending}>
-            <LuPlus /> Add account
+            <LuPlus /> {t("form.addAccount")}
           </button>
         </div>
-        <p className="mt-2 text-[0.8125rem] text-muted">Other banks are not supported yet. We save only a name and the card's last four digits.</p>
+        <p className="mt-2 text-[0.8125rem] text-muted">{t("form.otherBanks")}</p>
       </fieldset>
 
       <div className="grid gap-x-4 pt-4 sm:grid-cols-2">
         <Input
-          label="Budget month"
+          label={t("form.month")}
           type="month"
           value={values.month.slice(0, 7)}
           onChange={(m) => setValues((v) => ({ ...v, month: m ? `${m}-01` : v.month }))}
         />
         <Input
-          label="Monthly spending budget"
+          label={t("form.budget")}
           inputMode="numeric"
           value={values.budget}
           suffix="₸"
           placeholder="100000"
           error={budgetError}
-          hint="What you plan to spend this month. Not your bank balance."
+          hint={t("form.budgetHint")}
           onChange={(b) => setValues((v) => ({ ...v, budget: digitsOnly(b) }))}
         />
       </div>
 
       <button type="submit" className="btn-primary" disabled={!canSubmit || busy}>
-        {busy ? "Saving…" : submitLabel}
+        {busy ? t("common.saving") : submitLabel}
       </button>
     </form>
   );

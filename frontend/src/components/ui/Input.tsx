@@ -1,6 +1,8 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { LuEye, LuEyeOff } from "react-icons/lu";
 
+import { t } from "../../i18n";
+
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   label: string;
   value: string;
@@ -39,7 +41,7 @@ export default function Input({ label, value, onChange, hint, error, suffix, typ
             type="button"
             className="-mr-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint hover:text-ink"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("input.hidePassword") : t("input.showPassword")}
           >
             {showPassword ? <LuEye size={18} /> : <LuEyeOff size={18} />}
           </button>

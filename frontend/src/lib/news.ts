@@ -1,3 +1,4 @@
+import { locale, t, type MessageKey } from "../i18n";
 import type { NewsItem } from "./types";
 
 /**
@@ -7,15 +8,13 @@ import type { NewsItem } from "./types";
 
 export type NewsTopic = "rate" | "inflation" | "gold" | "deposits" | "investing" | "tenge" | "prices";
 
-export const NEWS_TOPIC_LABELS: Record<NewsTopic, string> = {
-  rate: "Base rate",
-  inflation: "Inflation",
-  gold: "Gold",
-  deposits: "Deposits",
-  investing: "Investing",
-  tenge: "Tenge",
-  prices: "Prices",
-};
+/** Topics in the fixed order used for the filter. */
+export const NEWS_TOPICS: NewsTopic[] = ["rate", "inflation", "gold", "deposits", "investing", "tenge", "prices"];
+
+/** The topic's label in the current language. */
+export function newsTopicLabel(topic: NewsTopic) {
+  return t(`newsTopic.${topic}` as MessageKey);
+}
 
 // Checked in this order: the first match is the headline's topic. Russian and Kazakh stems.
 const TOPIC_RULES: [NewsTopic, RegExp][] = [
@@ -47,22 +46,33 @@ function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-/** "just now", "5 min ago", "3 h ago", "yesterday", "28 Nov". Empty for a missing date. */
+/** "just now", "5 min ago", "3 h ago", "yesterday", "28 Nov" in the current language. Empty for a missing date. */
 export function formatRelativeTime(iso: string | null | undefined, now = new Date()) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   const diff = now.getTime() - date.getTime();
-  if (diff < MINUTE) return "just now";
-  if (diff < HOUR) return `${Math.floor(diff / MINUTE)} min ago`;
+  if (diff < MINUTE) return t("news.justNow");
+  if (diff < HOUR) return t("news.minAgo", { n: Math.floor(diff / MINUTE) });
   const days = Math.round((startOfDay(now) - startOfDay(date)) / (24 * HOUR));
   // Hours within the same day, and just after midnight, so 23:50 isn't "yesterday" at 00:10.
-  if (days <= 0 || diff < 6 * HOUR) return `${Math.floor(diff / HOUR)} h ago`;
-  if (days === 1) return "yesterday";
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (days <= 0 || diff < 6 * HOUR) return t("news.hoursAgo", { n: Math.floor(diff / HOUR) });
+  if (days === 1) return t("news.yesterdayLower");
+  return date.toLocaleDateString(locale(), { day: "numeric", month: "short" });
 }
 
 export type NewsDay = "Today" | "Yesterday" | "Earlier";
+
+const DAY_LABELS: Record<NewsDay, MessageKey> = {
+  Today: "news.today",
+  Yesterday: "news.yesterday",
+  Earlier: "news.earlier",
+};
+
+/** "Today", "Yesterday" or "Earlier" in the current language. */
+export function newsDayLabel(day: NewsDay) {
+  return t(DAY_LABELS[day]);
+}
 
 /** Headlines under "Today", "Yesterday" and "Earlier" (also those without a date), in order. */
 export function groupByDay(items: NewsItem[], now = new Date()): { day: NewsDay; items: NewsItem[] }[] {
@@ -81,5 +91,5 @@ export function groupByDay(items: NewsItem[], now = new Date()): { day: NewsDay;
 /** Topics present in these headlines, in the fixed order used for the filter. */
 export function topicsIn(items: NewsItem[]): NewsTopic[] {
   const found = new Set(items.map((i) => newsTopic(i.title)));
-  return (Object.keys(NEWS_TOPIC_LABELS) as NewsTopic[]).filter((t) => found.has(t));
+  return NEWS_TOPICS.filter((topic) => found.has(topic));
 }

@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 
+import { t } from "../../i18n";
 import { TAB_BAR } from "./menu";
 
 /**
@@ -9,7 +10,7 @@ import { TAB_BAR } from "./menu";
 export default function TabBar() {
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("nav.main")}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
     >
       <ul className="mx-auto flex max-w-xl">
@@ -25,7 +26,7 @@ export default function TabBar() {
               }
             >
               <item.icon className="text-[1.375rem]" aria-hidden="true" />
-              {item.short ?? item.label}
+              {t(item.short ?? item.label)}
             </NavLink>
           </li>
         ))}

@@ -1,6 +1,7 @@
 import NumberFlow from "@number-flow/react";
 
-import { formatDay, formatKzt, formatMonth } from "../../lib/format";
+import { t } from "../../i18n";
+import { formatDay, formatKzt, formatMonthName } from "../../lib/format";
 import type { Overview } from "../../lib/types";
 
 /**
@@ -14,18 +15,18 @@ export default function BudgetCard({ overview: o }: { overview: Overview }) {
   const over = o.remaining < 0;
   const scale = Math.max(o.budget, o.spending, 1);
   const pct = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
-  const monthName = formatMonth(o.month).split(" ")[0];
+  const monthName = formatMonthName(o.month);
 
   return (
     <section
-      aria-label="Remaining budget"
+      aria-label={t("ov.remaining")}
       className="relative overflow-hidden rounded-[28px] bg-wallet p-6 text-white sm:p-8"
     >
       <p className="text-[0.9375rem] text-white/70">
         {formatDay(o.period.start)} – {formatDay(o.period.end)}
       </p>
       <h2 className="mt-1 text-[1.0625rem] font-medium text-white/90">
-        {over ? "Over budget by" : `Left to spend in ${monthName}`}
+        {over ? t("budget.overBy") : t("budget.leftIn", { month: monthName })}
       </h2>
       <p className="num mt-1 text-[3.25rem] leading-none font-semibold tracking-[-0.04em] sm:text-[4.5rem]">
         <NumberFlow
@@ -35,14 +36,18 @@ export default function BudgetCard({ overview: o }: { overview: Overview }) {
           suffix=" ₸"
         />
       </p>
-      <p className="mt-2 text-[0.9375rem] text-white/70">of {formatKzt(o.budget)} budget</p>
+      <p className="mt-2 text-[0.9375rem] text-white/70">{t("budget.of", { budget: formatKzt(o.budget) })}</p>
 
       <div
         className="mt-7 flex h-3 w-full overflow-hidden rounded-full bg-white/12"
         role="img"
-        aria-label={`Bank spending ${formatKzt(bank)}, cash ${formatKzt(cash)}, ${
-          over ? `over budget by ${formatKzt(-o.remaining)}` : `left ${formatKzt(o.remaining)}`
-        }`}
+        aria-label={t("budget.meter", {
+          bank: formatKzt(bank),
+          cash: formatKzt(cash),
+          rest: over
+            ? t("budget.meterOver", { amount: formatKzt(-o.remaining) })
+            : t("budget.meterLeft", { amount: formatKzt(o.remaining) }),
+        })}
       >
         {/* One wrapper grows, so the segments stay joined while it animates. */}
         <div className="meter-fill flex h-full w-full">
@@ -53,13 +58,13 @@ export default function BudgetCard({ overview: o }: { overview: Overview }) {
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        <Stat swatch="bg-lime" label="Bank" value={formatKzt(bank)} />
-        <Stat swatch="bg-lime/55" label="Cash" value={formatKzt(cash)} />
-        <Stat label="Spent in total" value={formatKzt(o.spending)} />
+        <Stat swatch="bg-lime" label={t("budget.bank")} value={formatKzt(bank)} />
+        <Stat swatch="bg-lime/55" label={t("budget.cash")} value={formatKzt(cash)} />
+        <Stat label={t("budget.totalSpent")} value={formatKzt(o.spending)} />
         <Stat
-          label="Income"
+          label={t("ov.income")}
           value={formatKzt(o.income)}
-          note={o.own_transfers ? `${formatKzt(o.own_transfers)} own transfers not counted` : undefined}
+          note={o.own_transfers ? t("ov.ownNotCounted", { amount: formatKzt(o.own_transfers) }) : undefined}
         />
       </dl>
     </section>

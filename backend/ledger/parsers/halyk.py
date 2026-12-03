@@ -12,6 +12,8 @@ joined to the previous row.
 
 import re
 
+from moneta_backend.i18n import tr
+
 from .base import (
     AMOUNT_RE,
     DATE_RE,
@@ -80,7 +82,7 @@ def parse(lines):
         if row:
             if row["currency"] != "KZT":
                 raise StatementError(
-                    "Only statements for tenge accounts are supported.",
+                    tr("Only statements for tenge accounts are supported."),
                     code="unsupported_currency",
                 )
             amount = _signed_amount(row)
@@ -104,7 +106,7 @@ def parse(lines):
     check_unreadable(unreadable, "Halyk")
     if not statement.rows:
         raise StatementError(
-            "No transactions were found in this Halyk statement.", code="no_rows"
+            tr("No transactions were found in this Halyk statement."), code="no_rows"
         )
     return statement
 

@@ -4,6 +4,7 @@ import { LuLogOut } from "react-icons/lu";
 import { useNavigate } from "react-router";
 
 import { useAuth } from "../context/AuthContext";
+import { t } from "../i18n";
 import { MENU } from "./layouts/menu";
 
 const itemClass =
@@ -34,25 +35,25 @@ export default function CommandMenu({ open, onOpenChange }: { open: boolean; onO
     <Command.Dialog
       open={open}
       onOpenChange={onOpenChange}
-      label="Go to"
+      label={t("nav.goToLabel")}
       overlayClassName="fixed inset-0 z-50 bg-black/30"
       contentClassName="fixed top-[18vh] left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[20px] bg-surface shadow-2xl ring-1 ring-line"
     >
       <Command.Input
-        placeholder="Go to…"
+        placeholder={t("nav.goTo")}
         className="h-14 w-full border-b border-line bg-transparent px-5 text-[1.0625rem] text-ink outline-none placeholder:text-faint"
       />
       <Command.List className="max-h-80 overflow-y-auto p-2">
-        <Command.Empty className="px-3 py-6 text-center text-sm text-muted">Nothing matches.</Command.Empty>
+        <Command.Empty className="px-3 py-6 text-center text-sm text-muted">{t("nav.nothing")}</Command.Empty>
         <Command.Group>
           {MENU.map((item) => (
-            <Command.Item key={item.path} value={item.label} onSelect={() => run(() => navigate(item.path))} className={itemClass}>
+            <Command.Item key={item.path} value={t(item.label)} onSelect={() => run(() => navigate(item.path))} className={itemClass}>
               <item.icon className="text-lg text-muted" aria-hidden="true" />
-              {item.label}
+              {t(item.label)}
             </Command.Item>
           ))}
           <Command.Item
-            value="Log out"
+            value={t("menu.logout")}
             onSelect={() =>
               run(() => {
                 logout();
@@ -62,7 +63,7 @@ export default function CommandMenu({ open, onOpenChange }: { open: boolean; onO
             className={itemClass}
           >
             <LuLogOut className="text-lg text-muted" aria-hidden="true" />
-            Log out
+            {t("menu.logout")}
           </Command.Item>
         </Command.Group>
       </Command.List>

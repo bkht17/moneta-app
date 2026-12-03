@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 
 import Notice, { ErrorList } from "../../components/ui/Notice";
 import Spinner from "../../components/ui/Spinner";
+import { operationLabel, t } from "../../i18n";
 import { apiErrors, firstError } from "../../lib/api";
 import { formatDay, formatKzt } from "../../lib/format";
 import { useFlags, useReopenReview, useResolveFlag } from "../../lib/queries";
@@ -11,16 +12,16 @@ import type { Flag, Resolution, Review } from "../../lib/types";
 
 const QUESTIONS = {
   possible_duplicate: {
-    tag: "Possible duplicate",
-    question: "Were these two separate purchases?",
-    yes: { label: "Yes, two purchases", value: "keep_both" },
-    no: { label: "No, the same one twice", value: "same_purchase" },
+    tag: "check.dup.tag",
+    question: "check.dup.question",
+    yes: { label: "check.dup.yes", value: "keep_both" },
+    no: { label: "check.dup.no", value: "same_purchase" },
   },
   possible_own_transfer: {
-    tag: "Possible own transfer",
-    question: "Is this money moved between your own accounts?",
-    yes: { label: "Yes, my own transfer", value: "own_transfer" },
-    no: { label: "No, a real payment", value: "not_own_transfer" },
+    tag: "check.own.tag",
+    question: "check.own.question",
+    yes: { label: "check.own.yes", value: "own_transfer" },
+    no: { label: "check.own.no", value: "not_own_transfer" },
   },
 } as const;
 
@@ -52,11 +53,10 @@ export default function CheckStep({ review }: { review: Review }) {
     <div className="space-y-4">
       <div>
         <h1 className="page-title">
-          {flags.data.length} item{flags.data.length === 1 ? " needs" : "s need"} your answer
+          {flags.data.length === 1 ? t("check.titleOne") : t("check.titleMany", { count: flags.data.length })}
         </h1>
         <p className="text-sm text-muted">
-          We never delete a row only because the date and amount match. Each answer changes your remaining budget, so
-          the total stays hidden until they are all in.
+          {t("check.subtitle")}
         </p>
       </div>
 
@@ -64,11 +64,11 @@ export default function CheckStep({ review }: { review: Review }) {
         const q = QUESTIONS[flag.type];
         return (
           <section key={flag.id} className="card space-y-3">
-            <span className="chip bg-warn-soft text-warn">{q.tag}</span>
+            <span className="chip bg-warn-soft text-warn">{t(q.tag)}</span>
             <div className="grid gap-2 sm:grid-cols-2">
               {[flag.first, flag.second].map((tx) => (
                 <div key={tx.id} className="rounded-xl bg-surface-2 p-3 text-sm">
-                  <p className="font-medium">{tx.description || tx.operation}</p>
+                  <p className="font-medium">{tx.description || operationLabel(tx.operation)}</p>
                   <p className="text-[0.8125rem] text-muted">
                     {formatDay(tx.booked_on)} · {tx.account_label}
                   </p>
@@ -78,7 +78,7 @@ export default function CheckStep({ review }: { review: Review }) {
                 </div>
               ))}
             </div>
-            <p className="text-sm">{q.question}</p>
+            <p className="text-sm">{t(q.question)}</p>
             <div className="flex flex-wrap gap-2">
               {[q.yes, q.no].map((opt) => (
                 <button
@@ -88,7 +88,7 @@ export default function CheckStep({ review }: { review: Review }) {
                   disabled={resolve.isPending}
                   onClick={() => answer(flag, opt.value)}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               ))}
             </div>
@@ -96,7 +96,7 @@ export default function CheckStep({ review }: { review: Review }) {
         );
       })}
 
-      <Notice>Cash withdrawals are never counted as purchases: your cash spending comes from the amount you declared.</Notice>
+      <Notice>{t("check.withdrawals")}</Notice>
 
       <button
         type="button"
@@ -104,7 +104,7 @@ export default function CheckStep({ review }: { review: Review }) {
         onClick={() => reopen.mutate()}
         disabled={reopen.isPending}
       >
-        Go back to add a statement or change cash
+        {t("check.goBack")}
       </button>
     </div>
   );

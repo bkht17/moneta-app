@@ -16,6 +16,7 @@ import {
   LuUser,
 } from "react-icons/lu";
 
+import { categoryLabel, operationLabel, t, type MessageKey } from "../../i18n";
 import { formatDay, formatKzt } from "../../lib/format";
 import type { OverviewTransaction } from "../../lib/types";
 
@@ -34,12 +35,12 @@ const CATEGORY_ICONS: Record<string, IconType> = {
   "Cash, unspecified": LuBanknote,
 };
 
-const NOTES: Partial<Record<OverviewTransaction["kind"], string>> = {
-  own_transfer: "Own-account transfer, not counted",
-  withdrawal: "Cash withdrawal, not a purchase",
-  refund: "Refund, reduces spending",
-  income: "Income",
-  transfer_in: "Income",
+const NOTES: Partial<Record<OverviewTransaction["kind"], MessageKey>> = {
+  own_transfer: "tx.own",
+  withdrawal: "tx.withdrawal",
+  refund: "tx.refund",
+  income: "tx.income",
+  transfer_in: "tx.income",
 };
 
 interface Props {
@@ -61,7 +62,9 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
         : tx.kind === "refund"
           ? LuUndo2
           : CATEGORY_ICONS[tx.category] ?? LuReceipt;
-  const note = tx.excluded_reason === "duplicate" ? "Removed: same purchase twice" : NOTES[tx.kind];
+  const noteKey = tx.excluded_reason === "duplicate" ? "tx.duplicate" : NOTES[tx.kind];
+  const note = noteKey ? t(noteKey) : null;
+  const name = tx.description || t("tx.transfer");
   const muted = Boolean(tx.excluded_reason) || tx.kind === "own_transfer" || tx.kind === "withdrawal";
 
   return (
@@ -75,7 +78,7 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className={`truncate text-[0.9375rem] font-medium text-ink ${tx.excluded_reason ? "line-through" : ""}`}>
-            {tx.description || tx.operation}
+            {tx.description || operationLabel(tx.operation)}
           </p>
           <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
             {formatDay(tx.date)}, {tx.account.label}
@@ -90,29 +93,31 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
               disabled={saving}
               title={
                 tx.own_transfer_toggle === "mark"
-                  ? "This went to or came from my own account at another bank"
-                  : "Count this transfer again"
+                  ? t("tx.markTitle")
+                  : t("tx.unmarkTitle")
               }
               aria-label={
                 tx.own_transfer_toggle === "mark"
-                  ? `Mark ${tx.description || "transfer"} as my own transfer`
-                  : `Undo own transfer for ${tx.description || "transfer"}`
+                  ? t("tx.markLabel", { name })
+                  : t("tx.unmarkLabel", { name })
               }
               onClick={() => onOwnTransfer(tx.own_transfer_toggle === "mark")}
             >
-              {tx.own_transfer_toggle === "mark" ? "Mine" : "Undo"}
+              {tx.own_transfer_toggle === "mark" ? t("tx.mine") : t("tx.undo")}
             </button>
           ) : null}
           {tx.category_editable && categories && onCategoryChange ? (
             <select
-              aria-label={`Category for ${tx.description}`}
+              aria-label={t("tx.categoryFor", { name: tx.description })}
               className="field h-8 max-w-40 pointer-coarse:h-11 rounded-full pr-7 text-[0.8125rem]"
               value={tx.category}
               disabled={saving}
               onChange={(e) => onCategoryChange(e.target.value)}
             >
               {categories.map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>
+                  {categoryLabel(c)}
+                </option>
               ))}
             </select>
           ) : null}

@@ -1,5 +1,6 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { t } from "../../i18n";
 import { formatDay } from "../../lib/format";
 import ChartTooltip from "./ChartTooltip";
 
@@ -14,7 +15,7 @@ export default function DailySpendingChart({ data }: { data: { date: string; amo
           <YAxis
             tick={{ fontSize: 12 }}
             stroke="none"
-            tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
+            tickFormatter={(v: number) => (v >= 1000 ? t("chart.thousands", { n: Math.round(v / 1000) }) : String(v))}
           />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--surface-2)" }} />
           <Bar dataKey="amount" radius={[6, 6, 2, 2]} maxBarSize={28} />

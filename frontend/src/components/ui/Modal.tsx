@@ -3,6 +3,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import type { ReactNode } from "react";
 import { LuX } from "react-icons/lu";
 
+import { t } from "../../i18n";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 
 interface Props {
@@ -51,7 +52,7 @@ export default function Modal({ isOpen, onClose, title, children }: Props) {
             <Dialog.Title className="section-title">{title}</Dialog.Title>
             <Dialog.Close
               className="-m-1.5 flex h-8 w-8 shrink-0 pointer-coarse:h-11 pointer-coarse:w-11 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
-              aria-label="Close"
+              aria-label={t("common.close")}
             >
               <LuX size={18} />
             </Dialog.Close>

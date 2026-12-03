@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
+from moneta_backend.i18n import tr
+
 
 class StatementError(Exception):
     """A statement that cannot be used. `code` is stable for the frontend."""
@@ -62,7 +64,8 @@ PERIOD_PATTERNS = (
     re.compile(rf"с\s+({DATE_RE})\s+по\s+({DATE_RE})", re.IGNORECASE),
     re.compile(rf"период\D{{0,20}}({DATE_RE})\s*[-–—]\s*({DATE_RE})", re.IGNORECASE),
     re.compile(rf"from\s+({DATE_RE})\s+to\s+({DATE_RE})", re.IGNORECASE),
-    re.compile(rf"({DATE_RE})\s+бастап\s+({DATE_RE})", re.IGNORECASE),
+    # Kazakh: "02.11.26ж. бастап 02.12.26ж. дейінгі кезең".
+    re.compile(rf"({DATE_RE})(?:\s?ж\.)?\s+бастап\s+({DATE_RE})", re.IGNORECASE),
     re.compile(rf"кезең\D{{0,20}}({DATE_RE})\s*[-–—]\s*({DATE_RE})", re.IGNORECASE),
 )
 LONG_NUMBER_RE = re.compile(r"(?:KZ\d{2}[0-9A-Z]{13,})|\d[\d ]{7,}\d")
@@ -77,7 +80,7 @@ def parse_amount(text):
     try:
         return Decimal(cleaned)
     except InvalidOperation as exc:
-        raise StatementError(f"Unreadable amount: {text!r}") from exc
+        raise StatementError(tr("Unreadable amount: {text}", text=repr(text))) from exc
 
 
 def parse_date(text):
@@ -94,8 +97,10 @@ def find_period(lines):
                 if start <= end:
                     return start, end
     raise PeriodNotFound(
-        "The statement period was not found. Download the full statement for the month "
-        "from the bank app.",
+        tr(
+            "The statement period was not found. Download the full statement for the "
+            "month from the bank app."
+        ),
     )
 
 
@@ -117,12 +122,17 @@ def check_unreadable(unreadable, bank):
     if not unreadable:
         return
     count = len(unreadable)
-    rows = "1 row" if count == 1 else f"{count} rows"
+    rows = "1 row" if count == 1 else "{count} rows"
     raise UnreadableRows(
-        f"{rows} could not be read in this {bank} statement (first on "
-        f"{unreadable[0]}), so the totals would be incomplete and nothing was saved. "
-        "Download the full statement again from the bank app and upload it. If the "
-        "same rows still fail, the bank may have changed its layout."
+        tr(
+            rows + " could not be read in this {bank} statement (first on {first}), so "
+            "the totals would be incomplete and nothing was saved. Download the full "
+            "statement again from the bank app and upload it. If the same rows still "
+            "fail, the bank may have changed its layout.",
+            count=count,
+            bank=bank,
+            first=unreadable[0],
+        )
     )
 
 
@@ -142,5 +152,10 @@ def mask_numbers(text):
     return LONG_NUMBER_RE.sub(_mask, text)
 
 
+# Kazakh PDFs often set "ә" with the Latin schwa (U+0259/U+018F) instead of the Cyrillic
+# letter (U+04D9/U+04D8), so "Əртүрлі" would not match "Әртүрлі".
+KAZAKH_LOOKALIKES = str.maketrans({"ə": "ә", "Ə": "Ә"})
+
+
 def squash(text):
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text.translate(KAZAKH_LOOKALIKES)).strip()

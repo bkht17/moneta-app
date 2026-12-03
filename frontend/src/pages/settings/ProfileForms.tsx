@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import Input from "../../components/ui/Input";
 import Notice from "../../components/ui/Notice";
 import { useAuth } from "../../context/AuthContext";
+import { t, tRich } from "../../i18n";
 import { fieldErrors, firstError } from "../../lib/api";
 import { cleanName, emailError, NAME_MAX, nameError, newPasswordError } from "../../lib/profile";
 
@@ -24,7 +25,7 @@ export function NameForm() {
     try {
       await updateName(cleanName(name));
       setName(cleanName(name));
-      toast.success("Name saved.");
+      toast.success(t("profile.nameSaved"));
     } catch (err) {
       setError(fieldErrors(err).full_name ?? firstError(err));
     } finally {
@@ -35,7 +36,7 @@ export function NameForm() {
   return (
     <form onSubmit={submit} noValidate>
       <Input
-        label="Name"
+        label={t("field.name")}
         autoComplete="name"
         value={name}
         onChange={(v) => {
@@ -47,7 +48,7 @@ export function NameForm() {
         hint={`${cleanName(name).length}/${NAME_MAX}`}
       />
       <button type="submit" className="btn-secondary" disabled={busy || unchanged}>
-        {busy ? "Saving…" : "Save name"}
+        {busy ? t("common.saving") : t("profile.saveName")}
       </button>
     </form>
   );
@@ -66,7 +67,7 @@ export function EmailForm() {
     const next: Record<string, string> = {};
     const problem = emailError(email, user?.email);
     if (problem) next.new_email = problem;
-    if (!password) next.password = "Enter your current password.";
+    if (!password) next.password = t("profile.enterCurrentPassword");
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
@@ -74,7 +75,7 @@ export function EmailForm() {
       await requestEmailChange(email.trim().toLowerCase(), password);
       setEmail("");
       setPassword("");
-      toast.success("Check your new inbox for the confirmation link.");
+      toast.success(t("profile.checkInbox"));
     } catch (err) {
       const fields = fieldErrors(err);
       setErrors(fields.new_email || fields.password ? fields : { form: firstError(err) });
@@ -86,18 +87,17 @@ export function EmailForm() {
   return (
     <form onSubmit={submit} noValidate>
       <p className="mb-3 text-sm">
-        Current email: <b>{user?.email}</b>
+        {tRich("profile.currentEmail", { email: <b>{user?.email}</b> })}
       </p>
       {user?.pending_email && (
         <div className="mb-4">
           <Notice>
-            We sent a link to <b>{user.pending_email}</b>. Open it within 24 hours to finish the change. Until then,
-            log in with {user.email}.
+            {tRich("profile.pending", { pending: <b>{user.pending_email}</b>, email: user.email })}
           </Notice>
         </div>
       )}
       <Input
-        label="New email"
+        label={t("profile.newEmail")}
         type="email"
         autoComplete="email"
         value={email}
@@ -105,7 +105,7 @@ export function EmailForm() {
         error={errors.new_email}
       />
       <Input
-        label="Current password"
+        label={t("profile.currentPassword")}
         type="password"
         autoComplete="current-password"
         value={password}
@@ -114,7 +114,7 @@ export function EmailForm() {
       />
       {errors.form && <p className="pb-2.5 text-[0.8125rem] text-danger">{errors.form}</p>}
       <button type="submit" className="btn-secondary" disabled={busy}>
-        {busy ? "Sending…" : "Send confirmation link"}
+        {busy ? t("profile.sending") : t("profile.sendLink")}
       </button>
     </form>
   );
@@ -132,7 +132,7 @@ export function PasswordForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const found: Record<string, string> = {};
-    if (!current) found.current_password = "Enter your current password.";
+    if (!current) found.current_password = t("profile.enterCurrentPassword");
     const problem = newPasswordError(current, next, repeat);
     if (problem) found.new_password = problem;
     setErrors(found);
@@ -143,7 +143,7 @@ export function PasswordForm() {
       setCurrent("");
       setNext("");
       setRepeat("");
-      toast.success("Password changed.");
+      toast.success(t("profile.passwordChanged"));
     } catch (err) {
       const fields = fieldErrors(err);
       setErrors(fields.current_password || fields.new_password ? fields : { form: firstError(err) });
@@ -155,7 +155,7 @@ export function PasswordForm() {
   return (
     <form onSubmit={submit} noValidate>
       <Input
-        label="Current password"
+        label={t("profile.currentPassword")}
         type="password"
         autoComplete="current-password"
         value={current}
@@ -163,16 +163,16 @@ export function PasswordForm() {
         error={errors.current_password}
       />
       <Input
-        label="New password"
+        label={t("profile.newPassword")}
         type="password"
         autoComplete="new-password"
         value={next}
         onChange={setNext}
         error={errors.new_password}
-        hint="At least 8 characters, not a common password."
+        hint={t("profile.newPasswordHint")}
       />
       <Input
-        label="Repeat new password"
+        label={t("profile.repeatPassword")}
         type="password"
         autoComplete="new-password"
         value={repeat}
@@ -180,7 +180,7 @@ export function PasswordForm() {
       />
       {errors.form && <p className="pb-2.5 text-[0.8125rem] text-danger">{errors.form}</p>}
       <button type="submit" className="btn-secondary" disabled={busy}>
-        {busy ? "Saving…" : "Change password"}
+        {busy ? t("common.saving") : t("profile.changePassword")}
       </button>
     </form>
   );

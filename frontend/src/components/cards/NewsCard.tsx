@@ -1,13 +1,12 @@
 import { Link } from "react-router";
 
+import { t } from "../../i18n";
 import { formatRelativeTime } from "../../lib/news";
 import { useFeaturedNews, useNews } from "../../lib/queries";
 import NewsPictureCard from "./NewsPictureCard";
 import NewsRow, { type NewsPlacement } from "./NewsRow";
 
 const SHOWN = 3;
-
-export const NEWS_NOTE = "Headlines from public news sources. Not financial advice.";
 
 /**
  * A few of today's finance headlines on a page where the student works, so news like
@@ -33,15 +32,15 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 id={`news-${placement}`} className="text-[0.9375rem] font-semibold">
-            Finance headlines
+            {t("news.blockTitle")}
           </h2>
           <p className="text-[0.8125rem] text-muted">
-            Kazakhstan
-            {source?.available && ` · updated ${formatRelativeTime(source.fetched_at)}`}
+            {t("news.region")}
+            {source?.available && ` · ${t("news.updated", { when: formatRelativeTime(source.fetched_at) })}`}
           </p>
         </div>
         <Link to="/news" className="card-btn shrink-0">
-          All news
+          {t("news.all")}
         </Link>
       </div>
 
@@ -57,7 +56,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
       ) : waitingForPictures ? (
         <div className="mt-4 grid gap-4 md:grid-cols-3" aria-busy="true">
           <span className="sr-only" role="status">
-            Loading headlines
+            {t("news.loading")}
           </span>
           {Array.from({ length: SHOWN }, (_, i) => (
             <div key={i} className={`space-y-2 motion-safe:animate-pulse ${i > 0 ? "max-md:hidden" : ""}`} aria-hidden="true">
@@ -70,7 +69,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
       ) : news.isPending ? (
         <div className="mt-3 space-y-4 py-1" aria-busy="true">
           <span className="sr-only" role="status">
-            Loading headlines
+            {t("news.loading")}
           </span>
           {Array.from({ length: SHOWN }, (_, i) => (
             <div key={i} className="space-y-2 px-2 motion-safe:animate-pulse" aria-hidden="true">
@@ -80,7 +79,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
           ))}
         </div>
       ) : unavailable ? (
-        <p className="mt-3 text-sm text-muted">News is unavailable right now. Check back in a few minutes.</p>
+        <p className="mt-3 text-sm text-muted">{t("news.unavailableShort")}</p>
       ) : items.length ? (
         <ul className="-mx-2 mt-1 divide-y divide-line">
           {items.map((item) => (
@@ -90,10 +89,10 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-muted">No finance headlines in the last two days.</p>
+        <p className="mt-3 text-sm text-muted">{t("news.emptyShort")}</p>
       )}
 
-      <p className="mt-2 text-xs text-faint">{NEWS_NOTE}</p>
+      <p className="mt-2 text-xs text-faint">{t("news.note")}</p>
     </section>
   );
 }

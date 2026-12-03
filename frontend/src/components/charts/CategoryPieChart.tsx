@@ -1,5 +1,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
+import { categoryLabel } from "../../i18n";
 import { CATEGORY_COLORS } from "../../lib/categories";
 import ChartTooltip from "./ChartTooltip";
 
@@ -13,14 +14,16 @@ interface Props {
 
 /** Donut only: the list under it is the legend, so the chart doesn't repeat it. */
 export default function CategoryPieChart({ data, label, total, onSelect }: Props) {
+  // Show translated names in the tooltip; clicks still report the API name.
+  const rows = data.map((d) => ({ ...d, label: categoryLabel(d.name) }));
   return (
     <div className="relative my-2">
       <ResponsiveContainer width="100%" height={260}>
         <PieChart>
           <Pie
-            data={data}
+            data={rows}
             dataKey="amount"
-            nameKey="name"
+            nameKey="label"
             cx="50%"
             cy="50%"
             outerRadius={112}

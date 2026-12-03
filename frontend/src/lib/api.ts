@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import { getLang, t } from "../i18n";
 import type { ApiError } from "./types";
 
 const ACCESS = "moneta.access";
@@ -29,6 +30,8 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (tokens.access) config.headers.Authorization = `Bearer ${tokens.access}`;
+  // The API answers with messages in this language (English or Kazakh).
+  config.headers["Accept-Language"] = getLang();
   return config;
 });
 
@@ -81,14 +84,14 @@ export function apiErrors(error: unknown): ApiError[] {
         })),
       );
     }
-    if (error.code === "ECONNABORTED") return [{ code: "timeout", message: "The server took too long. Try again." }];
-    return [{ code: "network", message: "Can't reach MONETA. Check your connection and try again." }];
+    if (error.code === "ECONNABORTED") return [{ code: "timeout", message: t("api.timeout") }];
+    return [{ code: "network", message: t("api.network") }];
   }
-  return [{ code: "error", message: "Something went wrong. Try again." }];
+  return [{ code: "error", message: t("common.error") }];
 }
 
 export function firstError(error: unknown) {
-  return apiErrors(error)[0]?.message ?? "Something went wrong.";
+  return apiErrors(error)[0]?.message ?? t("common.errorShort");
 }
 
 /** Field errors from a DRF 400 response, without the "field:" prefix apiErrors adds. */

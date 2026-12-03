@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { LuChevronLeft, LuChevronRight, LuEyeOff, LuRotateCcw } from "react-icons/lu";
 
+import { learnText, t } from "../i18n";
 import { useHiddenCards } from "../lib/hiddenCards";
-import { CARDS, TOPIC_LABELS, visibleCards, wrapIndex } from "../lib/learn";
+import { CARDS, topicLabel, visibleCards, wrapIndex } from "../lib/learn";
 import { logEvent } from "../lib/queries";
 
 const SWIPE_PX = 50;
@@ -19,6 +20,7 @@ export default function TipCarousel() {
   const seen = useRef(new Set<string>());
 
   const current = cards.length ? cards[wrapIndex(index, cards.length)] : null;
+  const text = current ? learnText("card", current.id, current.title, current.body) : null;
 
   // Count each tip once per visit when the student actually moves to it.
   useEffect(() => {
@@ -55,21 +57,22 @@ export default function TipCarousel() {
     <section aria-labelledby="tips-title" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id="tips-title" className="section-title">
-          Tips
+          {t("tips.title")}
         </h2>
         {hidden.size > 0 && (
           <button type="button" className="card-btn" onClick={restoreAll}>
-            <LuRotateCcw /> Show {hidden.size} hidden {hidden.size === 1 ? "tip" : "tips"}
+            <LuRotateCcw />{" "}
+            {hidden.size === 1 ? t("tips.showHiddenOne") : t("tips.showHiddenMany", { count: hidden.size })}
           </button>
         )}
       </div>
 
-      {current ? (
+      {current && text ? (
         <div
           className="card mx-auto max-w-3xl p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-5"
           role="group"
           aria-roledescription="carousel"
-          aria-label={`Tip ${wrapIndex(index, cards.length) + 1} of ${cards.length}`}
+          aria-label={t("tips.position", { n: wrapIndex(index, cards.length) + 1, total: cards.length })}
           tabIndex={0}
           onKeyDown={onKeyDown}
           onTouchStart={onTouchStart}
@@ -79,7 +82,7 @@ export default function TipCarousel() {
             <img
               key={current.id}
               src={current.image}
-              alt={`${current.title}. ${current.body}`}
+              alt={`${text.title}. ${text.text}`}
               className="tip-enter aspect-[7/4] w-full rounded-xl object-cover"
             />
             {cards.length > 1 && (
@@ -87,7 +90,7 @@ export default function TipCarousel() {
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  aria-label="Previous tip"
+                  aria-label={t("tips.prev")}
                   className="absolute top-1/2 left-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-xl text-ink shadow-md ring-1 ring-line backdrop-blur hover:bg-surface sm:flex"
                 >
                   <LuChevronLeft />
@@ -95,7 +98,7 @@ export default function TipCarousel() {
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  aria-label="Next tip"
+                  aria-label={t("tips.next")}
                   className="absolute top-1/2 right-2 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-xl text-ink shadow-md ring-1 ring-line backdrop-blur hover:bg-surface sm:flex"
                 >
                   <LuChevronRight />
@@ -106,12 +109,12 @@ export default function TipCarousel() {
 
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3" aria-live="polite">
             <div className="min-w-0">
-              <span className="chip bg-primary-soft px-2 py-0.5 text-primary">{TOPIC_LABELS[current.topic]}</span>
-              <h3 className="mt-2 text-lg font-medium">{current.title}</h3>
-              <p className="text-sm text-muted">{current.body}</p>
+              <span className="chip bg-primary-soft px-2 py-0.5 text-primary">{topicLabel(current.topic)}</span>
+              <h3 className="mt-2 text-lg font-medium">{text.title}</h3>
+              <p className="text-sm text-muted">{text.text}</p>
             </div>
             <p className="text-sm whitespace-nowrap text-muted tabular-nums">
-              {wrapIndex(index, cards.length) + 1} of {cards.length}
+              {t("tips.of", { n: wrapIndex(index, cards.length) + 1, total: cards.length })}
             </p>
           </div>
 
@@ -121,19 +124,19 @@ export default function TipCarousel() {
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  aria-label="Previous tip"
+                  aria-label={t("tips.prev")}
                   className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary-soft text-lg text-primary sm:hidden"
                 >
                   <LuChevronLeft />
                 </button>
               )}
-              <div className="flex flex-wrap gap-1 sm:gap-1.5" aria-label="Choose a tip">
+              <div className="flex flex-wrap gap-1 sm:gap-1.5" aria-label={t("tips.choose")}>
                 {cards.map((c, i) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setIndex(i)}
-                    aria-label={`Tip ${i + 1}: ${c.title}`}
+                    aria-label={t("tips.item", { n: i + 1, title: learnText("card", c.id, c.title, c.body).title })}
                     aria-current={i === wrapIndex(index, cards.length)}
                     className={`h-2 cursor-pointer rounded-full transition-all sm:h-2.5 ${
                       i === wrapIndex(index, cards.length)
@@ -147,7 +150,7 @@ export default function TipCarousel() {
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  aria-label="Next tip"
+                  aria-label={t("tips.next")}
                   className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary-soft text-lg text-primary sm:hidden"
                 >
                   <LuChevronRight />
@@ -159,12 +162,12 @@ export default function TipCarousel() {
               className="flex cursor-pointer items-center gap-1.5 text-[0.8125rem] text-muted hover:text-primary"
               onClick={hideCurrent}
             >
-              <LuEyeOff /> Hide this tip
+              <LuEyeOff /> {t("tips.hide")}
             </button>
           </div>
         </div>
       ) : (
-        <p className="card text-center text-sm text-muted">You've hidden every tip.</p>
+        <p className="card text-center text-sm text-muted">{t("tips.allHidden")}</p>
       )}
     </section>
   );
