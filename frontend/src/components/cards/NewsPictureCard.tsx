@@ -19,11 +19,11 @@ export default function NewsPictureCard({ item }: { item: FeaturedNewsItem }) {
       rel="noopener noreferrer"
       // relative: keeps the sr-only note inside the swipe row; without it the absolutely
       // positioned note escapes the row's clipping and widens the page on phones.
-      className="group relative flex h-full flex-col rounded-xl"
+      className="group relative flex h-full flex-col rounded-md"
       // Only the headline's id, its source and where it was opened: no titles or text.
       onClick={() => logEvent("news_opened", null, { article: item.id, source: item.source, placement: "overview" })}
     >
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line">
+      <div className="relative aspect-video overflow-hidden rounded-md bg-surface-2 ring-1 ring-line">
         {broken ? (
           <LuNewspaper className="absolute inset-0 m-auto text-3xl text-faint" aria-hidden="true" />
         ) : (

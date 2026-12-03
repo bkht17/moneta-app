@@ -52,9 +52,16 @@ interface Props {
   saving?: boolean;
   /** In a list grouped by day the date is in the day heading, so the row leaves it out. */
   hideDate?: boolean;
+  /** The category's tile colour on the overview, so the row shows which tile it adds to. */
+  colour?: string;
 }
 
-export default function TransactionRow({ tx, categories, onCategoryChange, onOwnTransfer, saving, hideDate }: Props) {
+/** A tint of the category colour that reads on light and dark surfaces. */
+const tint = (colour: string, amount: number) => `color-mix(in srgb, ${colour} ${amount}%, transparent)`;
+/** The category colour pulled towards the text colour, so even sun-yellow stays legible. */
+const deepen = (colour: string) => `color-mix(in srgb, ${colour} 70%, var(--ink))`;
+
+export default function TransactionRow({ tx, categories, onCategoryChange, onOwnTransfer, saving, hideDate, colour }: Props) {
   const incoming = tx.amount > 0;
   const Icon =
     tx.kind === "own_transfer"
@@ -70,9 +77,10 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
   const muted = Boolean(tx.excluded_reason) || tx.kind === "own_transfer" || tx.kind === "withdrawal";
 
   return (
-    <div className={`flex items-center gap-3.5 rounded-xl px-2 py-3 ${muted ? "opacity-60" : ""}`}>
+    <div className={`flex items-center gap-3.5 rounded-md px-2 py-3 ${muted ? "opacity-60" : ""}`}>
       <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-primary-soft text-lg text-primary"
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-lg ${colour ? "" : "bg-surface-2 text-muted"}`}
+        style={colour ? { backgroundColor: tint(colour, 16), color: deepen(colour) } : undefined}
         aria-hidden="true"
       >
         <Icon />
@@ -110,19 +118,31 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
             </button>
           ) : null}
           {tx.category_editable && categories && onCategoryChange ? (
-            <select
-              aria-label={t("tx.categoryFor", { name: tx.description })}
-              className="field h-8 max-w-40 pointer-coarse:h-11 rounded-full pr-7 text-[0.8125rem]"
-              value={tx.category}
-              disabled={saving}
-              onChange={(e) => onCategoryChange(e.target.value)}
+            <span className="relative inline-flex">
+              {colour && <Dot colour={colour} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />}
+              <select
+                aria-label={t("tx.categoryFor", { name: tx.description })}
+                className={`field h-8 w-52 max-w-full pointer-coarse:h-11 rounded-md pr-7 text-[0.8125rem] font-medium ${colour ? "pl-6" : ""}`}
+                style={colour ? { backgroundColor: tint(colour, 13), borderColor: tint(colour, 45) } : undefined}
+                value={tx.category}
+                disabled={saving}
+                onChange={(e) => onCategoryChange(e.target.value)}
+              >
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {categoryLabel(c)}
+                  </option>
+                ))}
+              </select>
+            </span>
+          ) : colour ? (
+            <span
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-ink"
+              style={{ backgroundColor: tint(colour, 13) }}
             >
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {categoryLabel(c)}
-                </option>
-              ))}
-            </select>
+              <Dot colour={colour} />
+              {categoryLabel(tx.category)}
+            </span>
           ) : null}
           <span className={`num min-w-24 text-right text-[0.9375rem] font-semibold ${incoming ? "text-ok" : "text-ink"}`}>
             {incoming ? "+" : "−"}
@@ -132,4 +152,8 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
       </div>
     </div>
   );
+}
+
+function Dot({ colour, className = "" }: { colour: string; className?: string }) {
+  return <span className={`h-2 w-2 shrink-0 rounded-full ${className}`} style={{ backgroundColor: colour }} aria-hidden="true" />;
 }

@@ -1,7 +1,7 @@
 import { LuArrowLeft, LuBanknote } from "react-icons/lu";
 
 import { categoryLabel, t } from "../i18n";
-import { CASH_CATEGORY, categorySpent, categoryTransactions } from "../lib/categories";
+import { CASH_CATEGORY, categoryColours, categorySpent, categoryTransactions } from "../lib/categories";
 import { formatDay, formatKzt } from "../lib/format";
 import type { Overview } from "../lib/types";
 import TransactionRow from "./cards/TransactionRow";
@@ -30,6 +30,7 @@ export default function CategoryDetail({
   const rows = isCash ? [] : [...categoryTransactions(overview.transactions, name)].reverse();
   // The API amount is the source of truth; the rows add up to it (see categories.test.ts).
   const total = overview.categories.find((c) => c.name === name)?.amount ?? categorySpent(rows);
+  const colour = categoryColours(overview.categories).get(name);
   const share = overview.spending > 0 ? Math.round((total / overview.spending) * 100) : 0;
 
   return (
@@ -55,7 +56,7 @@ export default function CategoryDetail({
       </div>
 
       {isCash ? (
-        <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm">
+        <div className="mt-5 flex items-center gap-3 rounded-md bg-primary-soft px-4 py-3 text-sm">
           <LuBanknote className="shrink-0 text-lg text-primary" />
           <p>
             {t("cat.cashNote", { start: formatDay(overview.period.start), end: formatDay(overview.cash.until) })}
@@ -71,6 +72,7 @@ export default function CategoryDetail({
               <TransactionRow
                 key={tx.id}
                 tx={tx}
+                colour={colour}
                 categories={categories}
                 saving={savingId === tx.id}
                 onCategoryChange={(c) => onCategoryChange(tx.id, c)}

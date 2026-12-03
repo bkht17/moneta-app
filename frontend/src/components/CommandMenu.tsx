@@ -8,7 +8,7 @@ import { t } from "../i18n";
 import { MENU } from "./layouts/menu";
 
 const itemClass =
-  "flex h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] text-ink data-[selected=true]:bg-primary-soft data-[selected=true]:text-primary";
+  "flex h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-[0.9375rem] text-ink data-[selected=true]:bg-primary-soft data-[selected=true]:text-primary";
 
 /** ⌘K / Ctrl+K: jump to any section or log out without reaching for the mouse. */
 export default function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -37,7 +37,7 @@ export default function CommandMenu({ open, onOpenChange }: { open: boolean; onO
       onOpenChange={onOpenChange}
       label={t("nav.goToLabel")}
       overlayClassName="fixed inset-0 z-50 bg-black/30"
-      contentClassName="fixed top-[18vh] left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[20px] bg-surface shadow-2xl ring-1 ring-line"
+      contentClassName="fixed top-[18vh] left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-surface shadow-2xl ring-1 ring-line"
     >
       <Command.Input
         placeholder={t("nav.goTo")}

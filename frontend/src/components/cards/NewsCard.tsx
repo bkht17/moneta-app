@@ -61,7 +61,7 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
           </span>
           {Array.from({ length: SHOWN }, (_, i) => (
             <div key={i} className={`space-y-2 motion-safe:animate-pulse ${i > 0 ? "max-md:hidden" : ""}`} aria-hidden="true">
-              <div className="aspect-video rounded-xl bg-surface-2" />
+              <div className="aspect-video rounded-md bg-surface-2" />
               <div className="h-3 w-1/3 rounded bg-surface-2" />
               <div className="h-3.5 w-11/12 rounded bg-surface-3" />
             </div>

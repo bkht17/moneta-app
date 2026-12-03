@@ -146,7 +146,7 @@ function AccountCard({
   return (
     <section className="card space-y-3">
       <div className="flex items-start gap-4">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-semibold text-white ${BANK_STYLE[account.bank]}`}>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md font-semibold text-white ${BANK_STYLE[account.bank]}`}>
           {account.bank === "kaspi" ? "K" : "H"}
         </span>
         <div className="min-w-0 grow">

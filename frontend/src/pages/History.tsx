@@ -77,7 +77,7 @@ export default function History() {
             </p>
           </div>
           {drafts.map((r) => (
-            <div key={r.id} className="space-y-3 rounded-2xl border border-dashed border-warn/40 bg-warn-soft p-5">
+            <div key={r.id} className="space-y-3 rounded-lg border border-dashed border-warn/40 bg-warn-soft p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{reviewName(r)}</p>

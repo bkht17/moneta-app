@@ -62,7 +62,7 @@ export default function StatementDropzone({ bank, accountLabel, busy, compact, o
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed text-primary transition-colors disabled:cursor-wait disabled:opacity-60 ${
+        className={`flex w-full cursor-pointer items-center justify-center gap-3 rounded-md border-2 border-dashed text-primary transition-colors disabled:cursor-wait disabled:opacity-60 ${
           compact ? "px-4 py-3 text-sm" : "flex-col px-6 py-6"
         } ${dragging ? "border-primary bg-primary-soft" : "border-primary/40 bg-primary-soft hover:border-primary hover:bg-primary-soft"}`}
       >

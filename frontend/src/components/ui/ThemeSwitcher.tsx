@@ -52,7 +52,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-label={label}
       title={label}
       // h-9 matches the height of the small language control next to it.
-      className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-surface-2 text-muted ring-1 ring-line transition-colors hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11 ${className}`}
+      className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-surface-2 text-muted ring-1 ring-line transition-colors hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11 ${className}`}
     >
       {theme === "dark" ? (
         <LuSun className="text-base" aria-hidden="true" />

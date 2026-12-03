@@ -4,11 +4,12 @@ import { toast } from "sonner";
 
 import { t } from "../i18n";
 import { firstError } from "../lib/api";
+import { COUNTED_KINDS, categoryColours } from "../lib/categories";
 import { formatDay, formatDayWithWeekday, formatKzt, formatMonth } from "../lib/format";
 import { logEvent, useCategories, useSetCategory, useSetOwnTransfer } from "../lib/queries";
 import type { Overview, OverviewTransaction } from "../lib/types";
 import CategoryDetail from "./CategoryDetail";
-import CategoryTiles from "./CategoryTiles";
+import CategoryDonut from "./CategoryDonut";
 import BudgetCard from "./cards/BudgetCard";
 import TransactionRow from "./cards/TransactionRow";
 import Notice from "./ui/Notice";
@@ -38,6 +39,10 @@ export default function OverviewView({ overview }: { overview: Overview }) {
   const hasOutside = outside.transactions.length > 0 || (outside.cash ?? 0) > 0;
   const transactions = [...o.transactions].reverse();
   const visible = showAll ? transactions : transactions.slice(0, 8);
+  const colours = categoryColours(o.categories);
+  // Only rows that add to a tile get its colour; own transfers and duplicates stay neutral.
+  const colourOf = (tx: OverviewTransaction) =>
+    !tx.excluded_reason && COUNTED_KINDS.includes(tx.kind) ? colours.get(tx.category) : undefined;
 
   const changeCategory = (id: string, category: string) => {
     setSavingId(id);
@@ -129,9 +134,9 @@ export default function OverviewView({ overview }: { overview: Overview }) {
             </h2>
             <p className="mt-0.5 mb-4 text-[0.8125rem] text-muted">{t("ov.byCategoryHint")}</p>
             {o.categories.length ? (
-              <CategoryTiles categories={o.categories} total={o.spending} onSelect={openCategory} />
+              <CategoryDonut categories={o.categories} total={o.spending} onSelect={openCategory} />
             ) : (
-              <p className="rounded-2xl bg-surface-2 py-10 text-center text-sm text-muted">{t("ov.noSpending")}</p>
+              <p className="rounded-lg bg-surface-2 py-10 text-center text-sm text-muted">{t("ov.noSpending")}</p>
             )}
           </section>
 
@@ -153,8 +158,8 @@ export default function OverviewView({ overview }: { overview: Overview }) {
             <div className="mt-4 space-y-5">
               {byDay(visible).map((day) => (
                 <div key={day.date}>
-                  <h3 className="num px-4 pb-1.5 text-[0.8125rem] text-muted">{formatDayWithWeekday(day.date)}</h3>
-                  <ul className="overflow-hidden rounded-xl bg-surface">
+                  <h3 className="num px-1 pb-2 text-[0.75rem] font-medium tracking-[0.06em] text-muted uppercase">{formatDayWithWeekday(day.date)}</h3>
+                  <ul className="overflow-hidden rounded-lg bg-surface ring-1 ring-line">
                     {day.rows.map((tx) => (
                       <li
                         key={tx.id}
@@ -163,6 +168,7 @@ export default function OverviewView({ overview }: { overview: Overview }) {
                         <TransactionRow
                           tx={tx}
                           hideDate
+                          colour={colourOf(tx)}
                           categories={categories.data}
                           saving={savingId === tx.id}
                           onCategoryChange={(c) => changeCategory(tx.id, c)}
@@ -176,7 +182,7 @@ export default function OverviewView({ overview }: { overview: Overview }) {
             </div>
 
             {outside.transactions.length > 0 && (
-              <div className="mt-6 rounded-xl bg-warn-soft p-2">
+              <div className="mt-6 rounded-md bg-warn-soft p-2">
                 <p className="px-2 pt-1 text-[0.8125rem] font-medium text-warn">
                   {t("ov.notCountedYet", { date: formatDay(o.period.end) })}
                 </p>

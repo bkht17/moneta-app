@@ -19,6 +19,11 @@ export const CATEGORY_COLORS = [
   "#e39550",
 ];
 
+/** Colour of each category, by its place in the overview's list (largest first). */
+export function categoryColours(categories: { name: string }[]) {
+  return new Map(categories.map((c, i) => [c.name, CATEGORY_COLORS[i % CATEGORY_COLORS.length]]));
+}
+
 /** Dark or white text for a category colour: whichever has the higher contrast. */
 export function textOn(hex: string) {
   const channel = (i: number) => {

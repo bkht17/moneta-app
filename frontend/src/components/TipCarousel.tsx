@@ -147,7 +147,7 @@ export default function TipCarousel() {
       {current ? (
         <div className="mx-auto w-full max-w-md">
           <div
-            className="relative rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+            className="relative rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
             role="group"
             aria-roledescription={t("tips.deck")}
             aria-label={t("tips.position", { n: position + 1, total: cards.length })}
@@ -173,7 +173,7 @@ export default function TipCarousel() {
               dragMomentum={false}
               onDragEnd={onDragEnd}
               style={{ x, rotate }}
-              className="relative z-10 cursor-grab touch-pan-y overflow-hidden rounded-[28px] bg-surface shadow-[0_18px_50px_-20px_rgb(0_0_0/0.35)] ring-1 ring-line select-none active:cursor-grabbing"
+              className="relative z-10 cursor-grab touch-pan-y overflow-hidden rounded-lg bg-surface shadow-[0_18px_50px_-20px_rgb(0_0_0/0.35)] ring-1 ring-line select-none active:cursor-grabbing"
               aria-live="polite"
             >
               <CardFace card={current} />
@@ -251,7 +251,7 @@ function WaitingCard({ card, depth, x }: { card: LearnCard; depth: number; x: Mo
     <motion.div
       aria-hidden="true"
       style={{ scale, y, transformOrigin: "50% 100%" }}
-      className={`absolute inset-0 overflow-hidden rounded-[28px] bg-surface ring-1 ring-line ${
+      className={`absolute inset-0 overflow-hidden rounded-lg bg-surface ring-1 ring-line ${
         depth === 1 ? "shadow-[0_10px_30px_-18px_rgb(0_0_0/0.3)]" : "opacity-70"
       }`}
     >
@@ -273,7 +273,7 @@ function Stamp({ x, direction, children }: { x: MotionValue<number>; direction: 
     <motion.span
       aria-hidden="true"
       style={{ opacity }}
-      className={`pointer-events-none absolute top-6 rounded-xl border-[3px] bg-surface/85 px-3 py-1 text-xl font-bold backdrop-blur-sm ${
+      className={`pointer-events-none absolute top-6 rounded-md border-[3px] bg-surface/85 px-3 py-1 text-xl font-bold backdrop-blur-sm ${
         direction === 1 ? "left-6 -rotate-12 border-ok text-ok" : "right-6 rotate-12 border-danger text-danger"
       }`}
     >

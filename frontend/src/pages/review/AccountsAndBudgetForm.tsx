@@ -91,7 +91,7 @@ export default function AccountsAndBudgetForm({ initial, submitLabel, busy, onSu
           {!accounts.data?.length && <p className="text-sm text-muted">{t("form.addAccountsHint")}</p>}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-surface-2 p-3">
+        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-md bg-surface-2 p-3">
           <label className="text-[0.8125rem] text-muted">
             {t("form.bank")}
             <select

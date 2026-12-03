@@ -45,7 +45,7 @@ export default function SegmentedControl<T extends string>({
         const picked = next[0] as T | undefined;
         if (picked && picked !== value) onChange(picked);
       }}
-      className={`inline-flex max-w-full rounded-[11px] bg-surface-2 p-0.5 ring-1 ring-line ${className}`}
+      className={`inline-flex max-w-full rounded-md bg-surface-2 p-0.5 ring-1 ring-line ${className}`}
     >
       {options.map((option) => (
         <Toggle
@@ -54,7 +54,7 @@ export default function SegmentedControl<T extends string>({
           aria-label={option.ariaLabel}
           title={option.ariaLabel}
           lang={option.lang}
-          className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 truncate rounded-[9px] font-medium whitespace-nowrap text-muted transition-colors select-none hover:text-ink data-pressed:bg-surface data-pressed:text-ink data-pressed:shadow-sm data-pressed:ring-1 data-pressed:ring-line focus-visible:relative focus-visible:z-10 ${item}`}
+          className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 truncate rounded-md font-medium whitespace-nowrap text-muted transition-colors select-none hover:text-ink data-pressed:bg-surface data-pressed:text-ink data-pressed:shadow-sm data-pressed:ring-1 data-pressed:ring-line focus-visible:relative focus-visible:z-10 ${item}`}
         >
           {option.label}
         </Toggle>

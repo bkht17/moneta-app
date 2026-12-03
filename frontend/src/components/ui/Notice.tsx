@@ -18,7 +18,7 @@ export default function Notice({
   const style = STYLES[tone];
   return (
     <div
-      className={`flex gap-3 rounded-xl px-4 py-3 text-sm leading-relaxed text-ink ${style.box}`}
+      className={`flex gap-3 rounded-md px-4 py-3 text-sm leading-relaxed text-ink ${style.box}`}
       role={tone === "error" ? "alert" : "status"}
     >
       <span className="mt-0.5 shrink-0 text-lg" aria-hidden="true">

@@ -67,7 +67,7 @@ export default function CheckStep({ review }: { review: Review }) {
             <span className="chip bg-warn-soft text-warn">{t(q.tag)}</span>
             <div className="grid gap-2 sm:grid-cols-2">
               {[flag.first, flag.second].map((tx) => (
-                <div key={tx.id} className="rounded-xl bg-surface-2 p-3 text-sm">
+                <div key={tx.id} className="rounded-md bg-surface-2 p-3 text-sm">
                   <p className="font-medium">{tx.description || operationLabel(tx.operation)}</p>
                   <p className="text-[0.8125rem] text-muted">
                     {formatDay(tx.booked_on)} · {tx.account_label}

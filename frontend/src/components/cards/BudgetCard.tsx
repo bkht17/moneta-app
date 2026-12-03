@@ -73,7 +73,7 @@ export default function BudgetCard({ overview: o }: { overview: Overview }) {
   return (
     <section
       aria-label={t("ov.remaining")}
-      className="grid gap-8 overflow-hidden rounded-[28px] bg-night p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12"
+      className="grid gap-8 overflow-hidden rounded-lg bg-night p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12"
     >
       <Wallet cards={cards} label={t("budget.sources")} />
 
@@ -130,7 +130,7 @@ function Wallet({ cards, label }: { cards: WalletCard[]; label: string }) {
             }}
           >
             <div
-              className={`flex aspect-[1.586] flex-col justify-between rounded-2xl p-4 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:p-5 ${card.style}`}
+              className={`flex aspect-[1.586] flex-col justify-between rounded-lg p-4 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:p-5 ${card.style}`}
             >
               {/* Name and amount on the top edge, so they show even on cards behind. */}
               <div className="flex items-baseline justify-between gap-3">
