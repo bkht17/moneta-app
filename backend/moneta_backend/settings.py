@@ -15,9 +15,23 @@ def env_list(name, default=""):
     ]
 
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me-before-deploying")
-DEBUG = os.getenv("DEBUG", "true").lower() == "true"
+# Vercel sets VERCEL=1 in builds and functions; there the defaults switch to production.
+ON_VERCEL = bool(os.getenv("VERCEL"))
+
+SECRET_KEY = os.getenv("SECRET_KEY") or (
+    "" if ON_VERCEL else "dev-only-insecure-key-change-me-before-deploying"
+)
+if not SECRET_KEY:
+    raise RuntimeError("Set the SECRET_KEY environment variable in the Vercel project.")
+DEBUG = os.getenv("DEBUG", "false" if ON_VERCEL else "true").lower() == "true"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+if ON_VERCEL:
+    # Preview and production URLs all end in .vercel.app; add a custom domain via ALLOWED_HOSTS.
+    ALLOWED_HOSTS.append(".vercel.app")
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
+    # Vercel terminates TLS, so trust its forwarded protocol header (Django admin, redirects).
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -70,9 +84,16 @@ WSGI_APPLICATION = "moneta_backend.wsgi.application"
 # Postgres via DATABASE_URL (docker-compose provides one). SQLite only as a zero-setup fallback.
 DATABASES = {
     "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=60,
+        # Serverless instances sit idle between requests; drop a connection the pooler closed.
+        conn_health_checks=True,
     )
 }
+
+if ON_VERCEL and not os.getenv("DATABASE_URL"):
+    # Functions have a read-only, per-instance disk: SQLite would lose every write.
+    raise RuntimeError("Connect a Postgres database (DATABASE_URL) to the Vercel project.")
 
 AUTH_USER_MODEL = "users.User"
 
