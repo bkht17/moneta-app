@@ -25,3 +25,8 @@ frontend/dist/
 
 # graphify knowledge graph (generated)
 graphify-out/
+
+# Impeccable design skill, installed locally per developer (npx impeccable install)
+.github/agents/
+.github/hooks/
+.github/skills/
