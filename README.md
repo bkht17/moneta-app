@@ -197,6 +197,24 @@ Without `--if-missing` the command deletes the demo account and creates it again
 Docker setup: `docker compose exec backend python manage.py seed_demo`. After a reset, log
 out and in again in the browser: the old login belongs to the deleted user.
 
+### Mock accounts
+
+`seed_mock_accounts` creates `student01@moneta.test` … `student20@moneta.test`, each with a
+Kaspi Gold card (and a Halyk card for most), statements for the last three full months
+and the current month so far, cash entered and every flagged item answered. Names,
+budgets and spending differ per student but are the same on every run. `student19` and
+`student20` leave the current month as a draft, to try the review flow. All of them
+share one password, taken from `MOCK_PASSWORD` or `--password`:
+
+```bash
+cd backend
+.venv/bin/python manage.py seed_mock_accounts --password <choose-one>
+```
+
+Without `--if-missing` existing mock accounts are deleted and created again. The Vercel
+build runs it with `--if-missing --skip-without-password`, so the accounts appear once
+`MOCK_PASSWORD` is set in the project and keep what was done in them afterwards.
+
 ### Sample statements
 
 To try the upload step with PDF files, generate synthetic statements:
