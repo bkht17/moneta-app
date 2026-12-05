@@ -3,10 +3,12 @@
   "services": {
     "frontend": {
       "root": "frontend",
+      "framework": "vite",
       "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
     },
     "backend": {
       "root": "backend",
+      "framework": "django",
       "buildCommand": "python manage.py migrate --noinput && python manage.py seed_demo --if-missing"
     }
   },
