@@ -93,7 +93,9 @@ DATABASES = {
 
 if ON_VERCEL and not os.getenv("DATABASE_URL"):
     # Functions have a read-only, per-instance disk: SQLite would lose every write.
-    raise RuntimeError("Connect a Postgres database (DATABASE_URL) to the Vercel project.")
+    raise RuntimeError(
+        "Connect a Postgres database (DATABASE_URL) to the Vercel project."
+    )
 
 AUTH_USER_MODEL = "users.User"
 
