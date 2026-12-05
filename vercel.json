@@ -9,7 +9,7 @@
     "backend": {
       "root": "backend",
       "framework": "django",
-      "buildCommand": "python manage.py migrate --noinput && python manage.py seed_demo --if-missing"
+      "buildCommand": "python manage.py migrate --noinput && python manage.py seed_demo --if-missing && python manage.py seed_mock_accounts --if-missing --skip-without-password"
     }
   },
   "rewrites": [
