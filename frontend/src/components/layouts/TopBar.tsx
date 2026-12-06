@@ -26,7 +26,7 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
   const sections = MENU.filter((item) => item.path !== "/settings");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/92 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:h-16 lg:px-10">
         <Logo />
 

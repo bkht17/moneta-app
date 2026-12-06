@@ -159,6 +159,25 @@
     @apply block h-10 rounded-md pointer-coarse:h-11 border border-transparent bg-surface-2 px-3 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15;
   }
 
+  /*
+   * A select looks the same in every browser: Safari draws its own arrows and ignores
+   * padding on a native select, which put the category dot on top of the text.
+   */
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.0625rem) 50%,
+      calc(100% - 0.8125rem) 50%;
+    background-size: 0.3125rem 0.3125rem;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+
   .btn-primary {
     @apply inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary px-5 text-[0.9375rem] font-semibold text-primary-ink transition-[transform,background-color] duration-150 hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-faint disabled:active:scale-100;
   }
@@ -222,5 +241,17 @@
   .tip-enter,
   .meter-fill {
     animation: none;
+  }
+}
+
+/*
+ * iOS Safari zooms the page when a field under 16px gets focus, and doesn't zoom back.
+ * Unlayered, so it wins over the text size utilities on touch screens only.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
