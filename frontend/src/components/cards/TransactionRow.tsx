@@ -96,7 +96,7 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
             {note && <span>. {note}</span>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
           {tx.own_transfer_toggle && onOwnTransfer ? (
             <button
               type="button"
@@ -118,11 +118,11 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
             </button>
           ) : null}
           {tx.category_editable && categories && onCategoryChange ? (
-            <span className="relative inline-flex">
+            <span className="relative inline-flex min-w-0 flex-1 sm:flex-none">
               {colour && <Dot colour={colour} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />}
               <select
                 aria-label={t("tx.categoryFor", { name: tx.description })}
-                className={`field h-8 w-52 max-w-full pointer-coarse:h-11 rounded-md pr-7 text-[0.8125rem] font-medium ${colour ? "pl-6" : ""}`}
+                className={`field h-8 w-full min-w-0 sm:w-52 pointer-coarse:h-11 rounded-md pr-8 text-[0.8125rem] font-medium ${colour ? "pl-6" : ""}`}
                 style={colour ? { backgroundColor: tint(colour, 13), borderColor: tint(colour, 45) } : undefined}
                 value={tx.category}
                 disabled={saving}
@@ -144,7 +144,7 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
               {categoryLabel(tx.category)}
             </span>
           ) : null}
-          <span className={`num min-w-24 text-right text-[0.9375rem] font-semibold ${incoming ? "text-ok" : "text-ink"}`}>
+          <span className={`num shrink-0 text-right sm:min-w-24 text-[0.9375rem] font-semibold ${incoming ? "text-ok" : "text-ink"}`}>
             {incoming ? "+" : "−"}
             {formatKzt(Math.abs(tx.amount))}
           </span>

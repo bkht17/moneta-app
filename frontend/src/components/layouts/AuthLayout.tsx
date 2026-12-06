@@ -17,7 +17,7 @@ const POINTS = [
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-surface">
+    <div className="flex min-h-dvh bg-surface">
       <div className="flex w-full flex-col px-6 pt-6 pb-10 sm:px-10 lg:w-[52%] lg:px-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo />
