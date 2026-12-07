@@ -212,6 +212,7 @@ function MonthRuler({
     <div className="relative mt-8">
       {active !== null && (
         <DayCard
+          key={active}
           title={formatDayWithWeekday(dayIso(active))}
           future={active + 1 > p.asOfDay}
           day={perDay[active]}
@@ -226,7 +227,7 @@ function MonthRuler({
         role="group"
         tabIndex={0}
         aria-label={t("budget.chart")}
-        className="flex h-14 cursor-crosshair touch-pan-y items-end justify-between gap-[2px] rounded-sm select-none"
+        className="flex h-14 cursor-crosshair touch-pan-y items-end justify-between gap-[2px] rounded-sm select-none [transform:translateZ(0)]"
         style={{ width: `${budgetWidth}%` }}
         onPointerEnter={pick}
         onPointerMove={pick}
@@ -241,7 +242,7 @@ function MonthRuler({
         {perDay.map((value, i) => (
           <span key={i} className="flex h-full flex-1 items-end" aria-hidden="true">
             <span
-              className={`w-full rounded-t-[2px] transition-colors duration-100 ${
+              className={`w-full rounded-t-[2px] ${
                 i === active ? "bg-sun" : i < p.asOfDay ? "bg-white/35" : "bg-white/10"
               }`}
               style={{ height: value ? `${Math.max(10, (value / highest) * 100)}%` : "2px" }}
@@ -330,7 +331,9 @@ function DayCard({
     <div
       role="status"
       className="pointer-events-none absolute bottom-full z-10 mb-3 w-60 max-w-full rounded-md bg-white p-3.5 text-night shadow-xl"
-      style={{ left: `clamp(7.5rem, ${left}%, calc(100% - 7.5rem))`, transform: "translateX(-50%)" }}
+      // translate3d gives the card its own layer: Safari otherwise kept painting the
+      // previous day's text inside the rounded, clipped budget card.
+      style={{ left: `clamp(7.5rem, ${left}%, calc(100% - 7.5rem))`, transform: "translate3d(-50%, 0, 0)" }}
     >
       <p className="text-[0.8125rem] font-semibold">{title}</p>
       {future ? (
