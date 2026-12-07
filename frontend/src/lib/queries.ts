@@ -8,6 +8,9 @@ import type {
   Coverage,
   Flag,
   FeaturedNews,
+  MarketHistory,
+  MarketRange,
+  Markets,
   News,
   Overview,
   Resolution,
@@ -26,6 +29,9 @@ export const keys = {
   // The language is part of the key: switching back to a language shows its news at once.
   news: (lang: string) => ["news", lang] as const,
   featuredNews: (lang: string) => ["news", "featured", lang] as const,
+  yahooNews: ["news", "yahoo"] as const,
+  markets: ["markets"] as const,
+  marketHistory: (id: string, range: MarketRange) => ["markets", id, range] as const,
 };
 
 export function useAccounts() {
@@ -213,6 +219,42 @@ export function useFeaturedNews() {
     queryFn: async () => (await api.get<FeaturedNews>("/news/featured/", { params: { limit: 3 } })).data,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
+    retry: 1,
+  });
+}
+
+/** Market news from Yahoo Finance, in English whatever the app language. */
+export function useYahooNews() {
+  return useQuery({
+    queryKey: keys.yahooNews,
+    queryFn: async () => (await api.get<News>("/news/yahoo/", { params: { limit: 12 } })).data,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+}
+
+/** Prices from Yahoo Finance; the backend caches them for about 10 minutes. */
+export function useMarkets(enabled = true) {
+  return useQuery({
+    queryKey: keys.markets,
+    queryFn: async () => (await api.get<Markets>("/markets/")).data,
+    enabled,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+}
+
+/** Closing prices of one instrument over a period, for the large chart. */
+export function useMarketHistory(id: string, range: MarketRange) {
+  return useQuery({
+    queryKey: keys.marketHistory(id, range),
+    queryFn: async () =>
+      (await api.get<MarketHistory>(`/markets/${id}/history/`, { params: { range } })).data,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    placeholderData: (previous) => previous,
     retry: 1,
   });
 }

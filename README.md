@@ -66,6 +66,16 @@ No bank login is needed. Statements are read once and never stored.
   time, link and (for the cards) a summary line and thumbnail link are kept. Thumbnails
   load from `www.bing.com` without a referrer. MONETA adds no advice of its own.
   `VITE_FEATURE_NEWS=false` leaves it out.
+- **Markets (Yahoo Finance).** Exchange rates against the tenge (dollar, euro, rouble,
+  yuan), crypto, Kazakh companies (Kaspi.kz, Halyk Bank, Kazatomprom) and world markets as
+  cards with a month's sparkline; a card opens a large chart with 1W/1M/6M/1Y/5Y periods
+  and a price card for any date (mouse, finger or arrow keys). Yahoo has no RUB/KZT or
+  CNY/KZT pair, so those are worked out through the dollar. Below: market headlines from
+  Yahoo Finance (in English) and a link to the Kazakhstan news. The overview shows a small
+  strip of the main rates. Prices are read on the server from Yahoo's public chart
+  endpoint, only for the listed instruments, and cached for 10 minutes; if Yahoo doesn't
+  answer, the last good copy (up to a day old) is shown. Data may be delayed; MONETA gives
+  no advice. `VITE_FEATURE_MARKETS=false` leaves it out.
 - **Clear statement upload.** A large upload area with drag and drop and a short "How
   do I get the PDF?" note for Kaspi and Halyk.
 - **Profile settings.** Edit your name, change your login email (it changes only after you
@@ -117,12 +127,15 @@ cp .env.example .env
 | `NEWS_FEATURED_QUERY`, `NEWS_FEATURED_QUERY_EN`, `NEWS_FEATURED_QUERY_KK` | `Нацбанк Казахстан`, `Kazakhstan National Bank tenge`, `Ұлттық банк теңге` | Bing News search queries for the overview cards (and the Kazakh list); plain words only (Bing's RSS returns nothing for `OR` or quotes) |
 | `NEWS_COUNTRY` | `KZ` | Country for the Russian Google News edition and the Bing searches |
 | `NEWS_CACHE_SECONDS`, `NEWS_TIMEOUT_SECONDS` | `1800`, `5` | How long headlines are cached and how long to wait for the feed |
+| `NEWS_YAHOO_SYMBOLS` | `KSPI,HSBK.IL,BTC-USD,^GSPC,GC=F` | Tickers whose Yahoo Finance headlines are shown on the Markets page |
+| `MARKETS_CACHE_SECONDS`, `MARKETS_TIMEOUT_SECONDS` | `600`, `5` | How long Yahoo Finance prices are cached and how long to wait for Yahoo |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
 | `SEED_DEMO` | `true` | `docker compose up` creates the [demo account](#demo-account) on first start; `false` skips it |
 | `DEMO_PASSWORD` | `moneta-demo-2026` | Password of the demo account, read by `seed_demo` |
 | `VITE_API_URL` (frontend) | `/api` | API base URL for the built frontend |
 | `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
 | `VITE_FEATURE_NEWS` (frontend) | `true` | `false` builds the app without the News page and the headline blocks |
+| `VITE_FEATURE_MARKETS` (frontend) | `true` | `false` builds the app without the Markets page and the rates strip |
 
 Without `DATABASE_URL` the backend uses `backend/db.sqlite3`.
 

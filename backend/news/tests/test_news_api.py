@@ -266,3 +266,44 @@ class TestSanitising:
         with respond(body):
             items = client.get("/api/news/").json()["items"]
         assert len(items) == 1
+
+
+YAHOO_FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Yahoo! Finance</title>
+<item>
+  <title>Bitcoin climbs as traders weigh rate cuts</title>
+  <link>https://finance.yahoo.com/news/bitcoin-climbs.html</link>
+  <pubDate>Wed, 02 Dec 2026 10:00:00 +0000</pubDate>
+  <description>Full article text that must not be passed on.</description>
+</item>
+<item>
+  <title>Kaspi.kz reports quarterly results</title>
+  <link>https://finance.yahoo.com/news/kaspi.html</link>
+  <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+</item>
+</channel></rss>
+"""
+
+
+class TestYahooNews:
+    @override_settings(NEWS_YAHOO_SYMBOLS="KSPI,BTC-USD")
+    def test_market_headlines_in_english_credited_to_yahoo(self, client):
+        with respond(YAHOO_FEED) as opened:
+            response = client.get("/api/news/yahoo/?limit=1")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["available"] is True
+        # English whatever the app language: Yahoo has no Russian or Kazakh edition.
+        assert body["lang"] == "en"
+        assert [i["title"] for i in body["items"]] == ["Kaspi.kz reports quarterly results"]
+        assert body["items"][0]["source"] == "Yahoo Finance"
+        assert "Full article text" not in response.content.decode()
+        url = opened.call_args.args[0].full_url
+        assert url.startswith("https://feeds.finance.yahoo.com/rss/2.0/headline?s=KSPI%2CBTC-USD")
+
+    def test_unavailable_when_yahoo_does_not_answer(self, client):
+        with mock.patch.object(feed.OPENER, "open", side_effect=URLError("down")):
+            body = client.get("/api/news/yahoo/").json()
+        assert body["available"] is False
+        assert body["items"] == []

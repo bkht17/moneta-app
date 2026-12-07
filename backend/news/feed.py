@@ -403,3 +403,29 @@ def get_featured(lang="ru"):
     russian = _bing(FALLBACK_LANG)
     more = _pictured(russian["items"], now)
     return _answer(lang, _top_up(items, more, MAX_FEATURED), own, russian)
+
+
+# Yahoo Finance headlines (Markets page) ---------------------------------------------
+
+YAHOO_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline"
+YAHOO_SOURCE = "Yahoo Finance"
+
+
+def yahoo_url():
+    params = {"s": settings.NEWS_YAHOO_SYMBOLS, "region": "US", "lang": "en-US"}
+    return f"{YAHOO_URL}?{urlencode(params)}"
+
+
+def parse_yahoo(data):
+    """Yahoo's RSS has no <source>: every headline is credited to Yahoo Finance."""
+    items = parse_feed(data)
+    for item in items:
+        item["source"] = item["source"] or YAHOO_SOURCE
+    return items
+
+
+def get_yahoo_headlines():
+    """Market headlines from Yahoo Finance for the tickers in NEWS_YAHOO_SYMBOLS. They are
+    in English whatever the app language: Yahoo has no Kazakh or Russian edition."""
+    feed = _fetch_cached(yahoo_url(), parse_yahoo, "Yahoo Finance news feed")
+    return _answer("en", _pick(feed["items"], HEADLINE_FIELDS), feed)

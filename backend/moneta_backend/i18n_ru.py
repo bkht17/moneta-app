@@ -192,4 +192,6 @@ RU = {
     "Not found.": "Не найдено.",
     "No file was submitted.": "Файл не отправлен.",
     "The submitted file is empty.": "Отправленный файл пустой.",
+    "Unknown instrument.": "Неизвестный инструмент.",
+    "Choose one of the offered periods.": "Выберите один из предложенных периодов.",
 }

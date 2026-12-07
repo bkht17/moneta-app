@@ -207,6 +207,8 @@ KK = {
     "Not found.": "Табылмады.",
     "No file was submitted.": "Файл жіберілмеді.",
     "The submitted file is empty.": "Жіберілген файл бос.",
+    "Unknown instrument.": "Белгісіз құрал.",
+    "Choose one of the offered periods.": "Ұсынылған кезеңдердің бірін таңдаңыз.",
 }
 
 

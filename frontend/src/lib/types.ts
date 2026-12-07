@@ -194,3 +194,41 @@ export interface News {
   available: boolean;
   fetched_at: string;
 }
+
+/** Yahoo Finance: price of one instrument with the last month as a sparkline. */
+export type MarketGroupId = "fx" | "crypto" | "kz" | "world";
+export type MarketRange = "5d" | "1mo" | "6mo" | "1y" | "5y";
+
+export interface MarketItem {
+  /** MONETA's own id (usd, btc, kspi…); the label comes from markets.name.<id>. */
+  id: string;
+  symbol: string;
+  /** KZT, USD, GBp… as Yahoo gives it. Currencies to the tenge are in KZT. */
+  currency: string;
+  price: number;
+  change: number | null;
+  change_pct: number | null;
+  /** The price in tenge, for anything priced in dollars. */
+  price_kzt: number | null;
+  /** An index (S&P 500, Nasdaq): in points, not money. */
+  index: boolean;
+  spark: number[];
+}
+
+export interface Markets {
+  usd_kzt: number | null;
+  groups: { id: MarketGroupId; items: MarketItem[] }[];
+  available: boolean;
+  /** true when Yahoo didn't answer and the last good copy is shown. */
+  stale?: boolean;
+  fetched_at: string;
+}
+
+export interface MarketHistory {
+  id: string;
+  range: MarketRange;
+  currency: string;
+  points: { t: string; close: number }[];
+  available: boolean;
+  fetched_at: string;
+}

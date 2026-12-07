@@ -6,7 +6,14 @@ from rest_framework.views import APIView
 
 from django.utils import translation
 
-from .feed import MAX_FEATURED, MAX_ITEMS, get_featured, get_headlines, news_language
+from .feed import (
+    MAX_FEATURED,
+    MAX_ITEMS,
+    get_featured,
+    get_headlines,
+    get_yahoo_headlines,
+    news_language,
+)
 
 DEFAULT_LIMIT = 10
 
@@ -99,4 +106,24 @@ class FeaturedNewsView(APIView):
             FEATURED_DEFAULT_LIMIT,
             MAX_FEATURED,
         )
+        return Response({**news, "items": news["items"][:limit]})
+
+
+class YahooNewsView(APIView):
+    """Market headlines from Yahoo Finance, in English. Not financial advice."""
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "limit",
+                OpenApiTypes.INT,
+                description=f"Headlines to return, 1–{MAX_ITEMS} (default "
+                f"{DEFAULT_LIMIT}).",
+            )
+        ],
+        responses=NewsSerializer,
+    )
+    def get(self, request):
+        news = get_yahoo_headlines()
+        limit = _limit(request.query_params.get("limit", DEFAULT_LIMIT))
         return Response({**news, "items": news["items"][:limit]})

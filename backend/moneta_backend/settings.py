@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "users",
     "ledger",
     "news",
+    "markets",
 ]
 
 MIDDLEWARE = [
@@ -186,6 +187,12 @@ NEWS_FEATURED_QUERY_KK = os.getenv("NEWS_FEATURED_QUERY_KK", "Ұлттық ба�
 NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")
 NEWS_CACHE_SECONDS = int(os.getenv("NEWS_CACHE_SECONDS", "1800"))
 NEWS_TIMEOUT_SECONDS = float(os.getenv("NEWS_TIMEOUT_SECONDS", "5"))
+# Yahoo Finance headlines on the Markets page, for these tickers (English only).
+NEWS_YAHOO_SYMBOLS = os.getenv("NEWS_YAHOO_SYMBOLS", "KSPI,HSBK.IL,BTC-USD,^GSPC,GC=F")
+
+# Markets page: prices from Yahoo Finance's public chart endpoint (no key), cached.
+MARKETS_CACHE_SECONDS = int(os.getenv("MARKETS_CACHE_SECONDS", "600"))
+MARKETS_TIMEOUT_SECONDS = float(os.getenv("MARKETS_TIMEOUT_SECONDS", "5"))
 
 LOGGING = {
     "version": 1,

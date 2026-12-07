@@ -5,7 +5,7 @@ import { formatRelativeTime, newsTopic, newsTopicLabel } from "../../lib/news";
 import { logEvent } from "../../lib/queries";
 import type { NewsItem } from "../../lib/types";
 
-export type NewsPlacement = "overview" | "learn" | "news";
+export type NewsPlacement = "overview" | "learn" | "news" | "markets";
 
 /** One headline linking to the publisher's site in a new tab. */
 export default function NewsRow({ item, placement }: { item: NewsItem; placement: NewsPlacement }) {
