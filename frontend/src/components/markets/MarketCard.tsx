@@ -36,9 +36,12 @@ export default function MarketCard({
       <span className="num truncate font-display text-[1.125rem] leading-tight font-semibold text-ink sm:text-[1.25rem]">
         {formatPrice(item.price, item.currency, item.index)}
       </span>
-      <span className="num truncate text-xs text-muted">
-        {item.price_kzt != null ? t("markets.inTenge", { amount: formatTenge(item.price_kzt) }) : item.symbol}
-      </span>
+      {/* Currencies need no second line: their price already is in tenge. */}
+      {item.currency !== "KZT" && (
+        <span className="num truncate text-xs text-muted">
+          {item.price_kzt != null ? t("markets.inTenge", { amount: formatTenge(item.price_kzt) }) : item.symbol}
+        </span>
+      )}
       <Sparkline values={item.spark} className="mt-1.5 h-8 w-full" />
     </button>
   );

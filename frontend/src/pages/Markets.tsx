@@ -25,10 +25,7 @@ export default function Markets() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h1 className="page-title">{t("markets.title")}</h1>
-        <p className="mt-1 max-w-[65ch] text-sm text-muted">{t("markets.subtitle")}</p>
-      </div>
+      <h1 className="page-title">{t("markets.title")}</h1>
 
       {markets.isPending ? (
         <Spinner label={t("markets.loading")} />
@@ -80,8 +77,8 @@ export default function Markets() {
                 </section>
               );
             })}
-          <p className="text-[0.8125rem] text-muted">
-            {t("markets.footer", { when: formatRelativeTime(markets.data.fetched_at) })} {t("markets.note")}
+          <p className="text-xs text-faint">
+            Yahoo Finance · {t("news.updated", { when: formatRelativeTime(markets.data.fetched_at) })}
           </p>
         </>
       )}
@@ -113,9 +110,8 @@ function YahooNews() {
       </h2>
       {items.length ? (
         <>
-          <p className="text-[0.8125rem] text-muted">{t("markets.newsEnglish")}</p>
           <ul className="-mx-2 mt-1 divide-y divide-line">
-            {items.map((item) => (
+            {items.slice(0, 6).map((item) => (
               <li key={item.id}>
                 <NewsRow item={item} placement="markets" />
               </li>

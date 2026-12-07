@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LuNewspaper } from "react-icons/lu";
 
+import NewsPictureCard from "../components/cards/NewsPictureCard";
 import NewsRow from "../components/cards/NewsRow";
 import Notice from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
@@ -8,21 +9,24 @@ import { t } from "../i18n";
 import {
   formatRelativeTime,
   groupByDay,
-  hasOtherLanguage,
   newsDayLabel,
   newsTopic,
   newsTopicLabel,
   topicsIn,
+  withoutRepeats,
   type NewsTopic,
 } from "../lib/news";
-import { useNews } from "../lib/queries";
+import { useFeaturedNews, useNews } from "../lib/queries";
 
 /** Today's finance headlines for Kazakhstan, from public news sources. */
 export default function News() {
   const news = useNews();
+  const featured = useFeaturedNews();
+  const pictures = featured.data?.available ? featured.data.items.slice(0, 3) : [];
   const [topic, setTopic] = useState<NewsTopic | null>(null);
 
-  const items = news.data?.items ?? [];
+  // One headline per story, and none that a picture card above already shows.
+  const items = withoutRepeats(news.data?.items ?? [], pictures);
   const topics = topicsIn(items);
   // A topic that is gone after a refresh shows everything again.
   const active = topic && topics.includes(topic) ? topic : null;
@@ -30,12 +34,18 @@ export default function News() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div>
-        <h1 className="page-title">{t("news.title")}</h1>
-        <p className="mt-1 max-w-[65ch] text-sm text-muted">
-          {t("news.subtitle")} {t("news.note")}
-        </p>
-      </div>
+      <h1 className="page-title">{t("news.title")}</h1>
+
+      {pictures.length > 0 && (
+        // Phones: a row to swipe through; wider screens: three columns.
+        <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+          {pictures.map((item) => (
+            <li key={item.id} className="w-[78%] shrink-0 snap-start md:w-auto">
+              <NewsPictureCard item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {news.isPending ? (
         <Spinner label={t("news.loading")} />
@@ -92,9 +102,8 @@ export default function News() {
             ))}
           </section>
 
-          <p className="text-[0.8125rem] text-muted">
-            {hasOtherLanguage(items, news.data.lang) && `${t("news.mixed")} `}
-            {t("news.footer", { when: formatRelativeTime(news.data.fetched_at) })}
+          <p className="text-xs text-faint">
+            {t("news.updated", { when: formatRelativeTime(news.data.fetched_at) })}
           </p>
         </>
       )}

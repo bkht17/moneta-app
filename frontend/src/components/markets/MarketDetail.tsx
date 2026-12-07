@@ -226,9 +226,7 @@ function PriceChart({
               )}
             </div>
           </>
-        ) : (
-          <p className="pointer-events-none absolute top-0 left-0 text-xs text-faint">{t("markets.hint")}</p>
-        )}
+        ) : null}
       </div>
       <div className="num mt-2 flex justify-between text-xs text-muted">
         <span>{formatPointTime(points[0].t, range)}</span>

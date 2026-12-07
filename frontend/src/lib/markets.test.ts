@@ -57,7 +57,7 @@ describe("market formatting", () => {
 
   it("names instruments in the app language", () => {
     setLang("ru");
-    expect(marketName("usd")).toBe("Доллар США");
+    expect(marketName("usd")).toBe("Доллар");
     setLang("kk");
     expect(marketName("gold")).toBe("Алтын");
   });

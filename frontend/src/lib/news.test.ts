@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRelativeTime, groupByDay, hasOtherLanguage, newsTopic, topicsIn } from "./news";
+import { formatRelativeTime, groupByDay, hasOtherLanguage, newsTopic, topicsIn, withoutRepeats } from "./news";
 import type { NewsItem } from "./types";
 
 // Local times, so the tests don't depend on the machine's time zone.
@@ -110,5 +110,32 @@ describe("hasOtherLanguage", () => {
     const kk = { ...headline("Теңге бағамы", null), lang: "kk" as const };
     expect(hasOtherLanguage([kk], "kk")).toBe(false);
     expect(hasOtherLanguage([kk, headline("Курс тенге", null)], "kk")).toBe(true);
+  });
+});
+
+describe("withoutRepeats", () => {
+  const h = (title: string) => ({ title });
+
+  it("keeps one headline per story", () => {
+    const items = [
+      h("Нацбанк выпустит коллекционные монеты к 35-летию независимости Казахстана"),
+      h("В Казахстане выпустят памятные монеты к 35-летию Независимости"),
+      h("Нацбанк выпускает в обращение коллекционные монеты к 35-летию Независимости"),
+      h("1000 и 5000 теңге: новые монеты выпустят в Казахстане"),
+      h("Новая монета появится в Казахстане в преддверии 16 декабря"),
+      h("Доллар вернулся к 459 теңге: чего ждать от валют 7 декабря"),
+    ];
+    expect(withoutRepeats(items).map((i) => i.title)).toEqual([
+      items[0].title,
+      items[3].title,
+      items[4].title,
+      items[5].title,
+    ]);
+  });
+
+  it("leaves out stories already shown in the picture cards", () => {
+    const shown = [h("Нацбанк выпускает в обращение коллекционные монеты к 35-летию Независимости")];
+    const items = [h("Нацбанк выпустит коллекционные монеты к 35-летию Независимости Казахстана"), h("Курс тенге на 8 декабря")];
+    expect(withoutRepeats(items, shown).map((i) => i.title)).toEqual(["Курс тенге на 8 декабря"]);
   });
 });
