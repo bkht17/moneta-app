@@ -133,15 +133,18 @@ class TestHeadlineList:
         assert len(body["items"]) == 7
         assert {i["lang"] for i in body["items"]} == {"kk"}
         assert all("www.bing.com" in url for url in urls(opened))
-        # The list carries headline fields only, not the card picture or summary.
-        assert set(body["items"][0]) == {
+        # The list carries headline fields and a small preview, not the summary.
+        first = body["items"][0]
+        assert set(first) == {
             "id",
             "title",
             "source",
             "published_at",
             "url",
             "lang",
+            "image",
         }
+        assert "w=160" in first["image"]
 
     def test_few_kazakh_headlines_are_topped_up_with_russian_after_them(self, user):
         with feeds(bing_kk=KK_FEW, google_ru=RU):

@@ -30,14 +30,14 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:h-16 lg:px-10">
         <Logo />
 
-        <nav aria-label={t("nav.main")} className="hidden h-full items-stretch gap-1 lg:flex">
+        <nav aria-label={t("nav.main")} className="hidden h-full min-w-0 items-stretch gap-0.5 lg:flex xl:gap-1">
           {sections.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               end
               className={({ isActive }) =>
-                `-mb-px flex items-center border-b-2 px-3 text-[0.9375rem] transition-colors ${
+                `-mb-px flex items-center border-b-2 px-2 text-[0.9375rem] whitespace-nowrap transition-colors xl:px-3 ${
                   isActive ? "border-primary font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
                 }`
               }
@@ -51,11 +51,13 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
           <button
             type="button"
             onClick={onOpenCommand}
+            aria-label={t("nav.goTo")}
             className="flex h-9 cursor-pointer items-center gap-2 rounded-md bg-surface-2 px-3 text-sm text-muted ring-1 ring-line hover:text-ink"
           >
             <LuSearch aria-hidden="true" />
-            {t("nav.goTo")}
-            <kbd className="ml-3 font-sans text-xs">⌘K</kbd>
+            {/* Seven sections leave no room for the label on narrower desktops. */}
+            <span className="hidden whitespace-nowrap 2xl:inline">{t("nav.goTo")}</span>
+            <kbd className="font-sans text-xs 2xl:ml-3">⌘K</kbd>
           </button>
           <LanguageSwitcher size="sm" short />
           <ThemeToggle />

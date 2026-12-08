@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import OverviewView from "../components/OverviewView";
 import NewsCard from "../components/cards/NewsCard";
+import MarketStrip from "../components/markets/MarketStrip";
 import TipCard from "../components/cards/TipCard";
 import { ErrorList } from "../components/ui/Notice";
 import Spinner from "../components/ui/Spinner";
@@ -26,6 +27,7 @@ export default function Dashboard() {
     <div className="space-y-5">
       {/* Today's headlines and tip first. Not on top of the first-run screen, whose one job
           is starting a review: there the tip stays below it and news is left out. */}
+      {features.markets && returning && <MarketStrip />}
       {features.news && returning && <NewsCard placement="overview" />}
       {features.learn && returning && <TipCard />}
 

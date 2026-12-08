@@ -6,7 +6,7 @@ import { formatRelativeTime, newsTopic, newsTopicLabel } from "../../lib/news";
 import { logEvent } from "../../lib/queries";
 import type { FeaturedNewsItem } from "../../lib/types";
 
-/** A headline with its picture and a one-line summary, linking to the publisher. */
+/** A headline with its picture, linking to the publisher. */
 export default function NewsPictureCard({ item }: { item: FeaturedNewsItem }) {
   const [broken, setBroken] = useState(false);
   const topic = newsTopic(item.title);
@@ -52,11 +52,6 @@ export default function NewsPictureCard({ item }: { item: FeaturedNewsItem }) {
       >
         {item.title}
       </h3>
-      {item.summary && (
-        <p lang={item.lang} className="mt-1 line-clamp-2 text-sm text-muted">
-          {item.summary}
-        </p>
-      )}
       <span className="sr-only">{t("news.newTab")}</span>
     </a>
   );

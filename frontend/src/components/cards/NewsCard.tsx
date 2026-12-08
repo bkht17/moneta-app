@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { t } from "../../i18n";
-import { formatRelativeTime, hasOtherLanguage } from "../../lib/news";
+import { withoutRepeats } from "../../lib/news";
 import { useFeaturedNews, useNews } from "../../lib/queries";
 import NewsPictureCard from "./NewsPictureCard";
 import NewsRow, { type NewsPlacement } from "./NewsRow";
@@ -23,23 +23,16 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
   // Text rows are the fallback while pictures load or when there are none.
   const showPictures = pictures.length > 0;
   const waitingForPictures = withPictures && featured.isPending;
-  const items = news.data?.items.slice(0, SHOWN) ?? [];
+  const items = withoutRepeats(news.data?.items ?? []).slice(0, SHOWN);
   const unavailable = news.isError || news.data?.available === false;
-  const source = showPictures ? featured.data : news.data;
 
   return (
     // On the overview the picture cards stand on the page itself; elsewhere a quiet panel.
     <section className={withPictures ? "" : "card"} aria-labelledby={`news-${placement}`}>
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id={`news-${placement}`} className="section-title">
-            {t("news.blockTitle")}
-          </h2>
-          <p className="text-[0.8125rem] text-muted">
-            {t("news.region")}
-            {source?.available && ` · ${t("news.updated", { when: formatRelativeTime(source.fetched_at) })}`}
-          </p>
-        </div>
+        <h2 id={`news-${placement}`} className="section-title min-w-0">
+          {t("news.blockTitle")}
+        </h2>
         <Link to="/news" className="card-btn shrink-0">
           {t("news.all")}
         </Link>
@@ -92,11 +85,6 @@ export default function NewsCard({ placement }: { placement: Exclude<NewsPlaceme
       ) : (
         <p className="mt-3 text-sm text-muted">{t("news.emptyShort")}</p>
       )}
-
-      <p className="mt-2 text-xs text-muted">
-        {source && hasOtherLanguage(showPictures ? pictures : items, source.lang) && `${t("news.mixed")} `}
-        {t("news.note")}
-      </p>
     </section>
   );
 }

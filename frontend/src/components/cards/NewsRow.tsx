@@ -1,16 +1,29 @@
-import { LuArrowUpRight } from "react-icons/lu";
+import { useState } from "react";
+import { LuArrowUpRight, LuNewspaper } from "react-icons/lu";
 
 import { t } from "../../i18n";
 import { formatRelativeTime, newsTopic, newsTopicLabel } from "../../lib/news";
 import { logEvent } from "../../lib/queries";
 import type { NewsItem } from "../../lib/types";
 
-export type NewsPlacement = "overview" | "learn" | "news";
+export type NewsPlacement = "overview" | "learn" | "news" | "markets";
 
-/** One headline linking to the publisher's site in a new tab. */
-export default function NewsRow({ item, placement }: { item: NewsItem; placement: NewsPlacement }) {
+/**
+ * One headline linking to the publisher's site in a new tab. With `thumb`, a small
+ * preview sits on its left (an icon when the story has no picture, so rows line up).
+ */
+export default function NewsRow({
+  item,
+  placement,
+  thumb = false,
+}: {
+  item: NewsItem;
+  placement: NewsPlacement;
+  thumb?: boolean;
+}) {
   const topic = newsTopic(item.title);
   const when = formatRelativeTime(item.published_at);
+  const [broken, setBroken] = useState(false);
 
   return (
     <a
@@ -21,6 +34,24 @@ export default function NewsRow({ item, placement }: { item: NewsItem; placement
       // Only the headline's id, its source and where it was opened: no titles or text.
       onClick={() => logEvent("news_opened", null, { article: item.id, source: item.source, placement })}
     >
+      {thumb && (
+        <span className="relative mt-0.5 h-16 w-16 shrink-0 overflow-hidden rounded-md bg-surface-2 ring-1 ring-line sm:h-[4.5rem] sm:w-[4.5rem]">
+          {item.image && !broken ? (
+            <img
+              src={item.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              // The picture host learns nothing about which MONETA page asked for it.
+              referrerPolicy="no-referrer"
+              onError={() => setBroken(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <LuNewspaper className="absolute inset-0 m-auto text-xl text-faint" aria-hidden="true" />
+          )}
+        </span>
+      )}
       <span className="min-w-0 grow">
         <span lang={item.lang} className="block text-[0.9375rem] leading-snug font-medium text-pretty">
           {item.title}

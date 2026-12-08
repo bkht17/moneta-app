@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import { features } from "./lib/features";
 import History from "./pages/History";
 import Learn from "./pages/Learn";
+import Markets from "./pages/Markets";
 import News from "./pages/News";
 import Settings from "./pages/Settings";
 import Login from "./pages/auth/Login";
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="settings" element={<Settings />} />
         {features.learn && <Route path="learn" element={<Learn />} />}
         {features.news && <Route path="news" element={<News />} />}
+        {features.markets && <Route path="markets" element={<Markets />} />}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
