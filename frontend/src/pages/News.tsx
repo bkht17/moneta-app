@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { LuNewspaper } from "react-icons/lu";
 
 import NewsPictureCard from "../components/cards/NewsPictureCard";
 import NewsRow from "../components/cards/NewsRow";
 import Notice from "../components/ui/Notice";
+import SegmentedControl from "../components/ui/SegmentedControl";
 import Spinner from "../components/ui/Spinner";
 import { t } from "../i18n";
 import {
@@ -16,25 +18,53 @@ import {
   withoutRepeats,
   type NewsTopic,
 } from "../lib/news";
-import { useFeaturedNews, useNews } from "../lib/queries";
+import { features } from "../lib/features";
+import { useFeaturedNews, useNews, useYahooNews } from "../lib/queries";
 
-/** Today's finance headlines for Kazakhstan, from public news sources. */
+type Feed = "kz" | "world";
+
+/**
+ * Finance headlines. Two feeds: Kazakhstan (Google and Bing News, with pictures on top)
+ * and world markets (Yahoo Finance, in English). ?feed=world opens the second one.
+ */
 export default function News() {
-  const news = useNews();
+  const [params, setParams] = useSearchParams();
+  const feed: Feed = features.markets && params.get("feed") === "world" ? "world" : "kz";
+  const kz = useNews();
+  const world = useYahooNews(feed === "world");
+  const news = feed === "world" ? world : kz;
   const featured = useFeaturedNews();
-  const pictures = featured.data?.available ? featured.data.items.slice(0, 3) : [];
+  const pictures = feed === "kz" && featured.data?.available ? featured.data.items.slice(0, 3) : [];
   const [topic, setTopic] = useState<NewsTopic | null>(null);
 
   // One headline per story, and none that a picture card above already shows.
   const items = withoutRepeats(news.data?.items ?? [], pictures);
-  const topics = topicsIn(items);
+  // Topics are Kazakh finance words (tenge, deposits…): only for the Kazakhstan feed.
+  const topics = feed === "kz" ? topicsIn(items) : [];
   // A topic that is gone after a refresh shows everything again.
   const active = topic && topics.includes(topic) ? topic : null;
   const shown = active ? items.filter((i) => newsTopic(i.title) === active) : items;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="page-title">{t("news.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">{t("news.title")}</h1>
+        {features.markets && (
+          <SegmentedControl
+            label={t("news.feedLabel")}
+            className="w-full sm:w-auto"
+            value={feed}
+            onChange={(next) => {
+              setTopic(null);
+              setParams(next === "world" ? { feed: "world" } : {}, { replace: true });
+            }}
+            options={[
+              { value: "kz", label: t("news.feed.kz") },
+              { value: "world", label: t("news.feed.world") },
+            ]}
+          />
+        )}
+      </div>
 
       {pictures.length > 0 && (
         // Phones: a row to swipe through; wider screens: three columns.
@@ -94,7 +124,7 @@ export default function News() {
                 <ul className="-mx-2 divide-y divide-line">
                   {group.items.map((item) => (
                     <li key={item.id}>
-                      <NewsRow item={item} placement="news" />
+                      <NewsRow item={item} placement={feed === "world" ? "markets" : "news"} thumb={feed === "world" || Boolean(item.image)} />
                     </li>
                   ))}
                 </ul>
@@ -103,6 +133,7 @@ export default function News() {
           </section>
 
           <p className="text-xs text-faint">
+            {feed === "world" && "Yahoo Finance · "}
             {t("news.updated", { when: formatRelativeTime(news.data.fetched_at) })}
           </p>
         </>

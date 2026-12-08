@@ -105,15 +105,22 @@ function YahooNews() {
 
   return (
     <section className="card py-3 sm:py-4" aria-labelledby="yahoo-news">
-      <h2 id="yahoo-news" className="section-title pt-2">
-        {t("markets.news")}
-      </h2>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <h2 id="yahoo-news" className="section-title min-w-0">
+          {t("markets.news")}
+        </h2>
+        {features.news && (
+          <Link to="/news?feed=world" className="card-btn shrink-0">
+            {t("news.all")}
+          </Link>
+        )}
+      </div>
       {items.length ? (
         <>
           <ul className="-mx-2 mt-1 divide-y divide-line">
             {items.slice(0, 6).map((item) => (
               <li key={item.id}>
-                <NewsRow item={item} placement="markets" />
+                <NewsRow item={item} placement="markets" thumb />
               </li>
             ))}
           </ul>

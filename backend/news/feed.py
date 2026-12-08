@@ -18,8 +18,10 @@ they are; MONETA adds no advice of its own.
 
 import hashlib
 import html
+import json
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
@@ -233,14 +235,14 @@ def _fetch_cached(url, parse, label):
 # Featured headlines with a picture (Bing News) -------------------------------------
 
 
-def featured_url(lang="ru"):
+def featured_url(lang="ru", query=None):
     queries = {
         "en": settings.NEWS_FEATURED_QUERY_EN,
         "kk": settings.NEWS_FEATURED_QUERY_KK,
         "ru": settings.NEWS_FEATURED_QUERY,
     }
     params = {
-        "q": queries[lang],
+        "q": query or queries[lang],
         "format": "rss",
         "setlang": lang,
         "cc": settings.NEWS_COUNTRY,
@@ -273,6 +275,19 @@ def thumbnail_url(value):
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", image_id):
         return None
     query = urlencode({"id": image_id, "pid": "News", **THUMB_SIZE})
+    return f"https://{FEATURED_HOST}{THUMB_PATH}?{query}"
+
+
+LIST_THUMB_SIZE = {"w": "160", "h": "160", "c": "7"}
+
+
+def small_thumbnail(url):
+    """The same Bing picture as a 160x160 crop, for a preview beside a headline."""
+    if not url:
+        return None
+    parts = urlsplit(url)
+    image_id = parse_qs(parts.query).get("id", [""])[0]
+    query = urlencode({"id": image_id, "pid": "News", **LIST_THUMB_SIZE})
     return f"https://{FEATURED_HOST}{THUMB_PATH}?{query}"
 
 
@@ -327,6 +342,14 @@ def parse_bing(data):
 # Composing the answer for one language ----------------------------------------------
 
 HEADLINE_FIELDS = ("id", "title", "source", "published_at", "url", "lang")
+LIST_FIELDS = HEADLINE_FIELDS + ("image",)
+# Pictured headlines mixed into a list must be as recent as the list itself.
+LIST_MAX_AGE = timedelta(days=2)
+# Google's newest headlines are often all newer than Bing's pictured ones: the list takes
+# this many of each, so the pictures aren't pushed out of it.
+LIST_PLAIN = 20
+LIST_PICTURED = 20
+LIST_MAX = LIST_PLAIN + LIST_PICTURED
 FEATURED_FIELDS = HEADLINE_FIELDS + ("summary", "image")
 
 
@@ -334,8 +357,54 @@ def _google(lang):
     return _fetch_cached(feed_url(lang), parse_feed, f"News feed ({lang})")
 
 
-def _bing(lang):
-    return _fetch_cached(featured_url(lang), parse_bing, f"Bing news feed ({lang})")
+def _bing(lang, query=None):
+    label = f"Bing news feed ({lang}{', ' + query if query else ''})"
+    return _fetch_cached(featured_url(lang, query), parse_bing, label)
+
+
+def _picture_queries(lang):
+    value = {
+        "en": settings.NEWS_PICTURE_QUERIES_EN,
+        "kk": settings.NEWS_PICTURE_QUERIES_KK,
+        "ru": settings.NEWS_PICTURE_QUERIES,
+    }[lang]
+    return [q.strip() for q in value.split(",") if q.strip()]
+
+
+def _with_pictures(answer, lang):
+    """The list with recent Bing headlines that have a picture mixed in, newest first.
+    Google's feed has no pictures; these give the list previews. Each item gets a small
+    160x160 preview, or None."""
+    queries = _picture_queries(lang)
+    feeds = []
+    if queries:
+        with ThreadPoolExecutor(max_workers=len(queries)) as pool:
+            feeds = list(pool.map(lambda q: _bing(lang, q), queries))
+    now = timezone.now()
+    items = [
+        {**item, "image": small_thumbnail(item.get("image"))}
+        for item in answer["items"][:LIST_PLAIN]
+    ]
+    have = {item["id"] for item in items}
+    added = 0
+    for feed in feeds:
+        for item in feed["items"]:
+            if item["id"] in have or not item.get("image") or not item.get("published_at"):
+                continue
+            if now - datetime.fromisoformat(item["published_at"]) > LIST_MAX_AGE:
+                continue
+            if added >= LIST_PICTURED:
+                break
+            added += 1
+            have.add(item["id"])
+            items.append({**item, "image": small_thumbnail(item["image"])})
+    oldest = "0"
+    items.sort(key=lambda i: i.get("published_at") or oldest, reverse=True)
+    return {
+        **answer,
+        "items": _pick(items[:LIST_MAX], LIST_FIELDS),
+        "available": answer["available"] or any(feed["available"] for feed in feeds),
+    }
 
 
 def _pick(items, fields):
@@ -358,12 +427,19 @@ def _answer(lang, items, *feeds):
 
 
 def get_headlines(lang="ru"):
-    """The headline list in `lang`. Kazakh is topped up with Russian when there are few
-    Kazakh headlines; English falls back to Russian when its feed is unavailable."""
+    """The headline list in `lang`, with pictured Bing headlines mixed in (see
+    _with_pictures)."""
     lang = news_language(lang)
+    return _with_pictures(_plain_headlines(lang), lang)
+
+
+def _plain_headlines(lang):
+    """Kazakh is topped up with Russian when there are few Kazakh headlines; English falls
+    back to Russian when its feed is unavailable."""
     if lang == "kk":
         own = _bing("kk")
-        items = _pick(own["items"], HEADLINE_FIELDS)
+        # Bing's Kazakh items keep their pictures.
+        items = _pick(own["items"], ("image",) + HEADLINE_FIELDS)
         if len(items) >= MIN_LIST:
             return _answer(lang, items, own)
         russian = _google(FALLBACK_LANG)
@@ -405,27 +481,92 @@ def get_featured(lang="ru"):
     return _answer(lang, _top_up(items, more, MAX_FEATURED), own, russian)
 
 
-# Yahoo Finance headlines (Markets page) ---------------------------------------------
+# Yahoo Finance headlines (world markets) -------------------------------------------
 
-YAHOO_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline"
+YAHOO_SEARCH_URL = "https://query1.finance.yahoo.com/v1/finance/search"
 YAHOO_SOURCE = "Yahoo Finance"
+# Previews are Yahoo's own 140x140 thumbnails; pictures from any other host are dropped.
+YAHOO_THUMB_HOST = "s.yimg.com"
+YAHOO_THUMB_TAG = "140x140"
+YAHOO_PER_QUERY = 10
 
 
-def yahoo_url():
-    params = {"s": settings.NEWS_YAHOO_SYMBOLS, "region": "US", "lang": "en-US"}
-    return f"{YAHOO_URL}?{urlencode(params)}"
+def yahoo_search_url(query):
+    params = {"q": query, "newsCount": YAHOO_PER_QUERY, "quotesCount": 0}
+    return f"{YAHOO_SEARCH_URL}?{urlencode(params)}"
 
 
-def parse_yahoo(data):
-    """Yahoo's RSS has no <source>: every headline is credited to Yahoo Finance."""
-    items = parse_feed(data)
-    for item in items:
-        item["source"] = item["source"] or YAHOO_SOURCE
+def yahoo_thumbnail(thumbnail):
+    """The 140x140 preview on s.yimg.com, over https; None when there is none."""
+    resolutions = (thumbnail or {}).get("resolutions") if isinstance(thumbnail, dict) else None
+    for picture in resolutions or []:
+        if not isinstance(picture, dict) or picture.get("tag") != YAHOO_THUMB_TAG:
+            continue
+        url = str(picture.get("url") or "").strip()
+        parts = urlsplit(url)
+        if is_web_link(url) and parts.scheme == "https" and parts.hostname == YAHOO_THUMB_HOST:
+            return url
+    return None
+
+
+def parse_yahoo_search(data):
+    """Yahoo search JSON -> headlines with publisher, time, link and a preview if any."""
+    body = json.loads(data)
+    news = body.get("news") if isinstance(body, dict) else None
+    if not isinstance(news, list):
+        raise ValueError("no news in Yahoo's answer")
+    items = []
+    for entry in news:
+        if not isinstance(entry, dict):
+            continue
+        url = str(entry.get("link") or "").strip()
+        title = clean_text(str(entry.get("title") or ""))
+        if not (is_web_link(url) and title):
+            continue
+        stamp = entry.get("providerPublishTime")
+        published = (
+            datetime.fromtimestamp(stamp, UTC).isoformat()
+            if isinstance(stamp, int) and stamp > 0
+            else None
+        )
+        items.append(
+            {
+                "id": hashlib.sha256(url.encode()).hexdigest()[:16],
+                "title": title[:300],
+                "source": clean_text(str(entry.get("publisher") or ""))[:80] or YAHOO_SOURCE,
+                "published_at": published,
+                "url": url,
+                "lang": text_language(title),
+                "image": yahoo_thumbnail(entry.get("thumbnail")),
+            }
+        )
     return items
 
 
+YAHOO_FIELDS = HEADLINE_FIELDS + ("image",)
+
+
 def get_yahoo_headlines():
-    """Market headlines from Yahoo Finance for the tickers in NEWS_YAHOO_SYMBOLS. They are
-    in English whatever the app language: Yahoo has no Kazakh or Russian edition."""
-    feed = _fetch_cached(yahoo_url(), parse_yahoo, "Yahoo Finance news feed")
-    return _answer("en", _pick(feed["items"], HEADLINE_FIELDS), feed)
+    """World market headlines from Yahoo Finance for the searches in NEWS_YAHOO_QUERIES,
+    merged, newest first. In English whatever the app language: Yahoo has no Kazakh or
+    Russian edition. Each search is cached on its own, so one failing doesn't empty all."""
+    queries = [q.strip() for q in settings.NEWS_YAHOO_QUERIES.split(",") if q.strip()]
+    if not queries:
+        return _answer("en", [], {"available": False, "fetched_at": timezone.now().isoformat()})
+    with ThreadPoolExecutor(max_workers=len(queries)) as pool:
+        feeds = list(
+            pool.map(
+                lambda q: _fetch_cached(
+                    yahoo_search_url(q), parse_yahoo_search, f"Yahoo Finance news ({q})"
+                ),
+                queries,
+            )
+        )
+    items, seen = [], set()
+    for feed in feeds:
+        for item in feed["items"]:
+            if item["id"] not in seen:
+                seen.add(item["id"])
+                items.append(item)
+    items.sort(key=lambda i: i["published_at"] or "", reverse=True)
+    return _answer("en", _pick(items[:MAX_ITEMS], YAHOO_FIELDS), *feeds)

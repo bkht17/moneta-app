@@ -8,6 +8,7 @@ from django.utils import translation
 
 from .feed import (
     MAX_FEATURED,
+    LIST_MAX,
     MAX_ITEMS,
     get_featured,
     get_headlines,
@@ -27,6 +28,22 @@ class NewsItemSerializer(serializers.Serializer):
     lang = serializers.ChoiceField(
         ["en", "kk", "ru"], help_text="Language the headline is written in."
     )
+    image = serializers.URLField(
+        allow_null=True, required=False, help_text="Small preview, or null when there is none."
+    )
+
+
+class YahooItemSerializer(NewsItemSerializer):
+    image = serializers.URLField(
+        allow_null=True, help_text="Preview on s.yimg.com, 140x140; null when there is none."
+    )
+
+
+class YahooNewsSerializer(serializers.Serializer):
+    items = YahooItemSerializer(many=True)
+    available = serializers.BooleanField()
+    fetched_at = serializers.DateTimeField()
+    lang = serializers.ChoiceField(["en"])
 
 
 class NewsSerializer(serializers.Serializer):
@@ -69,7 +86,7 @@ class NewsView(APIView):
             OpenApiParameter(
                 "limit",
                 OpenApiTypes.INT,
-                description=f"Headlines to return, 1–{MAX_ITEMS} (default "
+                description=f"Headlines to return, 1–{LIST_MAX} (default "
                 f"{DEFAULT_LIMIT}).",
             )
         ],
@@ -77,7 +94,7 @@ class NewsView(APIView):
     )
     def get(self, request):
         news = get_headlines(_lang(request))
-        limit = _limit(request.query_params.get("limit", DEFAULT_LIMIT))
+        limit = _limit(request.query_params.get("limit", DEFAULT_LIMIT), most=LIST_MAX)
         return Response({**news, "items": news["items"][:limit]})
 
 
@@ -121,7 +138,7 @@ class YahooNewsView(APIView):
                 f"{DEFAULT_LIMIT}).",
             )
         ],
-        responses=NewsSerializer,
+        responses=YahooNewsSerializer,
     )
     def get(self, request):
         news = get_yahoo_headlines()

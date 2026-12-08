@@ -205,7 +205,7 @@ export function useSetOwnTransfer(reviewId: string) {
 export function useNews() {
   return useQuery({
     queryKey: keys.news(getLang()),
-    queryFn: async () => (await api.get<News>("/news/", { params: { limit: 30 } })).data,
+    queryFn: async () => (await api.get<News>("/news/", { params: { limit: 40 } })).data,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
     retry: 1,
@@ -224,10 +224,11 @@ export function useFeaturedNews() {
 }
 
 /** Market news from Yahoo Finance, in English whatever the app language. */
-export function useYahooNews() {
+export function useYahooNews(enabled = true) {
   return useQuery({
     queryKey: keys.yahooNews,
-    queryFn: async () => (await api.get<News>("/news/yahoo/", { params: { limit: 12 } })).data,
+    queryFn: async () => (await api.get<News>("/news/yahoo/", { params: { limit: 20 } })).data,
+    enabled,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
     retry: 1,

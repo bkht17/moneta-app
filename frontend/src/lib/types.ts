@@ -169,6 +169,8 @@ export interface NewsItem {
   url: string;
   /** Language the headline is written in; Kazakh lists are topped up with Russian. */
   lang: NewsLang;
+  /** World market headlines (Yahoo Finance): a 140×140 preview on s.yimg.com, if any. */
+  image?: string | null;
 }
 
 /** A recent headline with a picture and a one-line summary, for the Overview. */

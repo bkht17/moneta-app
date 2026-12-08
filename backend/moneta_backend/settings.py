@@ -184,11 +184,21 @@ NEWS_FEATURED_QUERY_EN = os.getenv(
     "NEWS_FEATURED_QUERY_EN", "Kazakhstan National Bank tenge"
 )
 NEWS_FEATURED_QUERY_KK = os.getenv("NEWS_FEATURED_QUERY_KK", "Ұлттық банк теңге")
+# Bing searches whose recent pictured headlines are mixed into the headline list, so it
+# has previews (Google's feed has no pictures). Comma-separated; empty turns it off.
+NEWS_PICTURE_QUERIES = os.getenv(
+    "NEWS_PICTURE_QUERIES",
+    "курс тенге,инфляция Казахстан,депозиты Казахстан,Нацбанк Казахстан,золото Казахстан",
+)
+NEWS_PICTURE_QUERIES_EN = os.getenv(
+    "NEWS_PICTURE_QUERIES_EN", "Kazakhstan tenge,Kazakhstan inflation,Kazakhstan economy"
+)
+NEWS_PICTURE_QUERIES_KK = os.getenv("NEWS_PICTURE_QUERIES_KK", "теңге,инфляция,депозит")
 NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")
 NEWS_CACHE_SECONDS = int(os.getenv("NEWS_CACHE_SECONDS", "1800"))
 NEWS_TIMEOUT_SECONDS = float(os.getenv("NEWS_TIMEOUT_SECONDS", "5"))
-# Yahoo Finance headlines on the Markets page, for these tickers (English only).
-NEWS_YAHOO_SYMBOLS = os.getenv("NEWS_YAHOO_SYMBOLS", "KSPI,HSBK.IL,BTC-USD,^GSPC,GC=F")
+# Yahoo Finance world market headlines (English only): searches, tickers or words.
+NEWS_YAHOO_QUERIES = os.getenv("NEWS_YAHOO_QUERIES", "^GSPC,bitcoin,gold,KSPI")
 
 # Markets page: prices from Yahoo Finance's public chart endpoint (no key), cached.
 MARKETS_CACHE_SECONDS = int(os.getenv("MARKETS_CACHE_SECONDS", "600"))

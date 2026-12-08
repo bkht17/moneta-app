@@ -1,6 +1,7 @@
 """GET /api/news/ with the feed download mocked: no real network calls."""
 
 import io
+import json
 import socket
 from unittest import mock
 from urllib.error import URLError
@@ -88,7 +89,9 @@ class TestNewsEndpoint:
             "Курс тенге на 3 декабря",
         ]
         first = body["items"][0]
-        assert set(first) == {"id", "title", "source", "published_at", "url", "lang"}
+        assert set(first) == {"id", "title", "source", "published_at", "url", "lang", "image"}
+        # Google's feed has no pictures.
+        assert first["image"] is None
         assert first["lang"] == "ru"
         assert body["lang"] == "ru"
         assert first["source"] == "Zakon.kz"
@@ -268,39 +271,89 @@ class TestSanitising:
         assert len(items) == 1
 
 
-YAHOO_FEED = """<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>Yahoo! Finance</title>
-<item>
-  <title>Bitcoin climbs as traders weigh rate cuts</title>
-  <link>https://finance.yahoo.com/news/bitcoin-climbs.html</link>
-  <pubDate>Wed, 02 Dec 2026 10:00:00 +0000</pubDate>
-  <description>Full article text that must not be passed on.</description>
-</item>
-<item>
-  <title>Kaspi.kz reports quarterly results</title>
-  <link>https://finance.yahoo.com/news/kaspi.html</link>
-  <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
-</item>
-</channel></rss>
-"""
+def yahoo_answer(*entries):
+    return json.dumps({"news": list(entries)}).encode()
+
+
+def yahoo_entry(title, link, publisher="Reuters", stamp=1796730000, thumb=None):
+    entry = {"title": title, "link": link, "publisher": publisher, "providerPublishTime": stamp}
+    if thumb:
+        entry["thumbnail"] = {
+            "resolutions": [
+                {"url": "https://media.zenfs.com/big.jpg", "tag": "original", "width": 4000},
+                {"url": thumb, "tag": "140x140", "width": 140},
+            ]
+        }
+    return entry
 
 
 class TestYahooNews:
-    @override_settings(NEWS_YAHOO_SYMBOLS="KSPI,BTC-USD")
-    def test_market_headlines_in_english_credited_to_yahoo(self, client):
-        with respond(YAHOO_FEED) as opened:
-            response = client.get("/api/news/yahoo/?limit=1")
+    @override_settings(NEWS_YAHOO_QUERIES="^GSPC, gold")
+    def test_merges_searches_newest_first_with_previews(self, client):
+        answers = {
+            "%5EGSPC": yahoo_answer(
+                yahoo_entry(
+                    "Stocks edge higher",
+                    "https://finance.yahoo.com/news/stocks.html",
+                    stamp=1796730000,
+                    thumb="https://s.yimg.com/lo/mysterio/api/ABC/140x140.jpg",
+                ),
+                # Not on Yahoo's image host: shown without a picture.
+                yahoo_entry(
+                    "Fed holds rates",
+                    "https://finance.yahoo.com/news/fed.html",
+                    publisher="",
+                    stamp=1796720000,
+                    thumb="https://evil.example/pixel.gif",
+                ),
+            ),
+            "gold": yahoo_answer(
+                yahoo_entry(
+                    "Gold near record", "https://finance.yahoo.com/news/gold.html", stamp=1796740000
+                ),
+                # The same story found by both searches is listed once.
+                yahoo_entry("Stocks edge higher", "https://finance.yahoo.com/news/stocks.html"),
+                {"title": "No link"},
+            ),
+        }
+
+        def opened(request, timeout):
+            query = request.full_url.split("q=")[1].split("&")[0]
+            return io.BytesIO(answers[query])
+
+        with mock.patch.object(feed.OPENER, "open", side_effect=opened):
+            response = client.get("/api/news/yahoo/")
 
         assert response.status_code == 200
         body = response.json()
         assert body["available"] is True
         # English whatever the app language: Yahoo has no Russian or Kazakh edition.
         assert body["lang"] == "en"
-        assert [i["title"] for i in body["items"]] == ["Kaspi.kz reports quarterly results"]
-        assert body["items"][0]["source"] == "Yahoo Finance"
-        assert "Full article text" not in response.content.decode()
-        url = opened.call_args.args[0].full_url
-        assert url.startswith("https://feeds.finance.yahoo.com/rss/2.0/headline?s=KSPI%2CBTC-USD")
+        assert [i["title"] for i in body["items"]] == [
+            "Gold near record",
+            "Stocks edge higher",
+            "Fed holds rates",
+        ]
+        gold, stocks, fed = body["items"]
+        assert gold["image"] is None
+        assert stocks["image"] == "https://s.yimg.com/lo/mysterio/api/ABC/140x140.jpg"
+        assert fed["image"] is None
+        assert stocks["source"] == "Reuters"
+        assert fed["source"] == "Yahoo Finance"
+        assert gold["published_at"].startswith("2026-")
+
+    @override_settings(NEWS_YAHOO_QUERIES="^GSPC,gold")
+    def test_one_failing_search_leaves_the_other(self, client):
+        def opened(request, timeout):
+            if "q=gold" in request.full_url:
+                raise URLError("down")
+            stocks = yahoo_entry("Stocks", "https://finance.yahoo.com/s.html")
+            return io.BytesIO(yahoo_answer(stocks))
+
+        with mock.patch.object(feed.OPENER, "open", side_effect=opened):
+            body = client.get("/api/news/yahoo/?limit=5").json()
+        assert body["available"] is True
+        assert [i["title"] for i in body["items"]] == ["Stocks"]
 
     def test_unavailable_when_yahoo_does_not_answer(self, client):
         with mock.patch.object(feed.OPENER, "open", side_effect=URLError("down")):

@@ -430,6 +430,9 @@ export const ru: Record<MessageKey, string> = {
   "check.done": "Готово",
   "check.missing": "Не хватает",
   // Markets (Yahoo Finance)
+  "news.feed.kz": "Казахстан",
+  "news.feed.world": "Мировые рынки",
+  "news.feedLabel": "Лента новостей",
   "menu.markets": "Рынки",
   "markets.title": "Рынки",
   "markets.loading": "Загружаем котировки",

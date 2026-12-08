@@ -133,6 +133,15 @@ describe("withoutRepeats", () => {
     ]);
   });
 
+  it("keeps the headline with a picture and the list's order", () => {
+    const items = [
+      { title: "Нацбанк выпустит коллекционные монеты к 35-летию Независимости" },
+      { title: "Курс тенге на 8 декабря" },
+      { title: "Нацбанк выпускает коллекционные монеты к 35-летию Независимости", image: "https://x/1" },
+    ];
+    expect(withoutRepeats(items).map((i) => i.title)).toEqual([items[1].title, items[2].title]);
+  });
+
   it("leaves out stories already shown in the picture cards", () => {
     const shown = [h("Нацбанк выпускает в обращение коллекционные монеты к 35-летию Независимости")];
     const items = [h("Нацбанк выпустит коллекционные монеты к 35-летию Независимости Казахстана"), h("Курс тенге на 8 декабря")];

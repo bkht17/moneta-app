@@ -115,16 +115,25 @@ function stems(title: string) {
  * stems match and they make up 70% of the shorter one. `alreadyShown` are headlines shown
  * elsewhere on the page (the picture cards), so the list doesn't repeat them either.
  */
-export function withoutRepeats<T extends { title: string }>(items: T[], alreadyShown: { title: string }[] = []) {
+export function withoutRepeats<T extends { title: string; image?: string | null }>(
+  items: T[],
+  alreadyShown: { title: string }[] = [],
+) {
   const kept: Set<string>[] = alreadyShown.map((i) => stems(i.title));
-  return items.filter((item) => {
-    const own = stems(item.title);
-    const repeat = kept.some((other) => {
-      let shared = 0;
-      for (const s of own) if (other.has(s)) shared += 1;
-      return shared >= 3 && shared >= 0.7 * Math.min(own.size, other.size);
-    });
-    if (!repeat) kept.push(own);
-    return !repeat;
-  });
+  // Of one story's headlines, the one with a picture is kept; the list keeps its order.
+  const pictured = items.filter((item) => item.image);
+  const plain = items.filter((item) => !item.image);
+  const keep = new Set(
+    [...pictured, ...plain].filter((item) => {
+      const own = stems(item.title);
+      const repeat = kept.some((other) => {
+        let shared = 0;
+        for (const s of own) if (other.has(s)) shared += 1;
+        return shared >= 3 && shared >= 0.7 * Math.min(own.size, other.size);
+      });
+      if (!repeat) kept.push(own);
+      return !repeat;
+    }),
+  );
+  return items.filter((item) => keep.has(item));
 }

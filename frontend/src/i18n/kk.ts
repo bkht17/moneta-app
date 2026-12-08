@@ -431,6 +431,9 @@ export const kk: Record<MessageKey, string> = {
   "check.done": "Дайын",
   "check.missing": "Жоқ",
   // Markets (Yahoo Finance)
+  "news.feed.kz": "Қазақстан",
+  "news.feed.world": "Әлемдік нарықтар",
+  "news.feedLabel": "Жаңалықтар таспасы",
   "menu.markets": "Нарықтар",
   "markets.title": "Нарықтар",
   "markets.loading": "Бағалар жүктелуде",

@@ -127,7 +127,8 @@ cp .env.example .env
 | `NEWS_FEATURED_QUERY`, `NEWS_FEATURED_QUERY_EN`, `NEWS_FEATURED_QUERY_KK` | `Нацбанк Казахстан`, `Kazakhstan National Bank tenge`, `Ұлттық банк теңге` | Bing News search queries for the overview cards (and the Kazakh list); plain words only (Bing's RSS returns nothing for `OR` or quotes) |
 | `NEWS_COUNTRY` | `KZ` | Country for the Russian Google News edition and the Bing searches |
 | `NEWS_CACHE_SECONDS`, `NEWS_TIMEOUT_SECONDS` | `1800`, `5` | How long headlines are cached and how long to wait for the feed |
-| `NEWS_YAHOO_SYMBOLS` | `KSPI,HSBK.IL,BTC-USD,^GSPC,GC=F` | Tickers whose Yahoo Finance headlines are shown on the Markets page |
+| `NEWS_PICTURE_QUERIES`, `NEWS_PICTURE_QUERIES_EN`, `NEWS_PICTURE_QUERIES_KK` | `курс тенге,инфляция Казахстан,…` | Bing News searches whose recent headlines with a picture are mixed into the headline list, so it has previews; empty turns it off |
+| `NEWS_YAHOO_QUERIES` | `^GSPC,bitcoin,gold,KSPI` | Yahoo Finance news searches (tickers or words) merged into the world markets feed |
 | `MARKETS_CACHE_SECONDS`, `MARKETS_TIMEOUT_SECONDS` | `600`, `5` | How long Yahoo Finance prices are cached and how long to wait for Yahoo |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `moneta` | Used by the Docker Compose database |
 | `SEED_DEMO` | `true` | `docker compose up` creates the [demo account](#demo-account) on first start; `false` skips it |

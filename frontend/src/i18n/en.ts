@@ -427,6 +427,9 @@ export const en = {
   "check.done": "Done",
   "check.missing": "Missing",
   // Markets (Yahoo Finance)
+  "news.feed.kz": "Kazakhstan",
+  "news.feed.world": "World markets",
+  "news.feedLabel": "News feed",
   "menu.markets": "Markets",
   "markets.title": "Markets",
   "markets.loading": "Loading prices",
