@@ -191,7 +191,8 @@ NEWS_PICTURE_QUERIES = os.getenv(
     "курс тенге,инфляция Казахстан,депозиты Казахстан,Нацбанк Казахстан,золото Казахстан",
 )
 NEWS_PICTURE_QUERIES_EN = os.getenv(
-    "NEWS_PICTURE_QUERIES_EN", "Kazakhstan tenge,Kazakhstan inflation,Kazakhstan economy"
+    "NEWS_PICTURE_QUERIES_EN",
+    "Kazakhstan tenge,Kazakhstan inflation,Kazakhstan economy",
 )
 NEWS_PICTURE_QUERIES_KK = os.getenv("NEWS_PICTURE_QUERIES_KK", "теңге,инфляция,депозит")
 NEWS_COUNTRY = os.getenv("NEWS_COUNTRY", "KZ")

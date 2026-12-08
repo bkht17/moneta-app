@@ -389,7 +389,11 @@ def _with_pictures(answer, lang):
     added = 0
     for feed in feeds:
         for item in feed["items"]:
-            if item["id"] in have or not item.get("image") or not item.get("published_at"):
+            if (
+                item["id"] in have
+                or not item.get("image")
+                or not item.get("published_at")
+            ):
                 continue
             if now - datetime.fromisoformat(item["published_at"]) > LIST_MAX_AGE:
                 continue
@@ -498,13 +502,19 @@ def yahoo_search_url(query):
 
 def yahoo_thumbnail(thumbnail):
     """The 140x140 preview on s.yimg.com, over https; None when there is none."""
-    resolutions = (thumbnail or {}).get("resolutions") if isinstance(thumbnail, dict) else None
+    resolutions = (
+        (thumbnail or {}).get("resolutions") if isinstance(thumbnail, dict) else None
+    )
     for picture in resolutions or []:
         if not isinstance(picture, dict) or picture.get("tag") != YAHOO_THUMB_TAG:
             continue
         url = str(picture.get("url") or "").strip()
         parts = urlsplit(url)
-        if is_web_link(url) and parts.scheme == "https" and parts.hostname == YAHOO_THUMB_HOST:
+        if (
+            is_web_link(url)
+            and parts.scheme == "https"
+            and parts.hostname == YAHOO_THUMB_HOST
+        ):
             return url
     return None
 
@@ -533,7 +543,8 @@ def parse_yahoo_search(data):
             {
                 "id": hashlib.sha256(url.encode()).hexdigest()[:16],
                 "title": title[:300],
-                "source": clean_text(str(entry.get("publisher") or ""))[:80] or YAHOO_SOURCE,
+                "source": clean_text(str(entry.get("publisher") or ""))[:80]
+                or YAHOO_SOURCE,
                 "published_at": published,
                 "url": url,
                 "lang": text_language(title),
@@ -549,10 +560,13 @@ YAHOO_FIELDS = HEADLINE_FIELDS + ("image",)
 def get_yahoo_headlines():
     """World market headlines from Yahoo Finance for the searches in NEWS_YAHOO_QUERIES,
     merged, newest first. In English whatever the app language: Yahoo has no Kazakh or
-    Russian edition. Each search is cached on its own, so one failing doesn't empty all."""
+    Russian edition. Each search is cached on its own, so one failing doesn't empty all.
+    """
     queries = [q.strip() for q in settings.NEWS_YAHOO_QUERIES.split(",") if q.strip()]
     if not queries:
-        return _answer("en", [], {"available": False, "fetched_at": timezone.now().isoformat()})
+        return _answer(
+            "en", [], {"available": False, "fetched_at": timezone.now().isoformat()}
+        )
     with ThreadPoolExecutor(max_workers=len(queries)) as pool:
         feeds = list(
             pool.map(

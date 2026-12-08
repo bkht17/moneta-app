@@ -77,7 +77,9 @@ GROUPS = [
         ],
     ),
 ]
-INSTRUMENTS = {item["id"]: {**item, "group": group} for group, items in GROUPS for item in items}
+INSTRUMENTS = {
+    item["id"]: {**item, "group": group} for group, items in GROUPS for item in items
+}
 
 # Range -> Yahoo interval. Hourly for a week, daily up to a year, weekly beyond.
 RANGES = {"5d": "1h", "1mo": "1d", "6mo": "1d", "1y": "1d", "5y": "1wk"}
@@ -96,7 +98,9 @@ def _download(symbol, range_, interval):
     query = urlencode({"range": range_, "interval": interval})
     url = f"{CHART_URL}{quote(symbol, safe='')}?{query}"
     request = Request(url, headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=settings.MARKETS_TIMEOUT_SECONDS) as response:  # noqa: S310
+    with urlopen(
+        request, timeout=settings.MARKETS_TIMEOUT_SECONDS
+    ) as response:  # noqa: S310
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("chart answer is larger than expected")
@@ -113,7 +117,9 @@ def parse_chart(data):
     chart = result[0]
     meta = chart.get("meta") or {}
     stamps = chart.get("timestamp") or []
-    closes = (((chart.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    closes = (((chart.get("indicators") or {}).get("quote") or [{}])[0]).get(
+        "close"
+    ) or []
     points = []
     for stamp, close in zip(stamps, closes, strict=False):
         if not (isinstance(stamp, int) and isinstance(close, (int, float))):
@@ -137,7 +143,11 @@ def _divide(top, bottom):
     """top ÷ bottom, point by point on the timestamps both have (USD/KZT ÷ USD/RUB)."""
     divisors = dict(bottom["points"])
     points = [(t, v / divisors[t]) for t, v in top["points"] if divisors.get(t)]
-    return {"currency": "KZT", "price": top["price"] / bottom["price"], "points": points}
+    return {
+        "currency": "KZT",
+        "price": top["price"] / bottom["price"],
+        "points": points,
+    }
 
 
 def _series(instrument, range_, fetch):
@@ -189,7 +199,11 @@ def _cached(key, build, seconds):
         # A recent failure is remembered as a marker, so Yahoo isn't asked on every load.
         return None if found.get("unavailable") else found
     try:
-        result = {**build(), "available": True, "fetched_at": timezone.now().isoformat()}
+        result = {
+            **build(),
+            "available": True,
+            "fetched_at": timezone.now().isoformat(),
+        }
     except (*FETCH_ERRORS, MarketsUnavailable) as exc:
         logger.warning("markets unavailable (%s): %s", key, exc)
         last = cache.get(key + ":last")
@@ -216,7 +230,11 @@ def get_overview():
         symbols.discard(None)
         with ThreadPoolExecutor(max_workers=8) as pool:
             results = dict(
-                zip(symbols, pool.map(lambda s: _safe_fetch(s, SPARK_RANGE), symbols), strict=True)
+                zip(
+                    symbols,
+                    pool.map(lambda s: _safe_fetch(s, SPARK_RANGE), symbols),
+                    strict=True,
+                )
             )
         downloads = {s: r for s, r in results.items() if r is not None}
         if USD_KZT not in downloads:
@@ -236,7 +254,10 @@ def get_overview():
             groups.append({"id": group, "items": rows})
         return {"usd_kzt": _round(usd_kzt), "groups": groups}
 
-    return _cached("markets:overview", build, settings.MARKETS_CACHE_SECONDS) or _unavailable()
+    return (
+        _cached("markets:overview", build, settings.MARKETS_CACHE_SECONDS)
+        or _unavailable()
+    )
 
 
 def _safe_fetch(symbol, range_):

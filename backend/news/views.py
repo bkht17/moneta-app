@@ -29,13 +29,16 @@ class NewsItemSerializer(serializers.Serializer):
         ["en", "kk", "ru"], help_text="Language the headline is written in."
     )
     image = serializers.URLField(
-        allow_null=True, required=False, help_text="Small preview, or null when there is none."
+        allow_null=True,
+        required=False,
+        help_text="Small preview, or null when there is none.",
     )
 
 
 class YahooItemSerializer(NewsItemSerializer):
     image = serializers.URLField(
-        allow_null=True, help_text="Preview on s.yimg.com, 140x140; null when there is none."
+        allow_null=True,
+        help_text="Preview on s.yimg.com, 140x140; null when there is none.",
     )
 
 

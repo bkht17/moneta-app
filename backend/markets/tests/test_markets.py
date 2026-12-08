@@ -61,7 +61,9 @@ def clear_cache():
 @pytest.fixture
 def api(db):
     client = APIClient()
-    client.force_authenticate(User.objects.create_user("m@example.test", "a-pass-12345"))
+    client.force_authenticate(
+        User.objects.create_user("m@example.test", "a-pass-12345")
+    )
     return client
 
 
@@ -73,7 +75,9 @@ def test_parse_chart_drops_missing_and_bad_closes():
 
 def test_parse_chart_without_result_is_an_error():
     with pytest.raises(ValueError):
-        yahoo.parse_chart(b'{"chart": {"result": null, "error": {"code": "Not Found"}}}')
+        yahoo.parse_chart(
+            b'{"chart": {"result": null, "error": {"code": "Not Found"}}}'
+        )
 
 
 def test_overview_groups_prices_changes_and_tenge_values(api):

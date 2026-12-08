@@ -89,7 +89,15 @@ class TestNewsEndpoint:
             "Курс тенге на 3 декабря",
         ]
         first = body["items"][0]
-        assert set(first) == {"id", "title", "source", "published_at", "url", "lang", "image"}
+        assert set(first) == {
+            "id",
+            "title",
+            "source",
+            "published_at",
+            "url",
+            "lang",
+            "image",
+        }
         # Google's feed has no pictures.
         assert first["image"] is None
         assert first["lang"] == "ru"
@@ -276,11 +284,20 @@ def yahoo_answer(*entries):
 
 
 def yahoo_entry(title, link, publisher="Reuters", stamp=1796730000, thumb=None):
-    entry = {"title": title, "link": link, "publisher": publisher, "providerPublishTime": stamp}
+    entry = {
+        "title": title,
+        "link": link,
+        "publisher": publisher,
+        "providerPublishTime": stamp,
+    }
     if thumb:
         entry["thumbnail"] = {
             "resolutions": [
-                {"url": "https://media.zenfs.com/big.jpg", "tag": "original", "width": 4000},
+                {
+                    "url": "https://media.zenfs.com/big.jpg",
+                    "tag": "original",
+                    "width": 4000,
+                },
                 {"url": thumb, "tag": "140x140", "width": 140},
             ]
         }
@@ -309,10 +326,14 @@ class TestYahooNews:
             ),
             "gold": yahoo_answer(
                 yahoo_entry(
-                    "Gold near record", "https://finance.yahoo.com/news/gold.html", stamp=1796740000
+                    "Gold near record",
+                    "https://finance.yahoo.com/news/gold.html",
+                    stamp=1796740000,
                 ),
                 # The same story found by both searches is listed once.
-                yahoo_entry("Stocks edge higher", "https://finance.yahoo.com/news/stocks.html"),
+                yahoo_entry(
+                    "Stocks edge higher", "https://finance.yahoo.com/news/stocks.html"
+                ),
                 {"title": "No link"},
             ),
         }
