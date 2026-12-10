@@ -132,12 +132,15 @@ class Student:
             )
         if last_day >= 5:
             parent = self.rng.choice(PARENTS)
+            # Last-name initial, or the first letter for a one-word name.
+            parts = self.name.split()
+            initial = (parts[1] if len(parts) > 1 else parts[0] if parts else "X")[0]
             kaspi.append(
                 (
                     self.rng.randint(1, min(5, last_day)),
                     round_to(self.rng.uniform(30000, 90000), 1000),
                     "Перевод",
-                    f"{parent} {self.name.split()[1][0]}.",
+                    f"{parent} {initial}.",
                 )
             )
 
@@ -279,6 +282,76 @@ def months_to_seed(today):
     return months
 
 
+def answer_flag(flag):
+    """What the student would say: only the Kaspi -> Halyk move is their own."""
+    if flag.type == ReviewFlag.Type.POSSIBLE_DUPLICATE:
+        return ReviewFlag.Resolution.KEEP_BOTH
+    if "halyk" in flag.first.description.lower():
+        return ReviewFlag.Resolution.OWN_TRANSFER
+    return ReviewFlag.Resolution.NOT_OWN_TRANSFER
+
+
+def ensure_accounts(user, student):
+    """Reuse the user's own Kaspi/Halyk accounts or create them from the profile."""
+    kaspi = user.accounts.filter(bank="kaspi").first() or BankAccount.objects.create(
+        user=user, bank="kaspi", label="Kaspi Gold", last4=student.kaspi_last4
+    )
+    halyk = None
+    if student.has_halyk:
+        halyk = user.accounts.filter(
+            bank="halyk"
+        ).first() or BankAccount.objects.create(
+            user=user, bank="halyk", label="Halyk card", last4=student.halyk_last4
+        )
+    return kaspi, halyk
+
+
+def seed_user(user, student, today, draft_current=False, skip_existing_months=False):
+    """Give an existing user the standard months of statements and finished reviews.
+
+    With skip_existing_months a month the user already has is left untouched, so this
+    is safe to re-run on a real account. Returns the number of months added.
+    """
+    kaspi, halyk = ensure_accounts(user, student)
+    accounts = [account for account in (kaspi, halyk) if account]
+    added = 0
+    for month, last_day in months_to_seed(today):
+        if skip_existing_months and Review.objects.filter(user=user, month=month):
+            continue
+        kaspi_rows, halyk_rows = student.month_rows(month, last_day)
+        review = Review.objects.create(
+            user=user, month=month, budget_kzt=Decimal(student.budget)
+        )
+        review.accounts.set(accounts)
+        stamp = month.strftime("%Y_%m")
+        bulk_import(
+            kaspi,
+            parse_lines(student.kaspi_lines(month, last_day, kaspi_rows)),
+            f"kaspi_gold_{stamp}.pdf",
+            review,
+        )
+        if halyk:
+            # A Halyk statement needs at least one row; a quiet month gets a coffee.
+            halyk_rows = halyk_rows or [(1, -1200, "Покупка", "Coffee Boom")]
+            bulk_import(
+                halyk,
+                parse_lines(student.halyk_lines(month, last_day, halyk_rows)),
+                f"halyk_card_{stamp}.pdf",
+                review,
+            )
+        added += 1
+
+        if month == today.replace(day=1) and draft_current:
+            continue
+        cash = round_to(student.rng.uniform(0, 15000), 500)
+        errors = submit(review, cash)
+        if errors:
+            raise CommandError(f"{user.email} {month:%Y-%m}: {errors}")
+        for flag in open_flags(review):
+            resolve(flag, answer_flag(flag))
+    return added
+
+
 class Command(BaseCommand):
     help = (
         "Create mock students student01..NN@moneta.test with several months of "
@@ -341,55 +414,4 @@ class Command(BaseCommand):
     @transaction.atomic
     def create_student(self, student, email, password, today):
         user = User.objects.create_user(email, password, full_name=student.name)
-        kaspi = BankAccount.objects.create(
-            user=user, bank="kaspi", label="Kaspi Gold", last4=student.kaspi_last4
-        )
-        accounts = [kaspi]
-        halyk = None
-        if student.has_halyk:
-            halyk = BankAccount.objects.create(
-                user=user, bank="halyk", label="Halyk card", last4=student.halyk_last4
-            )
-            accounts.append(halyk)
-
-        for month, last_day in months_to_seed(today):
-            kaspi_rows, halyk_rows = student.month_rows(month, last_day)
-            review = Review.objects.create(
-                user=user, month=month, budget_kzt=Decimal(student.budget)
-            )
-            review.accounts.set(accounts)
-            stamp = month.strftime("%Y_%m")
-            bulk_import(
-                kaspi,
-                parse_lines(student.kaspi_lines(month, last_day, kaspi_rows)),
-                f"kaspi_gold_{stamp}.pdf",
-                review,
-            )
-            if halyk:
-                # A Halyk statement needs at least one row; a quiet month gets a coffee.
-                halyk_rows = halyk_rows or [(1, -1200, "Покупка", "Coffee Boom")]
-                bulk_import(
-                    halyk,
-                    parse_lines(student.halyk_lines(month, last_day, halyk_rows)),
-                    f"halyk_card_{stamp}.pdf",
-                    review,
-                )
-
-            is_current = month == today.replace(day=1)
-            if is_current and student.n in DRAFT_CURRENT_MONTH:
-                continue
-            cash = round_to(student.rng.uniform(0, 15000), 500)
-            errors = submit(review, cash)
-            if errors:
-                raise CommandError(f"{email} {month:%Y-%m}: {errors}")
-            for flag in open_flags(review):
-                resolve(flag, self.answer(flag))
-
-    @staticmethod
-    def answer(flag):
-        """What the student would say: only the Kaspi -> Halyk move is their own."""
-        if flag.type == ReviewFlag.Type.POSSIBLE_DUPLICATE:
-            return ReviewFlag.Resolution.KEEP_BOTH
-        if "halyk" in flag.first.description.lower():
-            return ReviewFlag.Resolution.OWN_TRANSFER
-        return ReviewFlag.Resolution.NOT_OWN_TRANSFER
+        seed_user(user, student, today, draft_current=student.n in DRAFT_CURRENT_MONTH)

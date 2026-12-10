@@ -215,6 +215,22 @@ Without `--if-missing` existing mock accounts are deleted and created again. The
 build runs it with `--if-missing --skip-without-password`, so the accounts appear once
 `MOCK_PASSWORD` is set in the project and keep what was done in them afterwards.
 
+### Demo activity on real accounts
+
+`seed_activity` fills existing accounts (by email) with the same kind of data as the
+mock accounts, so a few genuine sign-ups look active for a demo. It never creates users
+and never changes passwords, each email gets different data (seeded from the email), and
+a month the account already has is skipped, so re-running is safe:
+
+```bash
+cd backend
+.venv/bin/python manage.py seed_activity --email someone@example.com
+```
+
+The Vercel build also runs it for the comma-separated emails in the `SEED_ACTIVITY_EMAILS`
+project variable (`--skip-if-empty`, so an unset variable is fine). Add an email there and
+redeploy to fill that account. `--draft-current` leaves the current month as a draft.
+
 ### Sample statements
 
 To try the upload step with PDF files, generate synthetic statements:
