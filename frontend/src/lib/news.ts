@@ -102,3 +102,38 @@ export function topicsIn(items: NewsItem[]): NewsTopic[] {
   const found = new Set(items.map((i) => newsTopic(i.title)));
   return NEWS_TOPICS.filter((topic) => found.has(topic));
 }
+
+/** Word stems of a headline: the first five letters of each word of four letters or more. */
+function stems(title: string) {
+  const words = title.toLocaleLowerCase().match(/\p{L}{4,}/gu) ?? [];
+  return new Set(words.map((w) => w.slice(0, 5)));
+}
+
+/**
+ * Drops headlines that repeat one already kept: many outlets run the same story ("Нацбанк
+ * выпустит монеты…" ten times). Two headlines are the same story when at least three word
+ * stems match and they make up 70% of the shorter one. `alreadyShown` are headlines shown
+ * elsewhere on the page (the picture cards), so the list doesn't repeat them either.
+ */
+export function withoutRepeats<T extends { title: string; image?: string | null }>(
+  items: T[],
+  alreadyShown: { title: string }[] = [],
+) {
+  const kept: Set<string>[] = alreadyShown.map((i) => stems(i.title));
+  // Of one story's headlines, the one with a picture is kept; the list keeps its order.
+  const pictured = items.filter((item) => item.image);
+  const plain = items.filter((item) => !item.image);
+  const keep = new Set(
+    [...pictured, ...plain].filter((item) => {
+      const own = stems(item.title);
+      const repeat = kept.some((other) => {
+        let shared = 0;
+        for (const s of own) if (other.has(s)) shared += 1;
+        return shared >= 3 && shared >= 0.7 * Math.min(own.size, other.size);
+      });
+      if (!repeat) kept.push(own);
+      return !repeat;
+    }),
+  );
+  return items.filter((item) => keep.has(item));
+}

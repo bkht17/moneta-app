@@ -5,6 +5,7 @@ import {
   LuHistory,
   LuLayoutDashboard,
   LuNewspaper,
+  LuTrendingUp,
   LuSettings,
 } from "react-icons/lu";
 
@@ -26,12 +27,15 @@ export const MENU: MenuItem[] = [
   { label: "menu.newReview", short: "menu.newShort", path: "/reviews/new", icon: LuFilePlus2 },
   { label: "menu.history", path: "/reviews", icon: LuHistory },
   ...(features.learn ? [{ label: "menu.learn" as const, path: "/learn", icon: LuGraduationCap }] : []),
+  ...(features.markets
+    ? [{ label: "menu.markets" as const, path: "/markets", icon: LuTrendingUp, overflow: true }]
+    : []),
   ...(features.news ? [{ label: "menu.news" as const, path: "/news", icon: LuNewspaper, overflow: true }] : []),
   { label: "menu.settings", path: "/settings", icon: LuSettings },
 ];
 
 /**
- * The phone tab bar holds at most five sections. News moves out of it when there would be
- * six; it stays in the sidebar and the ⌘K menu, and the overview and Learn link to it.
+ * The phone tab bar holds at most five sections. Markets and News move out of it when there
+ * would be more; they stay in the sidebar and the ⌘K menu, and the overview links to them.
  */
 export const TAB_BAR = MENU.length > 5 ? MENU.filter((item) => !item.overflow) : MENU;

@@ -1,8 +1,9 @@
 import NumberFlow from "@number-flow/react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { t, tRich } from "../../i18n";
 import { spentByAccount } from "../../lib/categories";
-import { formatDay, formatKzt, parseIsoDate } from "../../lib/format";
+import { formatDay, formatDayWithWeekday, formatKzt, parseIsoDate } from "../../lib/format";
 import { monthPace, type Pace } from "../../lib/pace";
 import type { Bank, Overview } from "../../lib/types";
 
@@ -177,15 +178,76 @@ function MonthRuler({
   }
   const highest = Math.max(...perDay, 1);
 
+  // Reading one day: the bar under the pointer, finger or arrow keys.
+  const days = p.daysInMonth;
+  const [active, setActive] = useState<number | null>(null);
+  const hideTimer = useRef(0);
+  const cumulative = perDay.reduce<number[]>((acc, v, i) => [...acc, (acc[i - 1] ?? 0) + v], []);
+  const norm = o.budget / days;
+  const dayIso = (i: number) => `${o.month.slice(0, 8)}${String(i + 1).padStart(2, "0")}`;
+
+  const pick = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const i = Math.floor(((e.clientX - box.left) / box.width) * days);
+    window.clearTimeout(hideTimer.current);
+    setActive(Math.min(days - 1, Math.max(0, i)));
+  };
+  // A mouse reads while it is over the bars; a finger keeps the card for a moment after lifting.
+  const release = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") setActive(null);
+    else hideTimer.current = window.setTimeout(() => setActive(null), 2500);
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      setActive((a) => Math.min(days - 1, Math.max(0, (a ?? p.asOfDay - 1) + step)));
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      setActive(e.key === "Home" ? 0 : days - 1);
+    } else if (e.key === "Escape") setActive(null);
+  };
+
   return (
-    <div className="mt-8">
-      <div className="flex h-12 items-end justify-between gap-[2px]" style={{ width: `${budgetWidth}%` }} aria-hidden="true">
+    <div className="relative mt-8">
+      {active !== null && (
+        <DayCard
+          key={active}
+          title={formatDayWithWeekday(dayIso(active))}
+          future={active + 1 > p.asOfDay}
+          day={perDay[active]}
+          total={cumulative[active]}
+          norm={norm}
+          budget={o.budget}
+          lastDay={formatDay(o.period.end)}
+          left={((active + 0.5) / days) * budgetWidth}
+        />
+      )}
+      <div
+        role="group"
+        tabIndex={0}
+        aria-label={t("budget.chart")}
+        className="flex h-14 cursor-crosshair touch-pan-y items-end justify-between gap-[2px] rounded-sm select-none [transform:translateZ(0)]"
+        style={{ width: `${budgetWidth}%` }}
+        onPointerEnter={pick}
+        onPointerMove={pick}
+        onPointerDown={pick}
+        onPointerLeave={release}
+        onPointerUp={(e) => e.pointerType !== "mouse" && release(e)}
+        onPointerCancel={() => setActive(null)}
+        onFocus={() => setActive((a) => a ?? p.asOfDay - 1)}
+        onBlur={() => setActive(null)}
+        onKeyDown={onKey}
+      >
         {perDay.map((value, i) => (
-          <span
-            key={i}
-            className={`flex-1 rounded-t-[2px] ${i < p.asOfDay ? "bg-white/35" : "bg-white/10"}`}
-            style={{ height: value ? `${Math.max(8, (value / highest) * 100)}%` : "2px" }}
-          />
+          <span key={i} className="flex h-full flex-1 items-end" aria-hidden="true">
+            <span
+              className={`w-full rounded-t-[2px] ${
+                i === active ? "bg-sun" : i < p.asOfDay ? "bg-white/35" : "bg-white/10"
+              }`}
+              style={{ height: value ? `${Math.max(10, (value / highest) * 100)}%` : "2px" }}
+            />
+          </span>
         ))}
       </div>
 
@@ -238,6 +300,67 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
       <dt className="text-[0.8125rem] text-white/65">{label}</dt>
       <dd className="num mt-0.5 font-display text-[1.1875rem] font-semibold">{value}</dd>
       {note && <dd className="mt-0.5 text-xs text-white/60">{note}</dd>}
+    </div>
+  );
+}
+
+/** The card over the chart: one day's spending, the total so far, and how that compares. */
+function DayCard({
+  title,
+  future,
+  day,
+  total,
+  norm,
+  budget,
+  lastDay,
+  left,
+}: {
+  title: string;
+  future: boolean;
+  day: number;
+  total: number;
+  norm: number;
+  budget: number;
+  lastDay: string;
+  /** Centre of the chosen day, in percent of the card's width. */
+  left: number;
+}) {
+  const share = budget > 0 ? Math.round((total / budget) * 100) : 0;
+  const gap = Math.abs(day - norm);
+  return (
+    <div
+      role="status"
+      className="pointer-events-none absolute bottom-full z-10 mb-3 w-60 max-w-full rounded-md bg-white p-3.5 text-night shadow-xl"
+      // translate3d gives the card its own layer: Safari otherwise kept painting the
+      // previous day's text inside the rounded, clipped budget card.
+      style={{ left: `clamp(7.5rem, ${left}%, calc(100% - 7.5rem))`, transform: "translate3d(-50%, 0, 0)" }}
+    >
+      <p className="text-[0.8125rem] font-semibold">{title}</p>
+      {future ? (
+        <p className="mt-1.5 text-xs leading-snug text-night/65">{t("budget.tip.future", { date: lastDay })}</p>
+      ) : (
+        <dl className="mt-2 space-y-2 text-xs">
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-night/65">{t("budget.tip.day")}</dt>
+              <dd className="num font-display text-[0.9375rem] font-semibold">{formatKzt(day)}</dd>
+            </div>
+            {day > 0 && gap >= 1 && (
+              <dd className={`mt-0.5 text-right ${day > norm ? "text-[#b3382c]" : "text-[#13804f]"}`}>
+                {t(day > norm ? "budget.tip.above" : "budget.tip.below", { amount: formatKzt(gap) })}
+              </dd>
+            )}
+          </div>
+          <div className="border-t border-night/10 pt-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-night/65">{t("budget.tip.soFar")}</dt>
+              <dd className="num font-display text-[0.9375rem] font-semibold">{formatKzt(total)}</dd>
+            </div>
+            <dd className="mt-0.5 text-right text-night/65">{t("budget.tip.ofBudget", { share })}</dd>
+          </div>
+          <dd className="text-[0.6875rem] text-night/50">{t("ov.byDayHint")}</dd>
+        </dl>
+      )}
     </div>
   );
 }
