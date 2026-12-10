@@ -82,3 +82,17 @@ def test_without_password_fails_or_skips():
         seed("--password", "")
     assert "not set" in seed("--password", "", "--skip-without-password")
     assert not User.objects.filter(email__startswith="student").exists()
+
+
+def test_prune_deletes_mock_accounts_above_the_count():
+    seed("--count", "5", "--password", "mock-pass-123")
+    assert User.objects.filter(email__startswith="student").count() == 5
+
+    seed("--count", "1", "--prune", "--if-missing", "--password", "mock-pass-123")
+
+    remaining = set(
+        User.objects.filter(email__startswith="student").values_list("email", flat=True)
+    )
+    assert remaining == {mock_email(1)}
+    # student01's data is untouched by the prune.
+    assert Review.objects.filter(user__email=mock_email(1)).count() == 4

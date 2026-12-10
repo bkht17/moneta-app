@@ -12,6 +12,7 @@ A fixed random seed per account keeps the data the same on every run.
 
 import os
 import random
+import re
 from collections import Counter
 from datetime import timedelta
 from decimal import Decimal
@@ -378,6 +379,12 @@ class Command(BaseCommand):
             help="Do nothing instead of failing when no password is given, so a "
             "build without MOCK_PASSWORD still succeeds.",
         )
+        parser.add_argument(
+            "--prune",
+            action="store_true",
+            help="Delete mock accounts studentNN@moneta.test whose number is above "
+            "--count, so lowering the count removes the extras (and their data).",
+        )
 
     def handle(self, *args, **options):
         password = options["password"]
@@ -404,12 +411,28 @@ class Command(BaseCommand):
             self.create_student(Student(n), email, password, today)
             created += 1
 
+        pruned = self.prune_extras(options["count"]) if options["prune"] else 0
+        pruned_note = f", {pruned} pruned" if options["prune"] else ""
         self.stdout.write(
             self.style.SUCCESS(
-                f"Mock accounts: {created} created, {kept} kept "
+                f"Mock accounts: {created} created, {kept} kept{pruned_note} "
                 f"(student01..student{options['count']:02d}@{MOCK_DOMAIN})."
             )
         )
+
+    def prune_extras(self, count):
+        """Delete studentNN@moneta.test whose number is greater than count."""
+        pattern = re.compile(r"^student(\d+)@" + re.escape(MOCK_DOMAIN) + r"$")
+        pruned = 0
+        mock_users = User.objects.filter(
+            email__startswith="student", email__endswith=f"@{MOCK_DOMAIN}"
+        )
+        for user in mock_users:
+            match = pattern.match(user.email)
+            if match and int(match.group(1)) > count:
+                user.delete()
+                pruned += 1
+        return pruned
 
     @transaction.atomic
     def create_student(self, student, email, password, today):
