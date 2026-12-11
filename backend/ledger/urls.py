@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .cron import DailyActivityCronView
 from .views import (
     BankAccountViewSet,
     CategoryListView,
@@ -26,6 +27,11 @@ urlpatterns = [
         "transactions/<uuid:pk>/own-transfer/",
         TransactionOwnTransferView.as_view(),
         name="transaction-own-transfer",
+    ),
+    path(
+        "cron/daily-activity/",
+        DailyActivityCronView.as_view(),
+        name="cron-daily-activity",
     ),
     path("events/", EventView.as_view(), name="events"),
     path("categories/", CategoryListView.as_view(), name="categories"),
