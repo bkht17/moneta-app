@@ -17,5 +17,13 @@
     { "source": "/admin/(.*)", "destination": { "service": "backend" } },
     { "source": "/static/(.*)", "destination": { "service": "backend" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
-  ]
+  ],
+  "schedules": {
+    "daily-activity": {
+      "schedule": "0 6 * * *",
+      "timezone": "Asia/Almaty",
+      "path": "/api/cron/daily-activity/",
+      "requestMethod": "POST"
+    }
+  }
 }
