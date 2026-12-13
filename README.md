@@ -78,6 +78,18 @@ No bank login is needed. Statements are read once and never stored.
   no advice. `VITE_FEATURE_MARKETS=false` leaves it out.
 - **Clear statement upload.** A large upload area with drag and drop and a short "How
   do I get the PDF?" note for Kaspi and Halyk.
+- **Loans kept apart.** An incoming credit or loan (кредит, несие, займ) is shown as a
+  loan: it isn't counted as income or spending, and the income figure says how much was
+  left out.
+- **Semester Pass.** `/pass` shows what the free overview includes and what the Pass
+  (2 990 ₸ per 5-month semester, no auto-renewal) adds. There is no payment yet: a student
+  can reserve the Pass and cancel the reservation at any time.
+- **Questions page.** `/faq` is public: how to get the statement PDFs, what MONETA keeps,
+  who can see it, how to delete it, the price, and the team's Telegram contact when
+  `VITE_SUPPORT_TELEGRAM` is set. Sign-in, the upload step, Settings and the Pass link to it.
+- **Sign-up source.** A link such as `/?src=kbtu-chat` (or `?utm_source=`) tags the
+  visitor; the first tag is kept in the browser and saved on the account at sign-up as
+  `signup_source`, shown and filterable in the Django admin.
 - **Profile settings.** Edit your name, change your login email (it changes only after you
   open the link sent to the new address, valid for 24 hours) and change your password with
   the current one.
@@ -86,7 +98,9 @@ No bank login is needed. Statements are read once and never stored.
   `category_detail_opened` when a category is opened, `own_transfer_marked` when a
   transfer is marked or the mark undone, `learn_card_opened` and
   `learn_video_played` for the Learn section, and `news_opened` (headline id, source and
-  where it was opened) for news. Only ids, counts and totals are kept.
+  where it was opened) for news. `statement_imported` (bank, layout, rows, time) and
+  `statement_rejected` (bank, error code) record every upload; `pass_reserved` and
+  `pass_reservation_cancelled` record the Pass. Only ids, counts and totals are kept.
 
 ## Tech stack
 
@@ -137,6 +151,7 @@ cp .env.example .env
 | `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
 | `VITE_FEATURE_NEWS` (frontend) | `true` | `false` builds the app without the News page and the headline blocks |
 | `VITE_FEATURE_MARKETS` (frontend) | `true` | `false` builds the app without the Markets page and the rates strip |
+| `VITE_SUPPORT_TELEGRAM` (frontend) | empty | The team's Telegram username (with or without `@`); the questions page shows it as the contact |
 
 Without `DATABASE_URL` the backend uses `backend/db.sqlite3`.
 
@@ -267,6 +282,19 @@ totals), and `docs/pilot/smoke_check.py` runs reference case C1 against a runnin
 kit (task script, observation sheet, consent note, reference cases, release note) is in
 [`docs/pilot/`](docs/pilot/README.md).
 
+### Launch measurement
+
+- `manage.py launch_report` prints sign-ups by source, 7-day activation (KR1.1), the share of
+  uploads that imported (KR1.2) with the rejection reasons, and Pass reservations among
+  activated students (KR2.1). Staff and `@moneta.test` accounts are left out; add
+  `--exclude a@x,b@y` or `--exclude-env DAILY_ACTIVITY_EMAILS` to leave out others, such as
+  accounts that receive generated demo activity.
+- `manage.py measure_processing --trials 20` times parse, import, cash and overview for the
+  Kaspi and Halyk sample statements on this machine (NFR2: 60 s in 19 of 20 trials). Each
+  trial runs in a transaction that is rolled back, so nothing is kept.
+- `manage.py send_test_email you@example.com` sends one message with the current `EMAIL_*`
+  settings, to check SMTP before relying on the email-change link.
+
 To use the Django admin, create a superuser with `.venv/bin/python manage.py createsuperuser`
 and open http://localhost:8000/admin/.
 
@@ -292,7 +320,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/auth/register/` | Create an account (`email`, `password`, `full_name`); returns tokens |
+| POST | `/auth/register/` | Create an account (`email`, `password`, `full_name`, optional `source` tag); returns tokens |
 | POST | `/auth/login/` | Get `access` and `refresh` tokens |
 | POST | `/auth/refresh/` | Exchange a refresh token for a new access token |
 | GET, PATCH, DELETE | `/auth/me/` | Current user; `PATCH` changes `full_name` (1–150 characters); `DELETE` removes the user and all their data |
@@ -314,6 +342,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/transactions/{id}/own-transfer/` | Mark a transfer as your own (`{"own": true}`) or undo it (`false`); complete reviews only |
 | POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened`, `learn_video_played` or `news_opened`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
+| GET, POST, DELETE | `/pass/` | The Semester Pass reservation: `reserved`, `reserved_at`, `price_kzt`; `POST` reserves (201 the first time), `DELETE` cancels. No payment |
 | GET | `/news/?limit=N` | Finance headlines in the request's `Accept-Language` (`en`, `kk` or `ru`; English otherwise), newest first (`limit` 1–30, default 10): `items` with `id`, `title`, `source`, `published_at`, `url` and `lang` (the headline's own language), plus `lang` (the language asked for); `available` is `false` with no items when no feed can be read |
 | GET | `/news/featured/?limit=N` | Recent headlines with a picture for the overview cards (`limit` 1–6, default 3): the same fields plus `summary` and `image` (a 640×360 thumbnail on `www.bing.com`); only items from the last 4 days that have a picture |
 
@@ -377,9 +406,10 @@ backend/
       reconcile.py       duplicate and transfer questions and their answers
       overview.py        totals, categories and rows outside the period
       own_transfers.py   marking a single transfer as the student's own
-      events.py          review_completed analytics event
+      events.py          server-side analytics events
       categories.py      default category rules
-    management/commands/ make_sample_statements, seed_demo, seed_pilot, pilot_report
+    management/commands/ make_sample_statements, seed_demo, seed_pilot, pilot_report,
+                         launch_report, measure_processing
     tests/
 frontend/
   src/
@@ -403,6 +433,8 @@ docker-compose.pilot.yml PostgreSQL, gunicorn and nginx for the pilot
 - The frontend builds to static files with `npm run build` (`frontend/dist`). Serve them
   from any static host and either proxy `/api` to the backend or build with `VITE_API_URL`
   pointing at it.
+- Email changes need a real SMTP provider: set `EMAIL_BACKEND` to the SMTP backend and the
+  `EMAIL_*` values, then check them with `manage.py send_test_email`.
 - Keep request timeouts above 60 seconds on any proxy in front of the API, so large
   statements have time to process.
 
