@@ -334,6 +334,8 @@ KEYWORDS = [
 ]
 
 ATM_WORDS = ("atm", "банкомат")
+# Money borrowed arrives as a top-up or a payment in; it is not income (A7).
+LOAN_WORDS = ("кредит", "несие", "займ", "заём", "loan")
 
 
 def kind_for(operation, amount, description=""):
@@ -342,11 +344,14 @@ def kind_for(operation, amount, description=""):
         return Kind.WITHDRAWAL
     if op.startswith("возврат"):
         return Kind.REFUND
+    lowered = description.lower()
+    if amount > 0 and any(word in lowered for word in LOAN_WORDS):
+        return Kind.LOAN
     if op.startswith("перевод"):
         return Kind.TRANSFER_IN if amount > 0 else Kind.TRANSFER_OUT
     if op.startswith("пополнение"):
         # Cash paid in at an ATM is the student's own money, not income.
-        if any(word in description.lower() for word in ATM_WORDS):
+        if any(word in lowered for word in ATM_WORDS):
             return Kind.OWN_TRANSFER
         return Kind.TRANSFER_IN
     if amount > 0:

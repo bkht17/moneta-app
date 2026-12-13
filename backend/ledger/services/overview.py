@@ -40,7 +40,7 @@ def build_overview(review):
 
     categories = defaultdict(lambda: ZERO)
     daily = defaultdict(lambda: ZERO)
-    incoming = income = own = refunds = withdrawals = ZERO
+    incoming = income = own = refunds = withdrawals = loans = ZERO
     own_count = 0
     for tx in counted:
         if tx.kind == Kind.OWN_TRANSFER:
@@ -60,6 +60,8 @@ def build_overview(review):
             own += tx.amount
         elif tx.kind == Kind.WITHDRAWAL:
             withdrawals += -tx.amount
+        elif tx.kind == Kind.LOAN:
+            loans += tx.amount
 
     cash = review.cash_kzt or ZERO
     if cash > 0:
@@ -105,6 +107,7 @@ def build_overview(review):
         "own_transfer_count": own_count,
         "refunds": refunds,
         "withdrawals": withdrawals,
+        "loans": loans,
         "cash": {"amount": review.cash_kzt, "until": cutoff.isoformat()},
         "categories": sorted(
             ({"name": k, "amount": v} for k, v in categories.items() if v != 0),

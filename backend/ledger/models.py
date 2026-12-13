@@ -102,6 +102,8 @@ class Kind(models.TextChoices):
     OWN_TRANSFER = "own_transfer", "Own-account transfer"
     WITHDRAWAL = "withdrawal", "Cash withdrawal"
     REFUND = "refund", "Refund"
+    # A7 calculation rules: money borrowed is incoming, but it is not income.
+    LOAN = "loan", "Loan"
 
 
 class Transaction(models.Model):
