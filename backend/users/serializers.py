@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
@@ -24,12 +26,29 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
 
+SOURCE_MAX = User._meta.get_field("signup_source").max_length
+
+
+def clean_source(value):
+    """A13 L5: keep a link tag such as "kbtu-chat" as letters, digits, "-" and "_".
+
+    A malformed tag never blocks a sign-up: it is cleaned, and nothing usable becomes
+    an empty source."""
+    return re.sub(r"[^a-z0-9_-]+", "-", (value or "").strip().lower()).strip("-")[
+        :SOURCE_MAX
+    ]
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    # The ?src= tag of the link the student opened first, kept by the frontend.
+    source = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, max_length=200
+    )
 
     class Meta:
         model = User
-        fields = ("email", "full_name", "password")
+        fields = ("email", "full_name", "password", "source")
 
     def validate_email(self, value):
         value = value.lower()
@@ -44,7 +63,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        source = clean_source(validated_data.pop("source", ""))
+        return User.objects.create_user(signup_source=source, **validated_data)
 
 
 class EmailChangeSerializer(serializers.Serializer):

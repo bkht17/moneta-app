@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { api, tokens } from "../lib/api";
+import { clearSignupSource, signupSource } from "../lib/signupSource";
 import type { User } from "../lib/types";
 
 interface AuthState {
@@ -56,8 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       full_name: fullName,
       email,
       password,
+      source: signupSource(),
     });
     tokens.set(data.access, data.refresh);
+    clearSignupSource();
     setUser(data.user);
   };
 

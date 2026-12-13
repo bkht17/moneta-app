@@ -7,7 +7,10 @@ import App from "./App";
 import ThemedToaster from "./components/ui/ThemedToaster";
 import { AuthProvider } from "./context/AuthContext";
 import LanguageProvider from "./i18n/LanguageProvider";
+import { captureSignupSource } from "./lib/signupSource";
 import "./index.css";
+
+captureSignupSource();
 
 const queryClient = new QueryClient({
   defaultOptions: {
