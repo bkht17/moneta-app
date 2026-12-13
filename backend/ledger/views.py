@@ -14,7 +14,14 @@ from rest_framework.views import APIView
 
 from moneta_backend.i18n import tr
 
-from .models import AnalyticsEvent, BankAccount, Review, ReviewFlag, Transaction
+from .models import (
+    AnalyticsEvent,
+    BankAccount,
+    PassReservation,
+    Review,
+    ReviewFlag,
+    Transaction,
+)
 from .parsers import StatementError, parse_pdf
 from .serializers import (
     BankAccountSerializer,
@@ -311,3 +318,40 @@ class CategoryListView(APIView):
     @extend_schema(responses={200: OpenApiTypes.STR})
     def get(self, request):
         return Response(CATEGORIES)
+
+
+class PassView(APIView):
+    """A13 TH-03/LA-02: the Semester Pass reservation of the current student.
+
+    GET shows it, POST reserves (no payment, nothing renews), DELETE cancels."""
+
+    def _body(self, reservation):
+        return {
+            "reserved": reservation is not None,
+            "reserved_at": reservation.created_at if reservation else None,
+            "price_kzt": PassReservation.PRICE_KZT,
+        }
+
+    def _current(self, request):
+        return PassReservation.objects.filter(user=request.user).first()
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        return Response(self._body(self._current(request)))
+
+    @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        reservation, created = PassReservation.objects.get_or_create(user=request.user)
+        if created:
+            events.pass_changed(request.user, reserved=True)
+        return Response(
+            self._body(reservation),
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
+    def delete(self, request):
+        deleted, _ = PassReservation.objects.filter(user=request.user).delete()
+        if deleted:
+            events.pass_changed(request.user, reserved=False)
+        return Response(self._body(None))

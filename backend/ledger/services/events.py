@@ -62,3 +62,13 @@ def statement_rejected(review, account, code):
         name=AnalyticsEvent.Name.STATEMENT_REJECTED,
         properties={"bank": account.bank, "code": code},
     )
+
+
+def pass_changed(user, reserved):
+    """A13 KR2.1: a Semester Pass reservation was made (True) or cancelled (False)."""
+    name = (
+        AnalyticsEvent.Name.PASS_RESERVED
+        if reserved
+        else AnalyticsEvent.Name.PASS_RESERVATION_CANCELLED
+    )
+    return AnalyticsEvent.objects.create(user=user, name=name, properties={})

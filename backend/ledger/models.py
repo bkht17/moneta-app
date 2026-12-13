@@ -192,6 +192,12 @@ class AnalyticsEvent(models.Model):
         # countable. Only the bank, layout or error code and the row count are kept.
         STATEMENT_IMPORTED = "statement_imported", "Statement imported"
         STATEMENT_REJECTED = "statement_rejected", "Statement rejected"
+        # A13 KR2.1: a Semester Pass reservation and its cancellation (no payment).
+        PASS_RESERVED = "pass_reserved", "Pass reserved"
+        PASS_RESERVATION_CANCELLED = (
+            "pass_reservation_cancelled",
+            "Pass reservation cancelled",
+        )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
@@ -208,3 +214,24 @@ class AnalyticsEvent(models.Model):
         db_table = "analytics_events"
         ordering = ("created_at",)
         indexes = [models.Index(fields=("name", "created_at"))]
+
+
+class PassReservation(models.Model):
+    """A13 TH-03/LA-02: a student reserves the Semester Pass before payment exists.
+
+    No money is taken and nothing renews. One reservation per student; cancelling
+    deletes it, and "Delete my data" removes it with the account."""
+
+    PRICE_KZT = 2990
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="pass_reservation",
+    )
+    price_kzt = models.PositiveIntegerField(default=PRICE_KZT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "pass_reservations"

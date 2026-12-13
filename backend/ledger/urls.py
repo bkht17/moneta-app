@@ -7,6 +7,7 @@ from .views import (
     CategoryListView,
     EventView,
     FlagResolveView,
+    PassView,
     ReviewViewSet,
     TransactionCategoryView,
     TransactionOwnTransferView,
@@ -34,6 +35,7 @@ urlpatterns = [
         name="cron-daily-activity",
     ),
     path("events/", EventView.as_view(), name="events"),
+    path("pass/", PassView.as_view(), name="pass"),
     path("categories/", CategoryListView.as_view(), name="categories"),
     *router.urls,
 ]
