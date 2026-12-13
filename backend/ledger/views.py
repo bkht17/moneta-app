@@ -143,17 +143,20 @@ class ReviewViewSet(viewsets.ModelViewSet):
             statement = import_statement(account, parsed, upload.name, review=review)
         except StatementError as exc:
             logger.info("statement rejected: %s (%s)", exc.code, account.bank)
+            events.statement_rejected(review, account, exc.code)
             return error(exc.code, str(exc), account=str(account.id))
         finally:
             upload.close()
         # NFR2 evidence: processing time per statement, without any statement content.
+        ms = (time.perf_counter() - started) * 1000
         logger.info(
             "statement processed: bank=%s layout=%s rows=%d ms=%d",
             account.bank,
             statement.layout,
             statement.row_count,
-            (time.perf_counter() - started) * 1000,
+            ms,
         )
+        events.statement_imported(review, statement, ms)
         return Response(
             StatementImportSerializer(statement).data, status=status.HTTP_201_CREATED
         )

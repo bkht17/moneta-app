@@ -37,3 +37,28 @@ def review_completed(review, overview):
             "remaining_budget": str(overview["remaining"]),
         },
     )
+
+
+def statement_imported(review, statement, ms):
+    """A13 KR1.2: an upload that was read and saved. No file name or content."""
+    return AnalyticsEvent.objects.create(
+        user=review.user,
+        review=review,
+        name=AnalyticsEvent.Name.STATEMENT_IMPORTED,
+        properties={
+            "bank": statement.account.bank,
+            "layout": statement.layout,
+            "rows": statement.row_count,
+            "ms": int(ms),
+        },
+    )
+
+
+def statement_rejected(review, account, code):
+    """A13 KR1.2: an upload that could not be read; the error code says why."""
+    return AnalyticsEvent.objects.create(
+        user=review.user,
+        review=review,
+        name=AnalyticsEvent.Name.STATEMENT_REJECTED,
+        properties={"bank": account.bank, "code": code},
+    )

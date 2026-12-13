@@ -188,6 +188,10 @@ class AnalyticsEvent(models.Model):
         LEARN_VIDEO_PLAYED = "learn_video_played", "Learning video played"
         OWN_TRANSFER_MARKED = "own_transfer_marked", "Own transfer marked or undone"
         NEWS_OPENED = "news_opened", "News headline opened"
+        # A13 KR1.2: every upload attempt, so imports without error ÷ attempts is
+        # countable. Only the bank, layout or error code and the row count are kept.
+        STATEMENT_IMPORTED = "statement_imported", "Statement imported"
+        STATEMENT_REJECTED = "statement_rejected", "Statement rejected"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
