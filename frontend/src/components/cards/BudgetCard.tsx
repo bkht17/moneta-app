@@ -102,7 +102,14 @@ export default function BudgetCard({ overview: o }: { overview: Overview }) {
           <Stat
             label={t("ov.income")}
             value={formatKzt(o.income)}
-            note={o.own_transfers ? t("ov.ownNotCounted", { amount: formatKzt(o.own_transfers) }) : undefined}
+            note={
+              [
+                o.own_transfers ? t("ov.ownNotCounted", { amount: formatKzt(o.own_transfers) }) : "",
+                o.loans ? t("ov.loansNotCounted", { amount: formatKzt(o.loans) }) : "",
+              ]
+                .filter(Boolean)
+                .join(". ") || undefined
+            }
           />
         </dl>
       </div>

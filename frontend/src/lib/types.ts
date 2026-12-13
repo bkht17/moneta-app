@@ -106,7 +106,8 @@ export type TxKind =
   | "transfer_in"
   | "own_transfer"
   | "withdrawal"
-  | "refund";
+  | "refund"
+  | "loan";
 
 export interface OverviewTransaction {
   id: string;
@@ -137,6 +138,8 @@ export interface Overview {
   own_transfer_count: number;
   refunds: number;
   withdrawals: number;
+  /** Money borrowed: incoming, but not income or spending (A7). */
+  loans: number;
   cash: { amount: number | null; until: string };
   categories: { name: string; amount: number }[];
   daily: { date: string; amount: number }[];
@@ -233,4 +236,11 @@ export interface MarketHistory {
   points: { t: string; close: number }[];
   available: boolean;
   fetched_at: string;
+}
+
+/** A13 TH-03: the student's Semester Pass reservation. No payment exists yet. */
+export interface PassStatus {
+  reserved: boolean;
+  reserved_at: string | null;
+  price_kzt: number;
 }

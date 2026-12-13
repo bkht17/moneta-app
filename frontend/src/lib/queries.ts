@@ -13,6 +13,7 @@ import type {
   Markets,
   News,
   Overview,
+  PassStatus,
   Resolution,
   Review,
   StatementImport,
@@ -26,6 +27,7 @@ export const keys = {
   flags: (id: string) => ["reviews", id, "flags"] as const,
   overview: (id: string) => ["reviews", id, "overview"] as const,
   categories: ["categories"] as const,
+  pass: ["pass"] as const,
   // The language is part of the key: switching back to a language shows its news at once.
   news: (lang: string) => ["news", lang] as const,
   featuredNews: (lang: string) => ["news", "featured", lang] as const,
@@ -266,3 +268,28 @@ export type ClientEvent = "category_detail_opened" | "learn_card_opened" | "lear
 export function logEvent(name: ClientEvent, reviewId: string | null, properties: Record<string, unknown> = {}) {
   api.post("/events/", { name, review: reviewId, properties }).catch(() => undefined);
 }
+
+/** A13 TH-03: the Semester Pass reservation (no payment). */
+export function usePass() {
+  return useQuery({
+    queryKey: keys.pass,
+    queryFn: async () => (await api.get<PassStatus>("/pass/")).data,
+  });
+}
+
+export function useReservePass() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await api.post<PassStatus>("/pass/")).data,
+    onSuccess: (data) => qc.setQueryData(keys.pass, data),
+  });
+}
+
+export function useCancelPass() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await api.delete<PassStatus>("/pass/")).data,
+    onSuccess: (data) => qc.setQueryData(keys.pass, data),
+  });
+}
+

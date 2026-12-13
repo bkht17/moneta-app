@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { LuLogOut, LuSearch, LuSettings } from "react-icons/lu";
+import { LuLogOut, LuSearch, LuSettings, LuTicket } from "react-icons/lu";
 import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../../context/AuthContext";
@@ -22,8 +22,9 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const name = user?.full_name || user?.email || "";
-  // Settings lives in the account menu on wide screens; the tab bar keeps it on phones.
-  const sections = MENU.filter((item) => item.path !== "/settings");
+  // Settings and the Pass live in the account menu on wide screens; phones reach them
+  // through the tab bar and Settings.
+  const sections = MENU.filter((item) => !item.account);
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas/92 backdrop-blur-xl backdrop-saturate-150">
@@ -74,6 +75,10 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
                 <Menu.Popup className="min-w-56 origin-[var(--transform-origin)] rounded-md bg-surface p-1.5 shadow-xl ring-1 ring-line outline-none transition-[scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
                   <p className="truncate px-3 pt-2 pb-2.5 text-sm font-semibold">{name}</p>
                   <Menu.Separator className="mx-1 mb-1 h-px bg-line" />
+                  <Menu.Item className={menuItem} onClick={() => navigate("/pass")}>
+                    <LuTicket className="text-muted" aria-hidden="true" />
+                    {t("menu.pass")}
+                  </Menu.Item>
                   <Menu.Item className={menuItem} onClick={() => navigate("/settings")}>
                     <LuSettings className="text-muted" aria-hidden="true" />
                     {t("menu.settings")}

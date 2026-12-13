@@ -7,6 +7,7 @@ import {
   LuCoffee,
   LuDumbbell,
   LuHeartPulse,
+  LuLandmark,
   LuLaptop,
   LuLightbulb,
   LuPlane,
@@ -51,6 +52,7 @@ const NOTES: Partial<Record<OverviewTransaction["kind"], MessageKey>> = {
   own_transfer: "tx.own",
   withdrawal: "tx.withdrawal",
   refund: "tx.refund",
+  loan: "tx.loan",
   income: "tx.income",
   transfer_in: "tx.income",
 };
@@ -82,7 +84,9 @@ export default function TransactionRow({ tx, categories, onCategoryChange, onOwn
         ? LuBanknote
         : tx.kind === "refund"
           ? LuUndo2
-          : CATEGORY_ICONS[tx.category] ?? LuReceipt;
+          : tx.kind === "loan"
+            ? LuLandmark
+            : CATEGORY_ICONS[tx.category] ?? LuReceipt;
   const noteKey = tx.excluded_reason === "duplicate" ? "tx.duplicate" : NOTES[tx.kind];
   const note = noteKey ? t(noteKey) : null;
   const name = tx.description || t("tx.transfer");

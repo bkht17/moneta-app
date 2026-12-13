@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { LuTrash2 } from "react-icons/lu";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import ThemeSwitcher from "../components/ui/ThemeSwitcher";
@@ -101,9 +101,25 @@ export default function Settings() {
         <Notice>
           {t("settings.dataNotice")}
         </Notice>
+        <p className="text-sm">
+          <Link className="link" to="/faq">
+            {t("settings.faqLink")}
+          </Link>
+        </p>
         <button type="button" className="btn-danger" onClick={() => setConfirmAll(true)}>
           {t("settings.deleteData")}
         </button>
+      </section>
+
+      {/* Phones have no account menu, so the Pass is reached from here. */}
+      <section className="card flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="section-title">{t("menu.pass")}</h2>
+          <p className="text-[0.8125rem] text-muted">{t("settings.passHint")}</p>
+        </div>
+        <Link className="card-btn" to="/pass">
+          {t("settings.passOpen")}
+        </Link>
       </section>
 
       {/* On phones the sidebar with its log-out button is replaced by the tab bar. */}

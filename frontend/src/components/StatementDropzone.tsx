@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { LuUpload } from "react-icons/lu";
+import { Link } from "react-router";
 
 import { t, type MessageKey } from "../i18n";
 import type { Bank } from "../lib/types";
@@ -75,7 +76,10 @@ export default function StatementDropzone({ bank, accountLabel, busy, compact, o
       <details id={helpId} className="text-[0.8125rem] text-muted">
         <summary className="cursor-pointer font-medium text-primary">{t("drop.how")}</summary>
         <p className="mt-1">
-          {t("drop.helpText", { app: t(help.app), steps: t(help.steps) })}
+          {t("drop.helpText", { app: t(help.app), steps: t(help.steps) })}{" "}
+          <Link className="link" to="/faq" target="_blank">
+            {t("drop.faqLink")}
+          </Link>
         </p>
       </details>
     </div>

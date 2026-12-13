@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 import { t } from "../../i18n";
 import LanguageSwitcher from "../ui/LanguageSwitcher";
@@ -29,6 +30,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="flex grow items-center py-10">
           <div className="mx-auto w-full max-w-sm">{children}</div>
         </div>
+        <p className="mx-auto w-full max-w-sm text-center text-sm">
+          <Link className="link" to="/faq">
+            {t("auth.faqLink")}
+          </Link>
+        </p>
       </div>
 
       <aside className="hidden grow flex-col justify-center gap-10 bg-canvas p-12 lg:flex xl:p-16">

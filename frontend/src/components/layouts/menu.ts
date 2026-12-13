@@ -7,6 +7,7 @@ import {
   LuNewspaper,
   LuTrendingUp,
   LuSettings,
+  LuTicket,
 } from "react-icons/lu";
 
 import type { MessageKey } from "../../i18n";
@@ -20,6 +21,8 @@ export interface MenuItem {
   icon: IconType;
   /** Left out of the phone tab bar when more than five sections would share it. */
   overflow?: boolean;
+  /** Reached from the account menu on wide screens instead of a tab across the top. */
+  account?: boolean;
 }
 
 export const MENU: MenuItem[] = [
@@ -31,7 +34,8 @@ export const MENU: MenuItem[] = [
     ? [{ label: "menu.markets" as const, path: "/markets", icon: LuTrendingUp, overflow: true }]
     : []),
   ...(features.news ? [{ label: "menu.news" as const, path: "/news", icon: LuNewspaper, overflow: true }] : []),
-  { label: "menu.settings", path: "/settings", icon: LuSettings },
+  { label: "menu.pass", path: "/pass", icon: LuTicket, overflow: true, account: true },
+  { label: "menu.settings", path: "/settings", icon: LuSettings, account: true },
 ];
 
 /**
