@@ -7,6 +7,8 @@ export interface User {
   /** A new email waiting for confirmation from the link sent to it (A10-P07). */
   pending_email: string;
   date_joined: string;
+  /** Team members who may open the activity page. */
+  is_staff: boolean;
 }
 
 export interface BankAccount {
@@ -243,4 +245,22 @@ export interface PassStatus {
   reserved: boolean;
   reserved_at: string | null;
   price_kzt: number;
+}
+
+/** One day of DAU/MAU. dau_demo: active only through generated demo purchases. */
+export interface ActivityDayStats {
+  day: string;
+  dau_app: number;
+  dau_demo: number;
+  dau: number;
+  mau_app: number;
+  mau: number;
+  signups: number;
+}
+
+export interface ActivityStats {
+  days: ActivityDayStats[];
+  today: ActivityDayStats;
+  stickiness: number;
+  demo_accounts: number;
 }

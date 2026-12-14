@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { LuLogOut, LuSearch, LuSettings, LuTicket } from "react-icons/lu";
+import { LuChartColumn, LuLogOut, LuSearch, LuSettings, LuTicket } from "react-icons/lu";
 import { NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../../context/AuthContext";
@@ -75,6 +75,12 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
                 <Menu.Popup className="min-w-56 origin-[var(--transform-origin)] rounded-md bg-surface p-1.5 shadow-xl ring-1 ring-line outline-none transition-[scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
                   <p className="truncate px-3 pt-2 pb-2.5 text-sm font-semibold">{name}</p>
                   <Menu.Separator className="mx-1 mb-1 h-px bg-line" />
+                  {user?.is_staff && (
+                    <Menu.Item className={menuItem} onClick={() => navigate("/stats")}>
+                      <LuChartColumn className="text-muted" aria-hidden="true" />
+                      {t("stats.title")}
+                    </Menu.Item>
+                  )}
                   <Menu.Item className={menuItem} onClick={() => navigate("/pass")}>
                     <LuTicket className="text-muted" aria-hidden="true" />
                     {t("menu.pass")}

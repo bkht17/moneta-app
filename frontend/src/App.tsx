@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import DashboardLayout from "./components/layouts/DashboardLayout";
@@ -16,6 +17,10 @@ import NewReview from "./pages/review/NewReview";
 import ReviewOverviewPage from "./pages/review/ReviewOverviewPage";
 import ReviewWizard from "./pages/review/ReviewWizard";
 import ConfirmEmail from "./pages/settings/ConfirmEmail";
+import Spinner from "./components/ui/Spinner";
+
+// Team-only page with the charting library: loaded on demand, not for every student.
+const Stats = lazy(() => import("./pages/Stats"));
 
 export default function App() {
   return (
@@ -34,6 +39,14 @@ export default function App() {
         <Route path="reviews/:id/overview" element={<ReviewOverviewPage />} />
         <Route path="settings" element={<Settings />} />
         <Route path="pass" element={<Pass />} />
+        <Route
+          path="stats"
+          element={
+            <Suspense fallback={<Spinner />}>
+              <Stats />
+            </Suspense>
+          }
+        />
         {features.learn && <Route path="learn" element={<Learn />} />}
         {features.news && <Route path="news" element={<News />} />}
         {features.markets && <Route path="markets" element={<Markets />} />}

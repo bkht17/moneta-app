@@ -12,6 +12,7 @@ import type {
   MarketRange,
   Markets,
   News,
+  ActivityStats,
   Overview,
   PassStatus,
   Resolution,
@@ -28,6 +29,7 @@ export const keys = {
   overview: (id: string) => ["reviews", id, "overview"] as const,
   categories: ["categories"] as const,
   pass: ["pass"] as const,
+  activity: (days: number) => ["stats", "activity", days] as const,
   // The language is part of the key: switching back to a language shows its news at once.
   news: (lang: string) => ["news", lang] as const,
   featuredNews: (lang: string) => ["news", "featured", lang] as const,
@@ -290,6 +292,14 @@ export function useCancelPass() {
   return useMutation({
     mutationFn: async () => (await api.delete<PassStatus>("/pass/")).data,
     onSuccess: (data) => qc.setQueryData(keys.pass, data),
+  });
+}
+
+/** DAU/MAU for the team's activity page (staff only). */
+export function useActivityStats(days: number) {
+  return useQuery({
+    queryKey: keys.activity(days),
+    queryFn: async () => (await api.get<ActivityStats>("/stats/activity/", { params: { days } })).data,
   });
 }
 

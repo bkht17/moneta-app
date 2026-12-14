@@ -111,6 +111,18 @@ export default function Settings() {
         </button>
       </section>
 
+      {user?.is_staff && (
+        <section className="card flex flex-wrap items-center justify-between gap-3 lg:hidden">
+          <div className="min-w-0">
+            <h2 className="section-title">{t("stats.title")}</h2>
+            <p className="text-[0.8125rem] text-muted">{t("stats.settingsHint")}</p>
+          </div>
+          <Link className="card-btn" to="/stats">
+            {t("settings.passOpen")}
+          </Link>
+        </section>
+      )}
+
       {/* Phones have no account menu, so the Pass is reached from here. */}
       <section className="card flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
