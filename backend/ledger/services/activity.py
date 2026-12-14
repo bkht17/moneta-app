@@ -18,6 +18,7 @@ from users.models import User
 
 DEMO_ENVS = ("DAILY_ACTIVITY_EMAILS", "SEED_ACTIVITY_EMAILS")
 MAU_WINDOW = 30
+CSV_COLUMNS = ("day", "dau_app", "dau_demo", "dau", "mau_app", "mau", "signups")
 # Statement files written by seed_mock_accounts / seed_activity / add_daily_activity.
 GENERATED_FILES = Q(file_name__startswith="kaspi_daily_") | Q(
     file_name__regex=r"^(kaspi_gold|halyk_card)_\d{4}_\d{2}\.pdf$"

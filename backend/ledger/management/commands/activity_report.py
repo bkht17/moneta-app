@@ -9,8 +9,7 @@ import csv
 from django.core.management.base import BaseCommand
 
 from ledger.services import activity
-
-COLUMNS = ("day", "dau_app", "dau_demo", "dau", "mau_app", "mau", "signups")
+from ledger.services.activity import CSV_COLUMNS
 
 
 class Command(BaseCommand):
@@ -28,7 +27,7 @@ class Command(BaseCommand):
                 if options["csv"] == "-"
                 else open(options["csv"], "w", newline="", encoding="utf-8")
             )
-            writer = csv.DictWriter(out, fieldnames=COLUMNS)
+            writer = csv.DictWriter(out, fieldnames=CSV_COLUMNS)
             writer.writeheader()
             writer.writerows(rows)
             if out is not self.stdout:
@@ -36,9 +35,9 @@ class Command(BaseCommand):
                 self.stdout.write(f"Wrote {len(rows)} days to {options['csv']}.")
             return
 
-        self.stdout.write("  ".join(f"{c:>10}" for c in COLUMNS))
+        self.stdout.write("  ".join(f"{c:>10}" for c in CSV_COLUMNS))
         for row in rows:
-            self.stdout.write("  ".join(f"{row[c]!s:>10}" for c in COLUMNS))
+            self.stdout.write("  ".join(f"{row[c]!s:>10}" for c in CSV_COLUMNS))
         last = rows[-1]
         share = last["dau"] / last["mau"] if last["mau"] else 0
         self.stdout.write(

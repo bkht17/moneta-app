@@ -136,3 +136,76 @@ def test_report_writes_csv(tmp_path):
     lines = path.read_text().splitlines()
     assert lines[0] == "day,dau_app,dau_demo,dau,mau_app,mau,signups"
     assert lines[-1].startswith("2026-12-12,1,0,1,1,1,")
+
+
+CSV_URL = "/api/stats/activity.csv"
+CSV_TOKEN = "test-activity-token"
+CSV_HEADER = "day,dau_app,dau_demo,dau,mau_app,mau,signups"
+
+
+def test_activity_csv_disabled_without_env(monkeypatch):
+    monkeypatch.delenv("ACTIVITY_CSV_TOKEN", raising=False)
+    response = APIClient().get(CSV_URL, {"token": CSV_TOKEN})
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("query", [{}, {"token": "wrong"}, {"token": "неверный"}])
+def test_activity_csv_requires_matching_token(monkeypatch, query):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    response = APIClient().get(CSV_URL, query)
+    assert response.status_code == 403
+    assert response["Cache-Control"] == "no-store"
+
+
+def test_activity_csv_exports_aggregate_history(monkeypatch):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    app = make("app-person@example.com")
+    demo = make("demo-person@example.com")
+    active(app, TODAY - timedelta(days=2))
+    active(app, TODAY)
+    active(app, TODAY, "demo")
+    active(demo, TODAY, "demo")
+
+    with at(TODAY):
+        response = APIClient().get(CSV_URL, {"token": CSV_TOKEN})
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == "text/csv; charset=utf-8"
+    assert response["Cache-Control"] == "private, max-age=3600"
+    body = response.content.decode("utf-8")
+    assert "@" not in body
+    assert [line.rsplit(",", 1)[0] for line in body.splitlines()[1:]] == [
+        "2026-12-10,1,0,1,1,1",
+        "2026-12-11,0,0,0,1,1",
+        "2026-12-12,1,1,2,1,2",
+    ]
+    assert body.splitlines()[0] == CSV_HEADER
+
+
+@pytest.mark.parametrize(
+    "days, count", [(None, 730), ("900", 730), ("2", 2), ("0", 1), ("invalid", 730)]
+)
+def test_activity_csv_limits_days(monkeypatch, days, count):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    active(make("old@example.com"), TODAY - timedelta(days=900))
+    query = {"token": CSV_TOKEN}
+    if days is not None:
+        query["days"] = days
+
+    with at(TODAY):
+        response = APIClient().get(CSV_URL, query)
+
+    assert response.status_code == 200
+    rows = response.content.decode().splitlines()[1:]
+    assert len(rows) == count
+    assert rows[0].split(",")[0] == (TODAY - timedelta(days=count - 1)).isoformat()
+    assert rows[-1].split(",")[0] == TODAY.isoformat()
+
+
+def test_activity_csv_empty_history_is_read_only(monkeypatch):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    client = APIClient()
+    assert (
+        client.get(CSV_URL, {"token": CSV_TOKEN}).content.decode().strip() == CSV_HEADER
+    )
+    assert client.post(f"{CSV_URL}?token={CSV_TOKEN}").status_code == 405
