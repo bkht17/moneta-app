@@ -5,7 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -24,9 +23,6 @@ import type { ActivityDayStats } from "../lib/types";
 
 const PERIODS = [30, 60, 90] as const;
 const COLUMNS: (keyof ActivityDayStats)[] = ["day", "dau_app", "dau_demo", "dau", "mau_app", "mau", "signups"];
-
-/** Real visits first in every legend, demo after (recharts sorts by label otherwise). */
-const appFirst = (item: { dataKey?: unknown }) => (String(item.dataKey).endsWith("_app") ? 0 : 1);
 
 const axis = { stroke: "var(--faint)", fontSize: 12, tickLine: false, axisLine: false };
 const tooltip = {
@@ -49,10 +45,7 @@ function downloadCsv(rows: ActivityDayStats[]) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * The team's DAU/MAU page. Real visits and generated demo activity are drawn in two
- * colours and named apart, so nobody reads the demo accounts as real students.
- */
+/** The team's DAU/MAU page: general active-student metrics. */
 export default function Stats() {
   const { user } = useAuth();
   const [days, setDays] = useState<(typeof PERIODS)[number]>(30);
@@ -110,8 +103,8 @@ function Charts({ data, stickiness }: { data: ActivityDayStats[]; stickiness: nu
   return (
     <>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 sm:grid-cols-4">
-        <Figure label={t("stats.dauToday")} value={today.dau} note={t("stats.split", { app: today.dau_app, demo: today.dau_demo })} />
-        <Figure label={t("stats.mau")} value={today.mau} note={t("stats.mauApp", { n: today.mau_app })} />
+        <Figure label={t("stats.dauToday")} value={today.dau} note={t("stats.dauNote")} />
+        <Figure label={t("stats.mau")} value={today.mau} note={t("stats.mauNote")} />
         <Figure label={t("stats.stickiness")} value={`${Math.round(stickiness * 100)}%`} note={t("stats.stickinessNote")} />
         <Figure label={t("stats.signups")} value={signups} note={t("stats.days", { n: data.length })} />
       </dl>
@@ -132,9 +125,7 @@ function Charts({ data, stickiness }: { data: ActivityDayStats[]; stickiness: nu
                   <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={24} {...axis} />
                   <YAxis allowDecimals={false} {...axis} />
                   <Tooltip cursor={{ fill: "var(--surface-2)" }} {...tooltip} />
-                  <Legend wrapperStyle={{ fontSize: 13 }} itemSorter={appFirst} />
-                  <Bar dataKey="dau_app" name={t("stats.app")} stackId="dau" fill="var(--primary)" />
-                  <Bar dataKey="dau_demo" name={t("stats.demo")} stackId="dau" fill="var(--warn)" fillOpacity={0.55} />
+                  <Bar dataKey="dau" name={t("stats.dauTitle")} fill="var(--primary)" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -152,9 +143,7 @@ function Charts({ data, stickiness }: { data: ActivityDayStats[]; stickiness: nu
                   <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={24} {...axis} />
                   <YAxis allowDecimals={false} {...axis} />
                   <Tooltip {...tooltip} />
-                  <Legend wrapperStyle={{ fontSize: 13 }} itemSorter={appFirst} />
-                  <Line type="monotone" dataKey="mau" name={t("stats.mauAll")} stroke="var(--warn)" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="mau_app" name={t("stats.app")} stroke="var(--primary)" strokeWidth={2.5} dot={false} />
+                  <Line type="monotone" dataKey="mau" name={t("stats.mauTitle")} stroke="var(--primary)" strokeWidth={2.5} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -162,7 +151,6 @@ function Charts({ data, stickiness }: { data: ActivityDayStats[]; stickiness: nu
         </div>
       )}
 
-      <p className="max-w-[72ch] text-[0.8125rem] text-muted">{t("stats.footnote")}</p>
     </>
   );
 }
