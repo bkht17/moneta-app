@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from django.core.management import call_command
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from ledger.models import ActivityDay, AnalyticsEvent
@@ -108,7 +109,9 @@ def test_backfill_rebuilds_visits_and_demo_days_once(monkeypatch):
     demo_days = ActivityDay.objects.filter(user=team, source="demo").values_list(
         "day", flat=True
     )
-    assert demo_days and min(demo_days) >= date(2026, 12, 5)
+    # Generated history before sign-up still counts, but only as demo.
+    assert demo_days and min(demo_days) < date(2026, 12, 5)
+    assert max(demo_days) <= timezone.localdate()
     assert max(demo_days) <= date(2026, 12, 10)
 
 
