@@ -43,6 +43,11 @@ export default function Login() {
         <form onSubmit={submit} noValidate>
           <Input label={t("field.email")} type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" />
           <Input label={t("field.password")} type="password" autoComplete="current-password" value={password} onChange={setPassword} />
+          <div className="-mt-2 mb-5 text-right">
+            <Link className="link text-sm" to="/forgot-password">
+              {t("login.forgot")}
+            </Link>
+          </div>
           {error && <p className="pb-3 text-[0.8125rem] text-danger" role="alert">{error}</p>}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? t("login.busy") : t("login.submit")}

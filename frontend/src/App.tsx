@@ -11,7 +11,9 @@ import Markets from "./pages/Markets";
 import News from "./pages/News";
 import Pass from "./pages/Pass";
 import Settings from "./pages/Settings";
+import ForgotPassword from "./pages/auth/ForgotPassword";
 import Login from "./pages/auth/Login";
+import ResetPassword from "./pages/auth/ResetPassword";
 import SignUp from "./pages/auth/SignUp";
 import NewReview from "./pages/review/NewReview";
 import ReviewOverviewPage from "./pages/review/ReviewOverviewPage";
@@ -27,6 +29,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       {/* Outside the dashboard layout so the emailed link works when logged out. */}
       <Route path="/settings/confirm-email" element={<ConfirmEmail />} />
       {/* Public: students read what is kept from a statement before they sign up. */}
