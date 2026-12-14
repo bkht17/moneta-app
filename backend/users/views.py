@@ -6,11 +6,13 @@ from rest_framework.views import APIView
 
 from ledger.services import activity
 
-from . import email_change
+from . import email_change, password_reset
 from .serializers import (
     EmailChangeSerializer,
     EmailConfirmSerializer,
     PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     RegisterSerializer,
     UserSerializer,
     tokens_for,
@@ -92,3 +94,42 @@ class PasswordChangeView(APIView):
         user.set_password(data.validated_data["new_password"])
         user.save(update_fields=["password"])
         return Response(tokens_for(user))
+
+
+class PasswordResetRequestView(APIView):
+    """Ask for a reset link. Always answers the same way, so it cannot show which
+    emails have an account."""
+
+    permission_classes = (permissions.AllowAny,)
+    authentication_classes = ()
+
+    @extend_schema(request=PasswordResetRequestSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        data = PasswordResetRequestSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        password_reset.request_reset(data.validated_data["email"])
+        return Response({"detail": "sent"}, status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordResetConfirmView(APIView):
+    """Set a new password from the emailed link. Works signed out."""
+
+    permission_classes = (permissions.AllowAny,)
+    authentication_classes = ()
+
+    @extend_schema(request=PasswordResetConfirmSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        data = PasswordResetConfirmSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            password_reset.confirm_reset(
+                data.validated_data["uid"],
+                data.validated_data["token"],
+                data.validated_data["new_password"],
+            )
+        except password_reset.PasswordResetError as exc:
+            return Response(
+                {"errors": [{"code": exc.code, "message": str(exc)}]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"detail": "changed"})

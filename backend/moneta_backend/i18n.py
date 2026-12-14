@@ -177,6 +177,17 @@ KK = {
     "This link is no longer valid. Use the link from your latest request.": (
         "Бұл сілтеме енді жарамсыз. Соңғы сұрауыңыздағы сілтемені ашыңыз."
     ),
+    "This link is not valid or has expired. Ask for a new one.": (
+        "Бұл сілтеме жарамсыз немесе мерзімі өтіп кетті. Жаңасын сұраңыз."
+    ),
+    "Reset your MONETA password": "MONETA құпия сөзін қалпына келтіру",
+    "Someone asked to reset the password of this MONETA account.\n\nOpen this "
+    "link within {minutes} minutes to choose a new password:\n{link}\n\nIf it "
+    "wasn't you, ignore this email. Your password stays the same.": (
+        "Біреу осы MONETA тіркелгісінің құпия сөзін қалпына келтіруді сұрады.\n\n"
+        "Жаңа құпия сөз таңдау үшін осы сілтемені {minutes} минут ішінде ашыңыз:\n"
+        "{link}\n\nБұл сіз болмасаңыз, хатты елемеңіз. Құпия сөзіңіз өзгеріссіз қалады."
+    ),
     "Confirm your new MONETA email": "MONETA үшін жаңа email-ді растаңыз",
     "Someone asked to use this address to log in to MONETA.\n\nOpen this link within "
     "24 hours to confirm it:\n{link}\n\nIf it wasn't you, ignore this email. Nothing "

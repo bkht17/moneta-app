@@ -162,6 +162,17 @@ RU = {
     "This link is no longer valid. Use the link from your latest request.": (
         "Эта ссылка больше не действует. Используйте ссылку из последнего запроса."
     ),
+    "This link is not valid or has expired. Ask for a new one.": (
+        "Эта ссылка недействительна или устарела. Запросите новую."
+    ),
+    "Reset your MONETA password": "Сброс пароля MONETA",
+    "Someone asked to reset the password of this MONETA account.\n\nOpen this "
+    "link within {minutes} minutes to choose a new password:\n{link}\n\nIf it "
+    "wasn't you, ignore this email. Your password stays the same.": (
+        "Кто-то попросил сбросить пароль этого аккаунта MONETA.\n\nОткройте эту ссылку "
+        "в течение {minutes} минут, чтобы выбрать новый пароль:\n{link}\n\nЕсли это "
+        "были не вы, проигнорируйте письмо. Ваш пароль останется прежним."
+    ),
     "Confirm your new MONETA email": "Подтвердите новый email в MONETA",
     "Someone asked to use this address to log in to MONETA.\n\nOpen this link within "
     "24 hours to confirm it:\n{link}\n\nIf it wasn't you, ignore this email. Nothing "
