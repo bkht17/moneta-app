@@ -424,3 +424,92 @@ def test_real_kazakh_kaspi_statement_is_parsed():
 def test_real_kazakh_kaspi_balance_is_checked():
     with pytest.raises(TotalsMismatch):
         parse_lines(kaspi_real_kazakh(closing="+ 4 800,00"))
+
+
+# --- Money between the client's own Kaspi accounts (e.g. a Kaspi Deposit) ---
+
+
+def kaspi_own_accounts_en(closing="+ 7 000,00"):
+    """An English Kaspi Gold statement with moves to and from a Kaspi Deposit, laid out
+    as the app exports it: the operation name is wrapped, leaving "account" alone on
+    the next line. Structure only, no real data."""
+    return [
+        "Kaspi Gold",
+        "balance statement for the period from 01.12.26 to 14.12.26",
+        "Card number: *1234",
+        "Card balance 01.12.26 + 10 000,00 ₸ Salary 0,00 ₸",
+        "Replenishment + 5 000,00 ₸ Other deposits 0,00 ₸",
+        "Receipts from your accounts + 33 000,00 ₸ Total 0,00 ₸",
+        "Credit proceeds + 0,00 ₸",
+        "Transfers - 1 000,00 ₸",
+        "Transfers to your accounts - 32 000,00 ₸",
+        "Purchases - 8 000,00 ₸",
+        "Withdrawals + 0,00 ₸",
+        "Others + 0,00 ₸",
+        f"Card balance 14.12.26 {closing} ₸",
+        "Date Amount Transaction Details",
+        "13.12.26 + 32 000,00 ₸ Receipt from your From Kaspi Deposit",
+        "account",
+        "12.12.26 - 8 000,00 ₸ Purchases MAGNUM",
+        "10.12.26 + 1 000,00 ₸ Receipt from your From Kaspi Deposit",
+        "account",
+        "05.12.26 + 5 000,00 ₸ Replenishment Асан Б.",
+        "04.12.26 - 1 000,00 ₸ Transfers Асан Б.",
+        "03.12.26 - 32 000,00 ₸ Transfer to your To Kaspi Deposit",
+        "account",
+    ]
+
+
+def test_kaspi_moves_between_own_accounts_are_read():
+    # 10 000 + 32 000 - 8 000 + 1 000 + 5 000 - 1 000 - 32 000 = 7 000
+    statement = parse_lines(kaspi_own_accounts_en())
+
+    assert [(r.operation, r.amount) for r in statement.rows] == [
+        ("Поступление со своего счёта", Decimal("32000.00")),
+        ("Покупка", Decimal("-8000.00")),
+        ("Поступление со своего счёта", Decimal("1000.00")),
+        ("Пополнение", Decimal("5000.00")),
+        ("Перевод", Decimal("-1000.00")),
+        ("Перевод на свой счёт", Decimal("-32000.00")),
+    ]
+    assert statement.rows[0].description == "From Kaspi Deposit"
+    assert statement.rows[-1].description == "To Kaspi Deposit"
+
+
+def test_kaspi_own_account_totals_are_checked_on_their_own():
+    # The summary says 33 000 came from own accounts; a misread row must not slip by.
+    lines = [
+        line.replace("+ 1 000,00 ₸ Receipt", "+ 2 000,00 ₸ Receipt")
+        for line in kaspi_own_accounts_en(closing="+ 8 000,00")
+    ]
+    with pytest.raises(TotalsMismatch) as exc:
+        parse_lines(lines)
+    assert "Receipts from your accounts" in str(exc.value)
+
+
+def test_kaspi_russian_own_account_rows_are_read():
+    lines = kaspi_with_real_layout(opening="+ 10 000,00", closing="+ 7 000,00")
+    lines = [
+        line.replace(
+            "Поступления со своих счетов + 0,00", "Поступления со своих счетов + 500,00"
+        ).replace("Переводы на свои счета + 0,00", "Переводы на свои счета - 500,00")
+        for line in lines
+    ] + [
+        "02.10.26 + 500,00 ₸ Поступление со своего Kaspi Депозит",
+        "счёта",
+        "02.10.26 - 500,00 ₸ Перевод на свой счёт Kaspi Депозит",
+    ]
+    rows = parse_lines(lines).rows
+    assert [r.operation for r in rows[-2:]] == [
+        "Поступление со своего счёта",
+        "Перевод на свой счёт",
+    ]
+
+
+def test_moves_between_own_accounts_are_neither_spending_nor_income():
+    assert (
+        kind_for("Поступление со своего счёта", Decimal("32000")) == Kind.OWN_TRANSFER
+    )
+    assert kind_for("Перевод на свой счёт", Decimal("-32000")) == Kind.OWN_TRANSFER
+    # A plain transfer is still a transfer.
+    assert kind_for("Перевод", Decimal("-1000")) == Kind.TRANSFER_OUT

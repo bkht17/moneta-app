@@ -98,6 +98,13 @@ const OPERATIONS: Record<string, Record<Lang, string>> = {
   "Снятие": { en: "Cash withdrawal", kk: "Ақша шешу", ru: "Снятие наличных" },
   "Возврат": { en: "Refund", kk: "Қайтарым", ru: "Возврат" },
   "Разное": { en: "Other", kk: "Әртүрлі", ru: "Разное" },
+  // Between the student's own Kaspi accounts, e.g. a Kaspi Deposit.
+  "Поступление со своего счёта": {
+    en: "From your account",
+    kk: "Өз шотыңыздан",
+    ru: "Со своего счёта",
+  },
+  "Перевод на свой счёт": { en: "To your account", kk: "Өз шотыңызға", ru: "На свой счёт" },
 };
 
 export function operationLabel(operation: string) {

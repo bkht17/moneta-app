@@ -9,6 +9,14 @@ Expected table rows, one per line after text extraction:
 
 Kazakh and English operation names are mapped to the Russian ones the rest of the
 app uses.
+
+Money moved between the client's own Kaspi accounts (e.g. from a Kaspi Deposit) has
+its own operations: "Receipt from your account" and "Transfer to your account" (in
+Russian "Поступление со своего счёта" / "Перевод на свой счёт"). The PDF often wraps
+their name, leaving "account" alone on the next line:
+    13.12.26  + 32 000,00 ₸  Receipt from your  From Kaspi Deposit
+    account
+so the last word is optional, and the lone word on the next line is not a row.
 """
 
 import re
@@ -35,8 +43,23 @@ from .base import (
 
 LAYOUT = "kaspi-gold-v1"
 ROW_DATE_RE = r"\d{2}\.\d{2}\.\d{2}"
+# Between the client's own accounts. Listed before the plain "Transfer"/"Перевод" so the
+# longer name wins; the last word may be wrapped onto the next line, so it is optional.
+OWN_IN_RE = (
+    r"Receipts? from your(?: accounts?)?"
+    r"|Поступлени[ея] со (?:своих|своего)(?: сч[её]т(?:ов|а)?)?"
+    r"|Өз шоттарыңыздан түскені|Өз шотыңыздан түскен(?:і)?"
+)
+OWN_OUT_RE = (
+    r"Transfers? to your(?: accounts?)?"
+    r"|Переводы? на (?:свои|свой)(?: сч[её]т(?:а)?)?"
+    r"|Өз шоттарыңызға аударым(?:дар)?|Өз шотыңызға аударым"
+)
+OWN_IN = "Поступление со своего счёта"
+OWN_OUT = "Перевод на свой счёт"
 OPERATION_RE = (
-    r"(?P<op>Покупки|Покупка|Пополнения|Пополнение|Переводы|Перевод|Снятия|Снятие|Разное"
+    rf"(?P<op>{OWN_IN_RE}|{OWN_OUT_RE}"
+    r"|Покупки|Покупка|Пополнения|Пополнение|Переводы|Перевод|Снятия|Снятие|Разное"
     r"|Purchases|Purchase|Replenishments|Replenishment|Transfers|Transfer"
     r"|Withdrawals|Withdrawal|Others|Other"
     r"|Зат сатып алу|Сатып алу|Толықтыру|Аударымдар|Аударым"
@@ -133,14 +156,14 @@ def parse(lines):
                 continue
             total = SUMMARY_RE.match(text)
             if total:
-                summary[OPERATIONS.get(total["op"], total["op"])] = (
+                summary[_operation(total["op"])] = (
                     total["op"],
                     parse_amount(total["amount"]),
                 )
             elif looks_like_row(text, ROW_DATE_RE):
                 unreadable.append(text[:8])
             continue
-        operation = OPERATIONS.get(row["op"], row["op"])
+        operation = _operation(row["op"])
         statement.rows.append(
             ParsedRow(
                 booked_on=parse_date(row["date"]),
@@ -157,6 +180,15 @@ def parse(lines):
     _check_summary(statement.rows, summary)
     _check_balance(statement.rows, balances)
     return statement
+
+
+def _operation(name):
+    """The Russian operation name the rest of the app uses."""
+    if re.fullmatch(OWN_IN_RE, name):
+        return OWN_IN
+    if re.fullmatch(OWN_OUT_RE, name):
+        return OWN_OUT
+    return OPERATIONS.get(name, name)
 
 
 def _match_balance(text):

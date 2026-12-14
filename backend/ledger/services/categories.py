@@ -338,8 +338,15 @@ ATM_WORDS = ("atm", "банкомат")
 LOAN_WORDS = ("кредит", "несие", "займ", "заём", "loan")
 
 
+# Money moved between the student's own accounts in one bank (Kaspi: to and from a
+# Kaspi Deposit). Neither spending nor income.
+OWN_ACCOUNT_OPERATIONS = ("поступление со своего счёта", "перевод на свой счёт")
+
+
 def kind_for(operation, amount, description=""):
     op = operation.lower()
+    if op in OWN_ACCOUNT_OPERATIONS:
+        return Kind.OWN_TRANSFER
     if op.startswith("снятие"):
         return Kind.WITHDRAWAL
     if op.startswith("возврат"):
