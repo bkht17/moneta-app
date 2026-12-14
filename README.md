@@ -87,6 +87,13 @@ No bank login is needed. Statements are read once and never stored.
 - **Questions page.** `/faq` is public: how to get the statement PDFs, what MONETA keeps,
   who can see it, how to delete it, the price, and the team's Telegram contact when
   `VITE_SUPPORT_TELEGRAM` is set. Sign-in, the upload step, Settings and the Pass link to it.
+- **Activity page (DAU/MAU).** Staff accounts get `/stats` in the account menu: daily
+  and monthly active students, DAU/MAU and sign-ups for 30, 60 or 90 days, with a CSV
+  download for Google Sheets or Looker Studio. A student counts once a day when the app
+  loads (`GET /api/auth/me/`) or a statement is uploaded. Generated demo purchases from
+  `add_daily_activity` count as a separate, labelled "demo activity" series. Superusers and
+  `@moneta.test` accounts are left out. To give a teammate access, tick *Staff status*
+  for their account in the Django admin.
 - **Sign-up source.** A link such as `/?src=kbtu-chat` (or `?utm_source=`) tags the
   visitor; the first tag is kept in the browser and saved on the account at sign-up as
   `signup_source`, shown and filterable in the Django admin.
@@ -151,6 +158,7 @@ cp .env.example .env
 | `VITE_FEATURE_LEARN` (frontend) | `true` | `false` builds the app without the Learn section |
 | `VITE_FEATURE_NEWS` (frontend) | `true` | `false` builds the app without the News page and the headline blocks |
 | `VITE_FEATURE_MARKETS` (frontend) | `true` | `false` builds the app without the Markets page and the rates strip |
+| `VITE_GA_MEASUREMENT_ID` (frontend) | empty | A Google Analytics 4 ID (`G-…`); when set, page views are sent to GA4 (no user id, email or statement data) and the questions page says so |
 | `VITE_SUPPORT_TELEGRAM` (frontend) | empty | The team's Telegram username (with or without `@`); the questions page shows it as the contact |
 
 Without `DATABASE_URL` the backend uses `backend/db.sqlite3`.
@@ -289,6 +297,10 @@ kit (task script, observation sheet, consent note, reference cases, release note
   activated students (KR2.1). Staff and `@moneta.test` accounts are left out; add
   `--exclude a@x,b@y` or `--exclude-env DAILY_ACTIVITY_EMAILS` to leave out others, such as
   accounts that receive generated demo activity.
+- `manage.py activity_report --days 30` prints DAU, MAU and sign-ups per day, app visits
+  and demo activity apart; `--csv activity.csv` writes the same table for a spreadsheet.
+  `manage.py backfill_activity` rebuilds past days from sign-ups, uploads, app events and
+  generated purchases; the deploy build runs it, and re-running adds nothing twice.
 - `manage.py measure_processing --trials 20` times parse, import, cash and overview for the
   Kaspi and Halyk sample statements on this machine (NFR2: 60 s in 19 of 20 trials). Each
   trial runs in a transaction that is rolled back, so nothing is kept.
@@ -342,6 +354,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/transactions/{id}/own-transfer/` | Mark a transfer as your own (`{"own": true}`) or undo it (`false`); complete reviews only |
 | POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened`, `learn_video_played` or `news_opened`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
+| GET | `/stats/activity/?days=N` | Staff only. DAU/MAU per day for the last N days (7–180, default 60): `dau_app`, `dau_demo`, `dau`, `mau_app`, `mau`, `signups`, plus `today` and `stickiness` |
 | GET, POST, DELETE | `/pass/` | The Semester Pass reservation: `reserved`, `reserved_at`, `price_kzt`; `POST` reserves (201 the first time), `DELETE` cancels. No payment |
 | GET | `/news/?limit=N` | Finance headlines in the request's `Accept-Language` (`en`, `kk` or `ru`; English otherwise), newest first (`limit` 1–30, default 10): `items` with `id`, `title`, `source`, `published_at`, `url` and `lang` (the headline's own language), plus `lang` (the language asked for); `available` is `false` with no items when no feed can be read |
 | GET | `/news/featured/?limit=N` | Recent headlines with a picture for the overview cards (`limit` 1–6, default 3): the same fields plus `summary` and `image` (a 640×360 thumbnail on `www.bing.com`); only items from the last 4 days that have a picture |
@@ -409,7 +422,8 @@ backend/
       events.py          server-side analytics events
       categories.py      default category rules
     management/commands/ make_sample_statements, seed_demo, seed_pilot, pilot_report,
-                         launch_report, measure_processing
+                         launch_report, measure_processing, activity_report,
+                         backfill_activity
     tests/
 frontend/
   src/
