@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .cron import DailyActivityCronView
 from .views import (
+    ActivityStatsView,
     BankAccountViewSet,
     CategoryListView,
     EventView,
@@ -36,6 +37,7 @@ urlpatterns = [
     ),
     path("events/", EventView.as_view(), name="events"),
     path("pass/", PassView.as_view(), name="pass"),
+    path("stats/activity/", ActivityStatsView.as_view(), name="stats-activity"),
     path("categories/", CategoryListView.as_view(), name="categories"),
     *router.urls,
 ]

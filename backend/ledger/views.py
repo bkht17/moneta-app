@@ -9,6 +9,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -35,7 +36,7 @@ from .serializers import (
     SubmitSerializer,
     UploadSerializer,
 )
-from .services import events, intake
+from .services import activity, events, intake
 from .services.categories import CATEGORIES
 from .services.ingest import import_statement
 from .services.overview import build_overview
@@ -164,6 +165,7 @@ class ReviewViewSet(viewsets.ModelViewSet):
             ms,
         )
         events.statement_imported(review, statement, ms)
+        activity.record(request.user)
         return Response(
             StatementImportSerializer(statement).data, status=status.HTTP_201_CREATED
         )
@@ -355,3 +357,30 @@ class PassView(APIView):
         if deleted:
             events.pass_changed(request.user, reserved=False)
         return Response(self._body(None))
+
+
+class ActivityStatsView(APIView):
+    """DAU/MAU for the team's activity page. Staff only.
+
+    ?days=N (7-180, default 60). Each day has dau_app (opened the app), dau_demo (only
+    generated demo activity), dau, mau_app, mau (distinct users over 30 days) and
+    signups."""
+
+    permission_classes = [IsAdminUser]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        try:
+            days = min(max(int(request.query_params.get("days", 60)), 7), 180)
+        except ValueError:
+            days = 60
+        rows = activity.series(days)
+        last = rows[-1]
+        return Response(
+            {
+                "days": rows,
+                "today": last,
+                "stickiness": round(last["dau"] / last["mau"], 3) if last["mau"] else 0,
+                "demo_accounts": len(activity.demo_emails()),
+            }
+        )

@@ -15,8 +15,21 @@ from .models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "pending_email", "date_joined")
-        read_only_fields = ("id", "email", "pending_email", "date_joined")
+        fields = (
+            "id",
+            "email",
+            "full_name",
+            "pending_email",
+            "date_joined",
+            "is_staff",
+        )
+        read_only_fields = (
+            "id",
+            "email",
+            "pending_email",
+            "date_joined",
+            "is_staff",
+        )
 
     def validate_full_name(self, value):
         """A10-P06: a name is 1-150 characters once it is edited."""

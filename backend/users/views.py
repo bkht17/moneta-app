@@ -4,6 +4,8 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ledger.services import activity
+
 from . import email_change
 from .serializers import (
     EmailChangeSerializer,
@@ -38,6 +40,11 @@ class MeView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_object(self):
         return self.request.user
+
+    def retrieve(self, request, *args, **kwargs):
+        # The frontend asks for the user on every load: that counts as a visit (DAU).
+        activity.record(request.user)
+        return super().retrieve(request, *args, **kwargs)
 
 
 class EmailChangeView(APIView):

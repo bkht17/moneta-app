@@ -235,3 +235,31 @@ class PassReservation(models.Model):
 
     class Meta:
         db_table = "pass_reservations"
+
+
+class ActivityDay(models.Model):
+    """One row per student per day they were active, for DAU/MAU.
+
+    APP: the student opened MONETA that day (or did something in it).
+    DEMO: add_daily_activity or seed_activity added invented purchases to the account
+    for that day. Charts show the two apart, so demo activity is never mistaken for
+    real use. Days are calendar days in Asia/Almaty."""
+
+    class Source(models.TextChoices):
+        APP = "app", "Opened the app"
+        DEMO = "demo", "Generated demo activity"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="active_days"
+    )
+    day = models.DateField()
+    source = models.CharField(max_length=8, choices=Source.choices)
+
+    class Meta:
+        db_table = "activity_days"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "day", "source"), name="one_activity_row_per_day"
+            )
+        ]
+        indexes = [models.Index(fields=("day", "source"))]

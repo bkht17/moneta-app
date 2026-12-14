@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from ledger.models import Review
 from ledger.parsers import parse_lines
+from ledger.services import activity
 from users.models import User
 
 from .seed_activity import student_for
@@ -135,4 +136,6 @@ class Command(BaseCommand):
             bulk_import(kaspi, parse_lines(lines), f"kaspi_daily_{stamp}.pdf", review)
         review.cutoff_date = today
         review.save(update_fields=["cutoff_date"])
+        # Shown on the activity charts as demo activity, apart from real visits.
+        activity.record_demo_days(user, days)
         return len(days)
