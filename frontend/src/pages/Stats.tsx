@@ -68,7 +68,7 @@ export default function Stats() {
                 type="button"
                 aria-pressed={days === n}
                 onClick={() => setDays(n)}
-                className={`h-9 cursor-pointer rounded-[0.3rem] px-3 text-sm pointer-coarse:h-11 ${
+                className={`h-9 cursor-pointer rounded-[0.5rem] px-3 text-sm pointer-coarse:h-11 ${
                   days === n ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted hover:text-ink"
                 }`}
               >

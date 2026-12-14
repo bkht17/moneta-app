@@ -37,7 +37,7 @@ export default function CommandMenu({ open, onOpenChange }: { open: boolean; onO
       onOpenChange={onOpenChange}
       label={t("nav.goToLabel")}
       overlayClassName="fixed inset-0 z-50 bg-black/30"
-      contentClassName="fixed top-[18vh] left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-surface shadow-2xl ring-1 ring-line"
+      contentClassName="fixed top-[18vh] left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-xl bg-surface shadow-overlay ring-1 ring-line"
     >
       <Command.Input
         placeholder={t("nav.goTo")}

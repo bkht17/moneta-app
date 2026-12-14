@@ -40,6 +40,9 @@
   --danger: #c2362b;
   --danger-ink: #ffffff;
   --danger-soft: #fbe9e7;
+  /* Lifted layers only: menus and tooltips (popover), dialogs and sheets (overlay). */
+  --lift-popover: 0 4px 16px 0 rgb(20 24 31 / 0.1), 0 1px 3px 0 rgb(20 24 31 / 0.06);
+  --lift-overlay: 0 16px 48px 0 rgb(20 24 31 / 0.18);
   color-scheme: light;
 }
 
@@ -72,6 +75,8 @@
   /* White on iOS dark red is 3.4:1; dark text passes 4.5:1. */
   --danger-ink: #1c1c1e;
   --danger-soft: rgb(255 69 58 / 0.14);
+  --lift-popover: 0 4px 16px 0 rgb(0 0 0 / 0.45), 0 1px 3px 0 rgb(0 0 0 / 0.3);
+  --lift-overlay: 0 16px 48px 0 rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -104,6 +109,17 @@
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
   --color-danger-soft: var(--danger-soft);
+  /*
+   * Radius says what a thing is, not decoration: chips and badges (sm), controls such
+   * as buttons, fields and menu items (md), cards, menus and tooltips (lg), dialogs and
+   * sheets (xl).
+   */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --shadow-popover: var(--lift-popover);
+  --shadow-overlay: var(--lift-overlay);
 }
 
 @layer base {
@@ -205,7 +221,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium;
   }
 }
 

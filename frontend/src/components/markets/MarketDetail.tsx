@@ -214,7 +214,7 @@ function PriceChart({
               // A fresh element per point: Safari otherwise keeps painting the old text.
               key={active}
               role="status"
-              className="pointer-events-none absolute top-0 z-10 rounded-md bg-surface px-3 py-1.5 shadow-lg ring-1 ring-line"
+              className="pointer-events-none absolute top-0 z-10 rounded-lg bg-surface px-3 py-1.5 shadow-popover ring-1 ring-line"
               style={{ left: `${left}%`, transform: `translate3d(${shift}, 0, 0)` }}
             >
               <p className="text-xs whitespace-nowrap text-muted">{formatPointTime(point.t, range)}</p>

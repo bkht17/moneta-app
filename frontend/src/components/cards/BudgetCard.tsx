@@ -337,7 +337,7 @@ function DayCard({
   return (
     <div
       role="status"
-      className="pointer-events-none absolute bottom-full z-10 mb-3 w-60 max-w-full rounded-md bg-white p-3.5 text-night shadow-xl"
+      className="pointer-events-none absolute bottom-full z-10 mb-3 w-60 max-w-full rounded-lg bg-white p-3.5 text-night shadow-popover"
       // translate3d gives the card its own layer: Safari otherwise kept painting the
       // previous day's text inside the rounded, clipped budget card.
       style={{ left: `clamp(7.5rem, ${left}%, calc(100% - 7.5rem))`, transform: "translate3d(-50%, 0, 0)" }}

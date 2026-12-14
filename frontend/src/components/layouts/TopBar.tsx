@@ -72,7 +72,7 @@ export default function TopBar({ onOpenCommand }: { onOpenCommand: () => void })
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Positioner sideOffset={8} align="end" className="z-50 outline-none">
-                <Menu.Popup className="min-w-56 origin-[var(--transform-origin)] rounded-md bg-surface p-1.5 shadow-xl ring-1 ring-line outline-none transition-[scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+                <Menu.Popup className="min-w-56 origin-[var(--transform-origin)] rounded-lg bg-surface p-1.5 shadow-popover ring-1 ring-line outline-none transition-[scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
                   <p className="truncate px-3 pt-2 pb-2.5 text-sm font-semibold">{name}</p>
                   <Menu.Separator className="mx-1 mb-1 h-px bg-line" />
                   {user?.is_staff && (
