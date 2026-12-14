@@ -41,5 +41,5 @@ class ReviewFlagAdmin(admin.ModelAdmin):
 
 @admin.register(AnalyticsEvent)
 class AnalyticsEventAdmin(admin.ModelAdmin):
-    list_display = ("name", "user", "review", "created_at")
-    list_filter = ("name",)
+    list_display = ("name", "user", "review", "generated", "created_at")
+    list_filter = ("name", "generated")

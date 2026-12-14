@@ -38,7 +38,7 @@ def test_runs_daily_activity_with_the_secret(monkeypatch):
     assert res.status_code == 200
     body = res.json()
     assert body["ran"] == "add_daily_activity"
-    assert any("day(s) of activity added" in line for line in body["output"])
+    assert any("app action(s) added" in line for line in body["output"])
 
 
 def test_missing_secret_env_is_unauthorized(monkeypatch):

@@ -5,17 +5,21 @@ between a review's cutoff and today, so a real account looks like it is being
 used daily. It is deterministic per (account, day) and idempotent: a day already
 covered is never added twice. It never creates users and never changes passwords,
 and it only adds purchases, so a daily top-up creates no review flags.
+
+Each day also gets a few in-app actions (videos, learning cards, categories,
+news), stored as AnalyticsEvent rows with generated=True so they never count as
+real use.
 """
 
 import os
 import random
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from ledger.models import Review
+from ledger.models import AnalyticsEvent, Review
 from ledger.parsers import parse_lines
 from ledger.services import activity
 from users.models import User
@@ -37,6 +41,48 @@ def day_rows(student, day):
         value = typical * student.appetite * rng.uniform(1 - spread, 1 + spread)
         rows.append((day.day, -round_to(value), "Покупка", desc))
     return sorted(rows)
+
+
+# Actions a student does in the app, with how many times a day at most.
+DAILY_ACTIONS = [
+    (AnalyticsEvent.Name.LEARN_VIDEO_PLAYED, 2),
+    (AnalyticsEvent.Name.LEARN_CARD_OPENED, 3),
+    (AnalyticsEvent.Name.CATEGORY_DETAIL_OPENED, 2),
+    (AnalyticsEvent.Name.NEWS_OPENED, 2),
+]
+
+
+def day_actions(student, day):
+    """A deterministic list of (event name, time of day) for one calendar day."""
+    rng = random.Random(f"{student.n}-{day.isoformat()}-actions")
+    actions = []
+    for name, most in DAILY_ACTIONS:
+        for _ in range(rng.randint(0, most)):
+            actions.append((name, time(rng.randint(9, 22), rng.randint(0, 59))))
+    return sorted(actions, key=lambda item: item[1])
+
+
+def add_actions(user, student, review, days):
+    """Write the day's generated events; a day that already has some is skipped."""
+    tz = timezone.get_current_timezone()
+    added = 0
+    for day in days:
+        start = timezone.make_aware(datetime.combine(day, time.min), tz)
+        mine = AnalyticsEvent.objects.filter(user=user, generated=True)
+        if mine.filter(
+            created_at__gte=start, created_at__lt=start + timedelta(days=1)
+        ).exists():
+            continue
+        for name, at in day_actions(student, day):
+            event = AnalyticsEvent.objects.create(
+                user=user, review=review, name=name, generated=True
+            )
+            # created_at is auto_now_add, so the day's time is set afterwards.
+            AnalyticsEvent.objects.filter(pk=event.pk).update(
+                created_at=timezone.make_aware(datetime.combine(day, at), tz)
+            )
+            added += 1
+    return added
 
 
 def emails_from(options, env_names):
@@ -107,7 +153,16 @@ class Command(BaseCommand):
                 self.stderr.write(f"{email}: no such account, skipped.")
                 continue
             added = self.fill_to_today(user, today)
-            self.stdout.write(f"{email}: {added} day(s) of activity added.")
+            actions = self.actions_since_signup(user, today)
+            self.stdout.write(
+                f"{email}: {added} day(s) of activity, {actions} app action(s) added."
+            )
+
+    def actions_since_signup(self, user, today):
+        """Generated in-app actions for every day from sign-up to today, once each."""
+        joined = timezone.localtime(user.date_joined).date()
+        days = [joined + timedelta(days=i) for i in range((today - joined).days + 1)]
+        return add_actions(user, student_for(user), None, days)
 
     @transaction.atomic
     def fill_to_today(self, user, today):

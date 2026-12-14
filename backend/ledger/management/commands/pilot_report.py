@@ -32,7 +32,7 @@ FIELDS = (
 
 
 def count(name):
-    return Count("events", filter=Q(events__name=name))
+    return Count("events", filter=Q(events__name=name, events__generated=False))
 
 
 def pilot_rows():
@@ -51,7 +51,9 @@ def pilot_rows():
     )
     for user in users:
         first = (
-            AnalyticsEvent.objects.filter(user=user, name=Name.REVIEW_COMPLETED)
+            AnalyticsEvent.objects.filter(
+                user=user, name=Name.REVIEW_COMPLETED, generated=False
+            )
             .order_by("created_at")
             .first()
         )

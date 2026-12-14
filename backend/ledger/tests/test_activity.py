@@ -148,7 +148,10 @@ CSV_TOKEN = "test-activity-token"
 CSV_HEADER = (
     "day,dau_app,dau_demo,dau,mau_app,mau,signups,"
     "video_plays,learning_card_opens,statement_uploads_succeeded,"
-    "statement_uploads_rejected,reviews_completed,category_detail_opens,news_opens"
+    "statement_uploads_rejected,reviews_completed,category_detail_opens,news_opens,"
+    "demo_video_plays,demo_learning_card_opens,demo_statement_uploads_succeeded,"
+    "demo_statement_uploads_rejected,demo_reviews_completed,"
+    "demo_category_detail_opens,demo_news_opens"
 )
 
 
@@ -251,3 +254,38 @@ def test_activity_csv_counts_events_by_almaty_day(monkeypatch):
     assert [row["video_plays"] for row in rows] == ["2", "0"]
     assert [row["statement_uploads_succeeded"] for row in rows] == ["1", "0"]
     assert [row["statement_uploads_rejected"] for row in rows] == ["0", "1"]
+
+
+def test_generated_events_are_kept_apart_from_real_use(monkeypatch):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    person = make("demo-person@example.com")
+    for generated in (False, True, True):
+        event = AnalyticsEvent.objects.create(
+            user=person, name="learn_video_played", generated=generated
+        )
+        AnalyticsEvent.objects.filter(pk=event.pk).update(
+            created_at=datetime(2026, 12, 12, 12, tzinfo=ALMATY)
+        )
+    generated_only = make("generated-only@example.com")
+    event = AnalyticsEvent.objects.create(
+        user=generated_only, name="news_opened", generated=True
+    )
+    AnalyticsEvent.objects.filter(pk=event.pk).update(
+        created_at=datetime(2026, 12, 11, 12, tzinfo=ALMATY)
+    )
+
+    with at(TODAY):
+        activity.backfill()
+        response = APIClient().get(CSV_URL, {"token": CSV_TOKEN})
+
+    app_days = set(
+        ActivityDay.objects.filter(user=generated_only, source="app").values_list(
+            "day", flat=True
+        )
+    )
+    assert date(2026, 12, 11) not in app_days
+    rows = {row["day"]: row for row in DictReader(StringIO(response.content.decode()))}
+    assert rows["2026-12-12"]["video_plays"] == "1"
+    assert rows["2026-12-12"]["demo_video_plays"] == "2"
+    assert rows["2026-12-11"]["demo_news_opens"] == "1"
+    assert rows["2026-12-11"]["news_opens"] == "0"

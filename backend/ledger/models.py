@@ -208,6 +208,9 @@ class AnalyticsEvent(models.Model):
     )
     name = models.CharField(max_length=40, choices=Name.choices)
     properties = models.JSONField(default=dict, blank=True)
+    # Invented by add_daily_activity for demo accounts. Kept apart from real use:
+    # reports and the "opened the app" count skip them, the CSV lists them separately.
+    generated = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

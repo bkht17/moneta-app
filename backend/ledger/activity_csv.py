@@ -25,6 +25,9 @@ EVENT_COLUMNS = {
     AnalyticsEvent.Name.NEWS_OPENED: "news_opens",
 }
 
+# Events add_daily_activity invents for demo accounts, in their own columns.
+DEMO_COLUMNS = {name: f"demo_{column}" for name, column in EVENT_COLUMNS.items()}
+
 
 def _midnight(day):
     return timezone.make_aware(datetime.combine(day, time.min))
@@ -34,14 +37,15 @@ def _daily_event_counts(events, start):
     grouped = (
         events.filter(created_at__gte=_midnight(start))
         .annotate(day=TruncDate("created_at", tzinfo=timezone.get_current_timezone()))
-        .values("day", "name")
+        .values("day", "name", "generated")
         .annotate(total=Count("pk"))
         .order_by()
     )
     by_day = {}
     for item in grouped:
         counts = by_day.setdefault(item["day"].isoformat(), {})
-        counts[EVENT_COLUMNS[item["name"]]] = item["total"]
+        columns = DEMO_COLUMNS if item["generated"] else EVENT_COLUMNS
+        counts[columns[item["name"]]] = item["total"]
     return by_day
 
 
@@ -83,12 +87,19 @@ def activity_csv(request):
         headers={"Cache-Control": "private, max-age=3600"},
     )
     writer = csv.DictWriter(
-        response, fieldnames=(*activity.CSV_COLUMNS, *EVENT_COLUMNS.values())
+        response,
+        fieldnames=(
+            *activity.CSV_COLUMNS,
+            *EVENT_COLUMNS.values(),
+            *DEMO_COLUMNS.values(),
+        ),
     )
     writer.writeheader()
     if days:
         counts = _daily_event_counts(events, end - timedelta(days=days - 1))
-        zero_counts = dict.fromkeys(EVENT_COLUMNS.values(), 0)
+        zero_counts = dict.fromkeys(
+            (*EVENT_COLUMNS.values(), *DEMO_COLUMNS.values()), 0
+        )
         for row in activity.series(days=days, end=end):
             writer.writerow({**row, **zero_counts, **counts.get(row["day"], {})})
     return response

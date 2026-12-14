@@ -67,9 +67,9 @@ def backfill():
     demo = demo_emails()
     for user in measured_users().iterator():
         rows.add((user.pk, timezone.localtime(user.date_joined, tz).date(), "app"))
-        for stamp in AnalyticsEvent.objects.filter(user=user).values_list(
-            "created_at", flat=True
-        ):
+        for stamp in AnalyticsEvent.objects.filter(
+            user=user, generated=False
+        ).values_list("created_at", flat=True):
             rows.add((user.pk, timezone.localtime(stamp, tz).date(), "app"))
         uploads = StatementImport.objects.filter(account__user=user).exclude(
             GENERATED_FILES

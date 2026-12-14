@@ -4,8 +4,9 @@ from unittest import mock
 
 import pytest
 from django.core.management import call_command
+from django.utils import timezone
 
-from ledger.models import Review
+from ledger.models import AnalyticsEvent, Review
 from ledger.services.overview import build_overview
 from users.models import User
 
@@ -77,3 +78,21 @@ def test_unknown_email_is_skipped_and_empty_is_safe():
     assert "nothing to do" in run(
         "add_daily_activity", "--skip-if-empty", today=date(2026, 12, 11)
     )
+
+
+def test_daily_activity_adds_generated_app_actions_once_a_day():
+    user = make_user()
+    user.date_joined = timezone.make_aware(timezone.datetime(2026, 12, 8, 10))
+    user.save(update_fields=["date_joined"])
+    run("add_daily_activity", "--email", user.email, today=date(2026, 12, 12))
+    events = AnalyticsEvent.objects.filter(user=user)
+    first = events.count()
+
+    assert first > 0
+    assert not events.filter(generated=False).exists()
+    days = {timezone.localtime(e.created_at).date() for e in events}
+    assert max(days) == date(2026, 12, 12)
+    assert min(days) >= timezone.localtime(user.date_joined).date()
+
+    run("add_daily_activity", "--email", user.email, today=date(2026, 12, 12))
+    assert events.count() == first

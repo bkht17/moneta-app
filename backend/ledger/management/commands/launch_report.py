@@ -33,7 +33,7 @@ def launch_numbers(users):
     users = list(users)
     ids = [u.id for u in users]
     Name = AnalyticsEvent.Name
-    events = AnalyticsEvent.objects.filter(user_id__in=ids)
+    events = AnalyticsEvent.objects.filter(user_id__in=ids, generated=False)
 
     first_review = {}
     for user_id, created_at in events.filter(name=Name.REVIEW_COMPLETED).values_list(
