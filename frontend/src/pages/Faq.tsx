@@ -7,6 +7,7 @@ import { ThemeToggle } from "../components/ui/ThemeSwitcher";
 import { useAuth } from "../context/AuthContext";
 import { t, type MessageKey } from "../i18n";
 import { supportTelegram } from "../lib/features";
+import { gaMeasurementId } from "../lib/googleAnalytics";
 
 interface Item {
   id: string;
@@ -37,7 +38,11 @@ export default function Faq() {
       ),
     },
     { id: "store", question: "faq.store.q", answer: t("faq.store.a") },
-    { id: "who", question: "faq.who.q", answer: t("faq.who.a") },
+    {
+      id: "who",
+      question: "faq.who.q",
+      answer: gaMeasurementId ? `${t("faq.who.a")} ${t("faq.who.ga")}` : t("faq.who.a"),
+    },
     {
       id: "delete",
       question: "faq.delete.q",

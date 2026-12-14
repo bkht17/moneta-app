@@ -552,6 +552,7 @@ export const en = {
   "faq.store.a": "The PDF is read once on our server and then discarded: the file itself is never saved. We keep the transactions read from it (date, amount, description and category) and the last four digits of the card, so you can compare months. Longer card and account numbers in descriptions are hidden before anything is saved.",
   "faq.who.q": "Who can see my data?",
   "faq.who.a": "No other user can. Each account sees only its own reviews and transactions, and the connection is encrypted (HTTPS). We record which screens you open and counts such as how many statements were read, never the contents of your statements, to see whether MONETA works.",
+  "faq.who.ga": "We also use Google Analytics to count visits to the site's pages; it receives page addresses and browser data, never your statements, email or name.",
   "faq.delete.q": "How do I delete my data?",
   "faq.delete.a": "Open Settings and choose “Delete my data”. It removes your login, accounts, transactions, reviews and Pass reservation at once. It can't be undone.",
   "faq.delete.link": "Go to Settings",

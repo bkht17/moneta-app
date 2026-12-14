@@ -7,10 +7,12 @@ import App from "./App";
 import ThemedToaster from "./components/ui/ThemedToaster";
 import { AuthProvider } from "./context/AuthContext";
 import LanguageProvider from "./i18n/LanguageProvider";
+import { initGoogleAnalytics } from "./lib/googleAnalytics";
 import { captureSignupSource } from "./lib/signupSource";
 import "./index.css";
 
 captureSignupSource();
+initGoogleAnalytics();
 
 const queryClient = new QueryClient({
   defaultOptions: {
