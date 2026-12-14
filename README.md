@@ -138,6 +138,7 @@ cp .env.example .env
 | `SECRET_KEY` | dev-only key | Django secret key; set a long random value outside development |
 | `DEBUG` | `true` | Django debug mode |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names |
+| `ACTIVITY_CSV_TOKEN` | unset (disabled) | Secret token for the aggregate activity CSV used by Google Sheets |
 | `DATABASE_URL` | SQLite file | e.g. `postgres://moneta:moneta@localhost:5432/moneta` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origins allowed to call the API |
 | `FRONTEND_URL` | `http://localhost:5173` | Base of the email confirmation link |
@@ -355,6 +356,7 @@ All endpoints are under `/api/` and, except register, login and refresh, require
 | POST | `/events/` | Record a frontend analytics event (`name`: `category_detail_opened`, `learn_card_opened`, `learn_video_played` or `news_opened`; optional `review`; `properties`) |
 | GET | `/categories/` | Available categories |
 | GET | `/stats/activity/?days=N` | Staff only. DAU/MAU per day for the last N days (7–180, default 60): `dau_app`, `dau_demo`, `dau`, `mau_app`, `mau`, `signups`, plus `today` and `stickiness` |
+| GET | `/stats/activity.csv?token=TOKEN&days=N` | Aggregate activity CSV. Requires `ACTIVITY_CSV_TOKEN`. Omit `days` for recorded history up to 730 days. See the [Looker Studio setup guide](docs/looker-studio.md). |
 | GET, POST, DELETE | `/pass/` | The Semester Pass reservation: `reserved`, `reserved_at`, `price_kzt`; `POST` reserves (201 the first time), `DELETE` cancels. No payment |
 | GET | `/news/?limit=N` | Finance headlines in the request's `Accept-Language` (`en`, `kk` or `ru`; English otherwise), newest first (`limit` 1–30, default 10): `items` with `id`, `title`, `source`, `published_at`, `url` and `lang` (the headline's own language), plus `lang` (the language asked for); `available` is `false` with no items when no feed can be read |
 | GET | `/news/featured/?limit=N` | Recent headlines with a picture for the overview cards (`limit` 1–6, default 3): the same fields plus `summary` and `image` (a 640×360 thumbnail on `www.bing.com`); only items from the last 4 days that have a picture |
