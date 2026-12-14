@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>{{ heading }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f6f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14181f;">
+  {# Preheader: the line mail apps show next to the subject in the inbox. #}
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ intro }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6f8;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+          <tr>
+            <td style="padding:0 4px 16px;">
+              {# The wordmark with the sun dot of the budget meter: the one brand moment. #}
+              <span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:#f2b705;margin-right:8px;vertical-align:middle;"></span><span style="font-size:18px;font-weight:700;letter-spacing:0.02em;color:#0e2433;vertical-align:middle;">MONETA</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#ffffff;border-radius:14px;border:1px solid #e2e5ea;padding:28px 24px;">
+              <h1 style="margin:0 0 8px;font-size:22px;line-height:1.3;font-weight:700;color:#14181f;">{{ heading }}</h1>
+              <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#5a6270;">{{ intro }}</p>
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="border-radius:10px;background:#006c9a;">
+                    <a href="{{ cta_url }}" style="display:inline-block;padding:13px 24px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:10px;">{{ cta_label }}</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#5a6270;">{{ note }}</p>
+              <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#8a919c;">{{ fallback }}<br><a href="{{ cta_url }}" style="color:#006c9a;word-break:break-all;">{{ cta_url }}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:#8a919c;">{{ footer }}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

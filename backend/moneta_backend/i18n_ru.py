@@ -166,20 +166,29 @@ RU = {
         "Эта ссылка недействительна или устарела. Запросите новую."
     ),
     "Reset your MONETA password": "Сброс пароля MONETA",
-    "Someone asked to reset the password of this MONETA account.\n\nOpen this "
-    "link within {minutes} minutes to choose a new password:\n{link}\n\nIf it "
-    "wasn't you, ignore this email. Your password stays the same.": (
-        "Кто-то попросил сбросить пароль этого аккаунта MONETA.\n\nОткройте эту ссылку "
-        "в течение {minutes} минут, чтобы выбрать новый пароль:\n{link}\n\nЕсли это "
-        "были не вы, проигнорируйте письмо. Ваш пароль останется прежним."
-    ),
     "Confirm your new MONETA email": "Подтвердите новый email в MONETA",
-    "Someone asked to use this address to log in to MONETA.\n\nOpen this link within "
-    "24 hours to confirm it:\n{link}\n\nIf it wasn't you, ignore this email. Nothing "
-    "changes until the link is opened.": "Кто-то попросил использовать этот адрес для "
-    "входа в MONETA.\n\nЧтобы подтвердить, откройте ссылку в течение 24 часов:\n"
-    "{link}\n\nЕсли это были не вы, просто проигнорируйте письмо. Пока ссылка не "
-    "открыта, ничего не изменится.",
+    "Confirm your new email": ("Подтвердите новый email"),
+    "Open the link within 24 hours to log in to MONETA with this address.": (
+        "Откройте ссылку в течение 24 часов, чтобы входить в MONETA с этим адресом."
+    ),
+    "Confirm email": ("Подтвердить email"),
+    "If it wasn't you, ignore this email. Nothing changes until the link is opened.": (
+        "Если это были не вы, проигнорируйте письмо. Пока ссылка не открыта, ничего не изменится."
+    ),
+    "Reset your password": ("Сброс пароля"),
+    "The link works once, for {minutes} minutes.": (
+        "Ссылка одноразовая и действует {minutes} минут."
+    ),
+    "Choose a new password": ("Выбрать новый пароль"),
+    "If it wasn't you, ignore this email. Your password stays the same.": (
+        "Если это были не вы, проигнорируйте письмо. Пароль останется прежним."
+    ),
+    "If the button doesn't work, copy this link into your browser:": (
+        "Если кнопка не работает, скопируйте ссылку в браузер:"
+    ),
+    "You get this email because of an action in your MONETA account.": (
+        "Вы получили это письмо из-за действия в вашем аккаунте MONETA."
+    ),
     # Django, DRF and SimpleJWT messages, matched after rendering
     "No active account found with the given credentials": (
         "Аккаунт с таким email и паролем не найден."

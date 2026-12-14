@@ -114,3 +114,25 @@ def test_reset_keeps_other_profile_data(user):
     user.refresh_from_db()
     assert user.email == "student@example.test"
     assert user.full_name == "Student"
+
+
+def test_email_has_a_branded_html_part_with_the_same_link(user):
+    request_reset(user.email)
+    message = mail.outbox[-1]
+    html, mimetype = message.alternatives[0]
+    assert mimetype == "text/html"
+    uid, token = link_parts()
+    assert f"uid={uid}&amp;token={token}" in html
+    assert "MONETA" in html
+
+
+def test_email_follows_the_request_language(user):
+    APIClient().post(
+        "/api/auth/password-reset/",
+        {"email": user.email},
+        format="json",
+        HTTP_ACCEPT_LANGUAGE="ru",
+    )
+    message = mail.outbox[-1]
+    assert message.subject == "Сброс пароля MONETA"
+    assert 'lang="ru"' in message.alternatives[0][0]

@@ -181,20 +181,29 @@ KK = {
         "Бұл сілтеме жарамсыз немесе мерзімі өтіп кетті. Жаңасын сұраңыз."
     ),
     "Reset your MONETA password": "MONETA құпия сөзін қалпына келтіру",
-    "Someone asked to reset the password of this MONETA account.\n\nOpen this "
-    "link within {minutes} minutes to choose a new password:\n{link}\n\nIf it "
-    "wasn't you, ignore this email. Your password stays the same.": (
-        "Біреу осы MONETA тіркелгісінің құпия сөзін қалпына келтіруді сұрады.\n\n"
-        "Жаңа құпия сөз таңдау үшін осы сілтемені {minutes} минут ішінде ашыңыз:\n"
-        "{link}\n\nБұл сіз болмасаңыз, хатты елемеңіз. Құпия сөзіңіз өзгеріссіз қалады."
-    ),
     "Confirm your new MONETA email": "MONETA үшін жаңа email-ді растаңыз",
-    "Someone asked to use this address to log in to MONETA.\n\nOpen this link within "
-    "24 hours to confirm it:\n{link}\n\nIf it wasn't you, ignore this email. Nothing "
-    "changes until the link is opened.": "Біреу MONETA-ға кіру үшін осы мекенжайды "
-    "пайдалануды сұрады.\n\nРастау үшін бұл сілтемені 24 сағат ішінде ашыңыз:\n"
-    "{link}\n\nЕгер бұл сіз болмасаңыз, хатты елемеңіз. Сілтеме ашылмайынша ештеңе "
-    "өзгермейді.",
+    "Confirm your new email": ("Жаңа email-ді растаңыз"),
+    "Open the link within 24 hours to log in to MONETA with this address.": (
+        "Осы мекенжаймен MONETA-ға кіру үшін сілтемені 24 сағат ішінде ашыңыз."
+    ),
+    "Confirm email": ("Email-ді растау"),
+    "If it wasn't you, ignore this email. Nothing changes until the link is opened.": (
+        "Бұл сіз болмасаңыз, хатты елемеңіз. Сілтеме ашылмайынша ештеңе өзгермейді."
+    ),
+    "Reset your password": ("Құпия сөзді қалпына келтіру"),
+    "The link works once, for {minutes} minutes.": (
+        "Сілтеме бір рет қана, {minutes} минут ішінде жұмыс істейді."
+    ),
+    "Choose a new password": ("Жаңа құпия сөз таңдау"),
+    "If it wasn't you, ignore this email. Your password stays the same.": (
+        "Бұл сіз болмасаңыз, хатты елемеңіз. Құпия сөзіңіз өзгермейді."
+    ),
+    "If the button doesn't work, copy this link into your browser:": (
+        "Батырма жұмыс істемесе, сілтемені браузерге көшіріңіз:"
+    ),
+    "You get this email because of an action in your MONETA account.": (
+        "Бұл хат MONETA тіркелгіңіздегі әрекетке байланысты жіберілді."
+    ),
     # Django, DRF and SimpleJWT messages, matched after rendering
     "No active account found with the given credentials": (
         "Бұл email мен құпиясөзге сәйкес тіркелгі табылмады."

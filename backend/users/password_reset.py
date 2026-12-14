@@ -10,12 +10,12 @@ from django.conf import settings
 from django.contrib.auth import password_validation
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from moneta_backend.i18n import tr
 
+from .emails import send_action_email
 from .models import User
 
 
@@ -33,17 +33,17 @@ def request_reset(email):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     link = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
-    send_mail(
+    send_action_email(
+        to=user.email,
         subject=tr("Reset your MONETA password"),
-        message=tr(
-            "Someone asked to reset the password of this MONETA account.\n\nOpen this "
-            "link within {minutes} minutes to choose a new password:\n{link}\n\nIf it "
-            "wasn't you, ignore this email. Your password stays the same.",
+        heading=tr("Reset your password"),
+        intro=tr(
+            "The link works once, for {minutes} minutes.",
             minutes=settings.PASSWORD_RESET_TIMEOUT // 60,
-            link=link,
         ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
+        cta_label=tr("Choose a new password"),
+        cta_url=link,
+        note=tr("If it wasn't you, ignore this email. Your password stays the same."),
     )
 
 

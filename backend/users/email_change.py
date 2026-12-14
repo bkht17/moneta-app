@@ -9,10 +9,10 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core import signing
-from django.core.mail import send_mail
 
 from moneta_backend.i18n import tr
 
+from .emails import send_action_email
 from .models import User
 
 SALT = "moneta.users.email-change"
@@ -30,16 +30,18 @@ def request_change(user, new_email):
     user.save(update_fields=["pending_email"])
     token = signing.dumps({"user": str(user.id), "email": new_email}, salt=SALT)
     link = f"{settings.FRONTEND_URL}/settings/confirm-email?token={token}"
-    send_mail(
+    send_action_email(
+        to=new_email,
         subject=tr("Confirm your new MONETA email"),
-        message=tr(
-            "Someone asked to use this address to log in to MONETA.\n\nOpen this link "
-            "within 24 hours to confirm it:\n{link}\n\nIf it wasn't you, ignore this "
-            "email. Nothing changes until the link is opened.",
-            link=link,
+        heading=tr("Confirm your new email"),
+        intro=tr(
+            "Open the link within 24 hours to log in to MONETA with this address."
         ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[new_email],
+        cta_label=tr("Confirm email"),
+        cta_url=link,
+        note=tr(
+            "If it wasn't you, ignore this email. Nothing changes until the link is opened."
+        ),
     )
     return token
 
