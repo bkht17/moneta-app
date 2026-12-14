@@ -30,3 +30,5 @@ graphify-out/
 .github/agents/
 .github/hooks/
 .github/skills/
+.vercel
+.env*
