@@ -19,7 +19,9 @@ def user(db):
 
 
 def request_reset(email):
-    return APIClient().post("/api/auth/password-reset/", {"email": email}, format="json")
+    return APIClient().post(
+        "/api/auth/password-reset/", {"email": email}, format="json"
+    )
 
 
 def link_parts():

@@ -103,7 +103,9 @@ class PasswordResetRequestView(APIView):
     permission_classes = (permissions.AllowAny,)
     authentication_classes = ()
 
-    @extend_schema(request=PasswordResetRequestSerializer, responses=OpenApiTypes.OBJECT)
+    @extend_schema(
+        request=PasswordResetRequestSerializer, responses=OpenApiTypes.OBJECT
+    )
     def post(self, request):
         data = PasswordResetRequestSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -117,7 +119,9 @@ class PasswordResetConfirmView(APIView):
     permission_classes = (permissions.AllowAny,)
     authentication_classes = ()
 
-    @extend_schema(request=PasswordResetConfirmSerializer, responses=OpenApiTypes.OBJECT)
+    @extend_schema(
+        request=PasswordResetConfirmSerializer, responses=OpenApiTypes.OBJECT
+    )
     def post(self, request):
         data = PasswordResetConfirmSerializer(data=request.data)
         data.is_valid(raise_exception=True)
