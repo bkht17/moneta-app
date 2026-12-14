@@ -60,8 +60,8 @@ def backfill():
 
     App days: the sign-up day, every day with an analytics event and every day a
     statement that the generators did not write was uploaded. Demo days: for demo
-    accounts, each date of a generated purchase up to today, including the
-    generated history before sign-up (always reported as demo, never as app)."""
+    accounts, each date of a generated purchase from the sign-up day on. Demo
+    days from before sign-up (the generators' fake bank history) are removed."""
     tz = timezone.get_current_timezone()
     rows = set()
     demo = demo_emails()
@@ -77,11 +77,16 @@ def backfill():
         for stamp in uploads.values_list("imported_at", flat=True):
             rows.add((user.pk, timezone.localtime(stamp, tz).date(), "app"))
         if user.email.lower() in demo:
+            joined = timezone.localtime(user.date_joined, tz).date()
             today = timezone.localdate()
+            ActivityDay.objects.filter(
+                user=user, source=ActivityDay.Source.DEMO, day__lt=joined
+            ).delete()
             dates = (
                 Transaction.objects.filter(
                     account__user=user,
                     statement__in=StatementImport.objects.filter(GENERATED_FILES),
+                    booked_on__gte=joined,
                     booked_on__lte=today,
                 )
                 .values_list("booked_on", flat=True)

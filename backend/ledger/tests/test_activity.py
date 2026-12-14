@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from django.core.management import call_command
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from ledger.models import ActivityDay, AnalyticsEvent
@@ -100,6 +99,9 @@ def test_backfill_rebuilds_visits_and_demo_days_once(monkeypatch):
     run("seed_activity", "--email", team.email, today=date(2026, 12, 10))
     monkeypatch.setenv("DAILY_ACTIVITY_EMAILS", "Team@example.com")
 
+    # A demo day left over from before sign-up is removed.
+    ActivityDay.objects.create(user=team, day=date(2026, 9, 1), source="demo")
+
     with at(date(2026, 12, 10)):
         assert activity.backfill() > 0
         assert activity.backfill() == 0
@@ -109,9 +111,8 @@ def test_backfill_rebuilds_visits_and_demo_days_once(monkeypatch):
     demo_days = ActivityDay.objects.filter(user=team, source="demo").values_list(
         "day", flat=True
     )
-    # Generated history before sign-up still counts, but only as demo.
-    assert demo_days and min(demo_days) < date(2026, 12, 5)
-    assert max(demo_days) <= timezone.localdate()
+    # Generated bank history from before sign-up is not activity.
+    assert demo_days and min(demo_days) >= date(2026, 12, 5)
     assert max(demo_days) <= date(2026, 12, 10)
 
 
