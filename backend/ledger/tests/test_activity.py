@@ -1,5 +1,6 @@
 """DAU/MAU: visits and generated demo activity are recorded apart and counted right."""
 
+from csv import DictReader
 from datetime import date, datetime, timedelta
 from io import StringIO
 from unittest import mock
@@ -140,7 +141,11 @@ def test_report_writes_csv(tmp_path):
 
 CSV_URL = "/api/stats/activity.csv"
 CSV_TOKEN = "test-activity-token"
-CSV_HEADER = "day,dau_app,dau_demo,dau,mau_app,mau,signups"
+CSV_HEADER = (
+    "day,dau_app,dau_demo,dau,mau_app,mau,signups,"
+    "video_plays,learning_card_opens,statement_uploads_succeeded,"
+    "statement_uploads_rejected,reviews_completed,category_detail_opens,news_opens"
+)
 
 
 def test_activity_csv_disabled_without_env(monkeypatch):
@@ -174,7 +179,7 @@ def test_activity_csv_exports_aggregate_history(monkeypatch):
     assert response["Cache-Control"] == "private, max-age=3600"
     body = response.content.decode("utf-8")
     assert "@" not in body
-    assert [line.rsplit(",", 1)[0] for line in body.splitlines()[1:]] == [
+    assert [",".join(line.split(",")[:6]) for line in body.splitlines()[1:]] == [
         "2026-12-10,1,0,1,1,1",
         "2026-12-11,0,0,0,1,1",
         "2026-12-12,1,1,2,1,2",
@@ -209,3 +214,36 @@ def test_activity_csv_empty_history_is_read_only(monkeypatch):
         client.get(CSV_URL, {"token": CSV_TOKEN}).content.decode().strip() == CSV_HEADER
     )
     assert client.post(f"{CSV_URL}?token={CSV_TOKEN}").status_code == 405
+
+
+def test_activity_csv_counts_events_by_almaty_day(monkeypatch):
+    monkeypatch.setenv("ACTIVITY_CSV_TOKEN", CSV_TOKEN)
+    person = make("student@example.com")
+    test_user = make("fixture@moneta.test")
+    cases = [
+        (person, "learn_video_played", "2026-12-10T19:00:00+00:00"),
+        (person, "learn_video_played", "2026-12-10T19:05:00+00:00"),
+        (person, "statement_imported", "2026-12-11T18:59:59+00:00"),
+        (person, "statement_rejected", "2026-12-11T19:00:00+00:00"),
+        (test_user, "learn_video_played", "2026-12-11T19:00:00+00:00"),
+        (person, "learn_video_played", "2026-12-12T19:00:00+00:00"),
+    ]
+    for user, name, stamp in cases:
+        event = AnalyticsEvent.objects.create(
+            user=user, name=name, properties={"private": "never export@example.com"}
+        )
+        AnalyticsEvent.objects.filter(pk=event.pk).update(
+            created_at=datetime.fromisoformat(stamp)
+        )
+
+    with at(TODAY):
+        response = APIClient().get(CSV_URL, {"token": CSV_TOKEN})
+
+    assert response.status_code == 200
+    body = response.content.decode("utf-8")
+    assert "@" not in body
+    rows = list(DictReader(StringIO(body)))
+    assert [row["day"] for row in rows] == ["2026-12-11", "2026-12-12"]
+    assert [row["video_plays"] for row in rows] == ["2", "0"]
+    assert [row["statement_uploads_succeeded"] for row in rows] == ["1", "0"]
+    assert [row["statement_uploads_rejected"] for row in rows] == ["0", "1"]
